@@ -1,0 +1,36 @@
+{
+  "transcript": [
+    {
+      "id": "p-0",
+      "conversation_id": "visits",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "At Juniper Studio, Kira ordered a second pack of clamps."
+    },
+    {
+      "id": "p-1",
+      "conversation_id": "inventory",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "The studio has several kinds of packs and tools."
+    },
+    {
+      "id": "p-q",
+      "conversation_id": "math",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "Juniper Studio has 3 packs of 8 clamps. How many clamps is that?"
+    }
+  ],
+  "queries": [
+    {
+      "id": "self-contained-count",
+      "at": "p-q",
+      "groups": [],
+      "irrelevant": [
+        "p-0",
+        "p-1"
+      ]
+    }
+  ]
+}

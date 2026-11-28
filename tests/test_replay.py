@@ -7,7 +7,14 @@ import pytest
 from llm_memory_lab.__main__ import main
 from llm_memory_lab.lifecycle import CompletionUnknown, answer
 from llm_memory_lab.lm_studio import Completion
-from llm_memory_lab.memory import RetrievalConfig, assemble, generate_candidates, retrieve
+from llm_memory_lab.memory import (
+    ANCHOR_VERSION,
+    VERSION,
+    RetrievalConfig,
+    assemble,
+    generate_candidates,
+    retrieve,
+)
 from llm_memory_lab.replay import replay_fixture
 from llm_memory_lab.store import MemoryBlocked, Message, MessageStore
 
@@ -30,6 +37,96 @@ def write_fixture(path, records, queries):
         encoding="utf-8",
     )
     return path
+
+
+def test_anchor_reserves_a_seed_and_requires_the_complete_phrase(tmp_path):
+    store = MessageStore(tmp_path / "anchors.sqlite3")
+    unrelated = [
+        replace(
+            source("partial", "Another offer at the East Harbor Hall?"),
+            conversation_id="other-hall",
+        ),
+        replace(
+            source("noncontiguous", "Another offer at West Pier near Harbor Hall?"),
+            conversation_id="pier",
+        ),
+    ]
+    exact = [
+        replace(
+            source(f"exact-{i}", "The rehearsal at West Harbor Hall continued after dusk."),
+            conversation_id=f"older-{i}",
+        )
+        for i in range(6)
+    ]
+    store.ingest([*unrelated, *exact])
+    question = replace(source("query", "Another offer at West Harbor Hall?"), conversation_id="new")
+    with store.snapshot() as db:
+        before = retrieve(db, question, RetrievalConfig())
+        after = retrieve(db, question, RetrievalConfig(policy=ANCHOR_VERSION))
+        many = retrieve(
+            db,
+            source("many", "Compare West Harbor Hall, East Pier, and Juniper Studio."),
+            RetrievalConfig(policy=ANCHOR_VERSION),
+        )
+    assert [bundle.seed.message.id for bundle in before.bundles] == ["partial", "noncontiguous"]
+    assert [bundle.seed.message.id for bundle in after.bundles] == ["partial", "exact-0"]
+    assert after.anchor_seed_id == "exact-0"
+    assert before.candidates == after.candidates
+    assert after.anchor_paths[0].expression == '"west harbor hall"'
+    assert [item.source.message.id for item in after.anchor_paths[0].candidates] == [
+        "exact-0",
+        "exact-1",
+        "exact-2",
+        "exact-3",
+    ]
+    assert after.anchor_paths[0].saturated
+    assert many.anchor_limit_saturated
+    assert len(many.anchor_paths) == 2
+
+
+@pytest.mark.parametrize(
+    ("text", "state"),
+    [
+        ("What did the rehearsal cost?", "no_surface_anchor"),
+        ("What did the rehearsal at Quartz Pavilion cost?", "no_anchor_matches"),
+    ],
+)
+def test_no_usable_anchor_retains_baseline_expansion(tmp_path, text, state):
+    store = MessageStore(tmp_path / "fallback.sqlite3")
+    store.ingest([source("history", "The rehearsal cost was twenty dollars.")])
+    question = source("question", text)
+    with store.snapshot() as db:
+        baseline = retrieve(db, question, RetrievalConfig())
+        experiment = retrieve(db, question, RetrievalConfig(policy=ANCHOR_VERSION))
+    assert experiment.bundles == baseline.bundles
+    assert experiment.anchor_state == state
+    assert experiment.anchor_seed_id is None
+
+
+@pytest.mark.parametrize("policy", [VERSION, ANCHOR_VERSION])
+def test_gold_diagnostics_cannot_change_retrieval_and_traces_the_cap(tmp_path, policy):
+    recorded = source("recorded", "The concern was Alder Hall parking.")
+    reason = source("reason", "The bus connection ends at five.", reply_to=recorded.id)
+    noisier = replace(source("noise", "Another offer at Alder Hall?"), conversation_id="other")
+    question = source("question", "Another offer at Alder Hall?")
+    query = {
+        "id": "query",
+        "at": question.id,
+        "groups": [{"id": "why", "any_of": [reason.id]}],
+    }
+    path = write_fixture(tmp_path / "paths.json", [recorded, reason, noisier, question], [query])
+    config = RetrievalConfig(candidate_cap=1, top_k=1, policy=policy)
+    plain = replay_fixture(path, config)[0]
+    traced = replay_fixture(path, config, diagnostics=True)[0]
+    support = traced.pop("gold_diagnostics")[0]["supporting_sources"][0]
+    plain.pop("timings_ms")
+    traced.pop("timings_ms")
+    assert traced == plain
+    assert support["indexed"]
+    assert not support["direct_matches"]
+    broad = [item for item in support["structural_paths"] if item["path"] == "broad"]
+    assert any(item["rank"] == 2 and not item["within_cap"] for item in broad)
+    assert support["stage"] == ("candidate_limit" if policy == VERSION else "included")
 
 
 def test_replay_prevents_future_statistics_and_excludes_current_question(tmp_path):

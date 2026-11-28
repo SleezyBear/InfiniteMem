@@ -4,10 +4,15 @@ import json
 import re
 import sqlite3
 from dataclasses import asdict, dataclass
+from itertools import groupby
+from time import perf_counter_ns
 
 from .store import Message
 
 VERSION = "fts5-bm25-dialogue-v1"
+ANCHOR_VERSION = "fts5-bm25-surface-anchor-v1"
+ANCHOR_LIMIT = 2
+ANCHOR_CANDIDATE_CAP = 4
 STOP_WORDS = frozenset(
     "a an am are as at be by can could did do does for from had has have how i in is it "
     "me my of on our should that the their them there these they this to was we were "
@@ -22,12 +27,15 @@ class RetrievalConfig:
     adjacency_radius: int = 1
     reply_limit: int = 2
     max_context_chars: int = 6000
+    policy: str = VERSION
 
     def __post_init__(self):
         if not 1 <= self.top_k <= self.candidate_cap:
             raise ValueError("Require 1 <= top_k <= candidate_cap.")
         if min(self.adjacency_radius, self.reply_limit) < 0 or self.max_context_chars < 1:
             raise ValueError("Expansion limits must be nonnegative and context budget positive.")
+        if self.policy not in (VERSION, ANCHOR_VERSION):
+            raise ValueError("Unknown retrieval policy.")
 
 
 @dataclass(frozen=True)
@@ -39,7 +47,16 @@ class Source:
 @dataclass(frozen=True)
 class Candidate:
     source: Source
-    score: float
+    score: float | None
+
+
+@dataclass(frozen=True)
+class CandidatePath:
+    name: str
+    expression: str
+    cap: int
+    candidates: list[Candidate]
+    saturated: bool
 
 
 @dataclass(frozen=True)
@@ -62,6 +79,12 @@ class Retrieval:
     candidate_cap_reached: bool
     bundles: list[Bundle]
     empty_reason: str | None
+    anchor_paths: list[CandidatePath]
+    anchor_state: str
+    anchor_limit_saturated: bool
+    anchor_seed_id: str | None
+    broad_work_ms: float
+    anchor_work_ms: float | None
 
 
 @dataclass(frozen=True)
@@ -80,30 +103,97 @@ def search_terms(question: str) -> tuple[str, ...]:
     return tuple(dict.fromkeys(word for word in words if word not in STOP_WORDS))
 
 
+def literal_fts(text: str) -> str:
+    return '"' + text.replace('"', '""') + '"'
+
+
+def broad_expression(terms: tuple[str, ...]) -> str:
+    return " OR ".join(map(literal_fts, terms))
+
+
 def generate_candidates(
     db: sqlite3.Connection, terms: tuple[str, ...], cap: int
 ) -> tuple[list[Candidate], bool]:
-    if not terms:
-        return [], False
     # SQL binding and literal FTS quoting protect two different grammars.
-    clauses = ['"' + term.replace('"', '""') + '"' for term in terms]
+    matches = query_matches(db, broad_expression(terms), cap + 1)
+    return matches[:cap], len(matches) > cap
+
+
+def query_matches(
+    db: sqlite3.Connection, expression: str, limit: int, *, chronological: bool = False
+) -> list[Candidate]:
+    if not expression:
+        return []
+    ordering = "message_search.rowid" if chronological else "bm25(message_search), m.sequence"
+    score = "NULL" if chronological else "bm25(message_search)"
     rows = db.execute(
-        """
+        f"""
         SELECT m.sequence, m.id, m.conversation_id, m.timestamp, m.role, m.text, m.model,
-               m.reply_to, bm25(message_search)
+               m.reply_to, {score}
         FROM message_search JOIN messages AS m ON m.sequence = message_search.rowid
         WHERE message_search MATCH ?
-        ORDER BY bm25(message_search), m.sequence
+        ORDER BY {ordering}
         LIMIT ?
         """,
-        (" OR ".join(clauses), cap + 1),
+        (expression, limit),
     ).fetchall()
-    candidates = [Candidate(Source(row[0], Message(*row[1:-1])), row[-1]) for row in rows[:cap]]
-    return candidates, len(rows) > cap
+    return [Candidate(Source(row[0], Message(*row[1:-1])), row[-1]) for row in rows]
 
 
 def select_candidates(candidates: list[Candidate], top_k: int) -> list[Candidate]:
     return candidates[:top_k]
+
+
+def surface_anchors(question: str) -> list[str]:
+    """Propose contiguous capitalized words, keeping multiword spans intact."""
+    tokens = re.finditer(r"[^\W_]+|[^\w\s]|[\r\n_]", question)
+    anchors = []
+    for capitalized, group in groupby(tokens, key=lambda match: match.group()[0].isupper()):
+        if not capitalized:
+            continue
+        run = list(group)
+        parts = [match.group() for match in run]
+        before = question[: run[0].start()].rstrip()
+        if len(parts) == 1 and (len(parts[0]) < 3 or not before or before[-1] in ".!?"):
+            continue
+        anchors.append(" ".join(parts).lower())
+    return list(dict.fromkeys(anchors))
+
+
+def _anchor_candidates(
+    db: sqlite3.Connection, question: str
+) -> tuple[list[CandidatePath], str, bool]:
+    anchors = surface_anchors(question)
+    paths = []
+    for index, anchor in enumerate(anchors[:ANCHOR_LIMIT], start=1):
+        expression = literal_fts(anchor)
+        matches = query_matches(db, expression, ANCHOR_CANDIDATE_CAP + 1, chronological=True)
+        paths.append(
+            CandidatePath(
+                f"anchor_{index}",
+                expression,
+                ANCHOR_CANDIDATE_CAP,
+                matches[:ANCHOR_CANDIDATE_CAP],
+                len(matches) > ANCHOR_CANDIDATE_CAP,
+            )
+        )
+    state = "no_surface_anchor"
+    if paths:
+        state = "matched" if any(path.candidates for path in paths) else "no_anchor_matches"
+    return paths, state, len(anchors) > ANCHOR_LIMIT
+
+
+def _merge_seeds(
+    broad: list[Candidate], anchors: list[CandidatePath], allowance: int
+) -> tuple[list[Candidate], str | None]:
+    anchor = next((path.candidates[0] for path in anchors if path.candidates), None)
+    if anchor is None:
+        return select_candidates(broad, allowance), None
+    selected = broad[: allowance - 1]
+    anchor_id = anchor.source.message.id
+    if any(candidate.source.message.id == anchor_id for candidate in selected):
+        return select_candidates(broad, allowance), None
+    return [*selected, anchor], anchor_id
 
 
 def _sources(db: sqlite3.Connection, where: str, params: tuple) -> list[Source]:
@@ -144,12 +234,31 @@ def expand_dialogue(db: sqlite3.Connection, seed: Source, config: RetrievalConfi
 def retrieve(db: sqlite3.Connection, question: Message, config: RetrievalConfig) -> Retrieval:
     if db.execute("SELECT 1 FROM messages WHERE id = ?", (question.id,)).fetchone():
         raise ValueError("The current question must remain outside the retrieval index.")
+    start = perf_counter_ns()
     terms = search_terms(question.text)
     candidates, capped = generate_candidates(db, terms, config.candidate_cap)
-    selected = select_candidates(candidates, config.top_k)
+    broad_work_ms = (perf_counter_ns() - start) / 1_000_000
+    anchor_paths, anchor_state, anchor_limit_saturated, anchor_work_ms = [], "disabled", False, None
+    if config.policy == ANCHOR_VERSION:
+        start = perf_counter_ns()
+        anchor_paths, anchor_state, anchor_limit_saturated = _anchor_candidates(db, question.text)
+        anchor_work_ms = (perf_counter_ns() - start) / 1_000_000
+    selected, anchor_id = _merge_seeds(candidates, anchor_paths, config.top_k)
     bundles = [expand_dialogue(db, candidate.source, config) for candidate in selected]
-    empty_reason = None if candidates else "no_lexical_matches" if terms else "no_search_terms"
-    return Retrieval(terms, candidates, capped, bundles, empty_reason)
+    empty_reason = None if selected else "no_lexical_matches" if terms else "no_search_terms"
+    return Retrieval(
+        terms,
+        candidates,
+        capped,
+        bundles,
+        empty_reason,
+        anchor_paths,
+        anchor_state,
+        anchor_limit_saturated,
+        anchor_id,
+        broad_work_ms,
+        anchor_work_ms,
+    )
 
 
 def _serialize(question: Message, sources: dict[str, Source]) -> tuple[list[Message], str]:

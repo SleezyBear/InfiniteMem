@@ -1,0 +1,97 @@
+{
+  "transcript": [
+    {
+      "id": "city-000",
+      "conversation_id": "synthetic-city-opportunity",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "I received a job offer in City A."
+    },
+    {
+      "id": "city-001",
+      "conversation_id": "synthetic-city-opportunity",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "I'm unsure about moving to City A. The last train leaves before my evening classes finish.",
+      "reply_to": "city-000"
+    },
+    {
+      "id": "city-002",
+      "conversation_id": "synthetic-city-opportunity",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "I started a job in City B this week."
+    },
+    {
+      "id": "travel-1",
+      "conversation_id": "travel",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "A new opportunity came up to tour City A. We're deciding whether to pursue it."
+    },
+    {
+      "id": "travel-2",
+      "conversation_id": "travel",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "The tour includes a guide and museum pass."
+    },
+    {
+      "id": "market-1",
+      "conversation_id": "market",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "A City A supplier mentioned a new opportunity for a stall."
+    },
+    {
+      "id": "market-2",
+      "conversation_id": "market",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "I may weigh the options for buying produce."
+    },
+    {
+      "id": "class-1",
+      "conversation_id": "class",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "A new opportunity came up to take an art class. Should I pursue it?"
+    },
+    {
+      "id": "class-2",
+      "conversation_id": "class",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "The instructor mentioned a fee for supplies."
+    },
+    {
+      "id": "city-003",
+      "conversation_id": "synthetic-city-opportunity",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "A new opportunity in City A came up. What should I weigh in deciding whether to pursue it?"
+    }
+  ],
+  "queries": [
+    {
+      "id": "new-opportunity",
+      "at": "city-003",
+      "groups": [
+        {
+          "id": "historical-concern-and-reason",
+          "any_of": [
+            "city-001"
+          ]
+        }
+      ],
+      "irrelevant": [
+        "travel-1",
+        "travel-2",
+        "market-1",
+        "market-2",
+        "class-1",
+        "class-2"
+      ]
+    }
+  ]
+}

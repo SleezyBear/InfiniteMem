@@ -1,0 +1,44 @@
+{
+  "transcript": [
+    {
+      "id": "n-0",
+      "conversation_id": "building",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "How many minutes should the inspection schedule reserve for the generator?"
+    },
+    {
+      "id": "n-1",
+      "conversation_id": "hiking",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "I walked six kilometers in seventy-five minutes."
+    },
+    {
+      "id": "n-2",
+      "conversation_id": "calendar",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "The appointment schedule is based on a rate of two inspections per hour."
+    },
+    {
+      "id": "n-q",
+      "conversation_id": "arithmetic",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "How many minutes are in two and a half hours?"
+    }
+  ],
+  "queries": [
+    {
+      "id": "self-contained-conversion",
+      "at": "n-q",
+      "groups": [],
+      "irrelevant": [
+        "n-0",
+        "n-1",
+        "n-2"
+      ]
+    }
+  ]
+}

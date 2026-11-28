@@ -1,0 +1,47 @@
+{
+  "transcript": [
+    {
+      "id": "city-000",
+      "conversation_id": "synthetic-city-opportunity",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "I received a job offer in City A."
+    },
+    {
+      "id": "city-001",
+      "conversation_id": "synthetic-city-opportunity",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "I'm unsure about moving to City A. The last train leaves before my evening classes finish.",
+      "reply_to": "city-000"
+    },
+    {
+      "id": "city-002",
+      "conversation_id": "synthetic-city-opportunity",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "I started a job in City B this week."
+    },
+    {
+      "id": "city-003",
+      "conversation_id": "new-session",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "A new opportunity in City A came up. What should I weigh in deciding whether to pursue it?"
+    }
+  ],
+  "queries": [
+    {
+      "id": "new-opportunity",
+      "at": "city-003",
+      "groups": [
+        {
+          "id": "historical-concern-and-reason",
+          "any_of": [
+            "city-001"
+          ]
+        }
+      ]
+    }
+  ]
+}

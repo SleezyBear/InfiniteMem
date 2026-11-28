@@ -1,14 +1,27 @@
 """Offline transcript replay, evidence scoring, and timing reports."""
 
 import json
-from dataclasses import asdict
+from dataclasses import asdict, replace
+from hashlib import sha256
 from pathlib import Path
 from random import Random
+from shutil import copyfile
 from statistics import median
 from tempfile import TemporaryDirectory
 from time import perf_counter_ns
 
-from .memory import VERSION, Assembly, RetrievalConfig, assemble, retrieve
+from .memory import (
+    ANCHOR_CANDIDATE_CAP,
+    ANCHOR_LIMIT,
+    ANCHOR_VERSION,
+    VERSION,
+    Assembly,
+    RetrievalConfig,
+    assemble,
+    broad_expression,
+    retrieve,
+)
+from .retrieval_diagnostics import diagnose
 from .store import Message, MessageStore
 
 HISTORY_SIZES = (250, 2500)
@@ -69,6 +82,35 @@ def _evaluate(store: MessageStore, question: Message, query: dict, config: Retri
         for candidate in retrieved.candidates
     ]
     selected = [bundle.seed.message.id for bundle in retrieved.bundles]
+    paths = [
+        {
+            "name": "broad",
+            "fts_expression": broad_expression(retrieved.terms),
+            "cap": config.candidate_cap,
+            "count": len(candidates),
+            "candidates": candidates,
+            "saturated": retrieved.candidate_cap_reached,
+        }
+    ]
+    paths.extend(
+        {
+            "name": path.name,
+            "fts_expression": path.expression,
+            "cap": path.cap,
+            "count": len(path.candidates),
+            "saturated": path.saturated,
+            "candidates": [{"id": item.source.message.id} for item in path.candidates],
+        }
+        for path in retrieved.anchor_paths
+    )
+    provenance = {
+        source_id: [
+            path["name"]
+            for path in paths
+            if any(candidate["id"] == source_id for candidate in path["candidates"])
+        ]
+        for source_id in selected
+    }
     expansions = [
         {"from": bundle.seed.message.id, "to": item.source.message.id, "reason": item.reason}
         for bundle in retrieved.bundles
@@ -76,14 +118,29 @@ def _evaluate(store: MessageStore, question: Message, query: dict, config: Retri
     ]
     return {
         "query": query["id"],
-        "algorithm": VERSION,
+        "algorithm": config.policy,
         "configuration": asdict(config),
         "terms": retrieved.terms,
         "candidates": candidates,
+        "candidate_paths": paths,
         "selected_ids": selected,
-        "selection_reasons": {source_id: "bm25_top_k" for source_id in selected},
+        "selection_reasons": {
+            source_id: "reserved_anchor_slot"
+            if source_id == retrieved.anchor_seed_id
+            else "bm25_top_k"
+            for source_id in selected
+        },
+        "seed_provenance": provenance,
+        "anchor_state": retrieved.anchor_state,
+        "anchor_limits": (
+            {"max_anchors": ANCHOR_LIMIT, "candidates_per_anchor": ANCHOR_CANDIDATE_CAP}
+            if config.policy == ANCHOR_VERSION
+            else None
+        ),
         "expansion_links": expansions,
+        "expansion_count": len({link["to"] for link in expansions} - set(selected)),
         "included_ids": [message.id for message in assembled.evidence],
+        "source_count": len(assembled.evidence),
         "context_json": assembled.context_json,
         "size": {
             "characters": assembled.characters,
@@ -92,7 +149,10 @@ def _evaluate(store: MessageStore, question: Message, query: dict, config: Retri
         },
         "limits": {
             "candidate_cap_excluded_matches": retrieved.candidate_cap_reached,
-            "top_k_excluded_ids": [candidate["id"] for candidate in candidates[len(selected) :]],
+            "top_k_excluded_ids": [
+                candidate["id"] for candidate in candidates if candidate["id"] not in selected
+            ],
+            "anchor_limit_saturated": retrieved.anchor_limit_saturated,
             "expansion_limits": {
                 bundle.seed.message.id: bundle.limited
                 for bundle in retrieved.bundles
@@ -105,11 +165,16 @@ def _evaluate(store: MessageStore, question: Message, query: dict, config: Retri
         "empty_retrieval_reason": retrieved.empty_reason,
         "fallback_reason": None,
         "quality": score_evidence(assembled.evidence, query["groups"], query.get("irrelevant", [])),
-        "timings_ms": {"retrieval": retrieval_ms, "assembly": assembly_ms},
+        "timings_ms": {
+            "retrieval": retrieval_ms,
+            "assembly": assembly_ms,
+            "broad_candidate_generation": retrieved.broad_work_ms,
+            "anchor_candidate_generation": retrieved.anchor_work_ms,
+        },
     }
 
 
-def replay_fixture(path: Path, config: RetrievalConfig) -> list[dict]:
+def replay_fixture(path: Path, config: RetrievalConfig, *, diagnostics: bool = False) -> list[dict]:
     fixture = json.loads(path.read_text(encoding="utf-8"))
     messages = [Message(**record) for record in fixture["transcript"]]
     positions = {message.id: index for index, message in enumerate(messages)}
@@ -136,7 +201,20 @@ def replay_fixture(path: Path, config: RetrievalConfig) -> list[dict]:
             cursor = position
             result = _evaluate(store, question, query, config)
             result.update(fixture=path.stem, records_available=position)
+            result["selected_history_fraction"] = (
+                result["source_count"] / position if position else 0
+            )
+            result["seed_history_fraction"] = (
+                len(result["selected_ids"]) / position if position else 0
+            )
+            quality = result["quality"]
+            quality["complete_question"] = (
+                not quality["missing_groups"] if quality["required_groups"] else None
+            )
             result["timings_ms"]["ingestion_indexing"] = ingest_ms
+            if diagnostics:
+                with store.snapshot() as db:
+                    result["gold_diagnostics"] = diagnose(db, result, config)
             results.append(result)
     return results
 
@@ -184,6 +262,39 @@ def _distractors(count: int) -> list[Message]:
     ]
 
 
+def _timed_retrieval(store: MessageStore, question: Message, config: RetrievalConfig) -> dict:
+    start = perf_counter_ns()
+    with store.snapshot() as db:
+        result = retrieve(db, question, config)
+    retrieval_ms = elapsed_ms(start)
+    start = perf_counter_ns()
+    assemble(question, result.bundles, config.max_context_chars)
+    return {
+        "retrieval": retrieval_ms,
+        "assembly": elapsed_ms(start),
+        "broad_candidates": result.broad_work_ms,
+        "anchor_candidates": result.anchor_work_ms,
+    }
+
+
+def _timed_increment(
+    store: MessageStore, update: Message, question: Message, config: RetrievalConfig
+) -> dict:
+    start = perf_counter_ns()
+    store.ingest([update])
+    ingestion = elapsed_ms(start)
+    sample = _timed_retrieval(store, question, config)
+    total = elapsed_ms(start)
+    return {"ingestion": ingestion, **sample, "total": total}
+
+
+def _medians(samples: list[dict]) -> dict:
+    return {
+        name: median(sample[name] for sample in samples) if samples[0][name] is not None else None
+        for name in samples[0]
+    }
+
+
 def measure(config: RetrievalConfig) -> list[dict]:
     results = []
     for size in HISTORY_SIZES:
@@ -211,29 +322,40 @@ def measure(config: RetrievalConfig) -> list[dict]:
             "What is the North station schedule?",
         )
         with TemporaryDirectory(prefix="infinitemem-timing-") as directory:
-            store = MessageStore(Path(directory) / "timing.sqlite3")
+            root = Path(directory)
+            store = MessageStore(root / "timing.sqlite3")
             start = perf_counter_ns()
             store.ingest(records)
             initial_ms = elapsed_ms(start)
-            start = perf_counter_ns()
-            store.ingest([update])
-            incremental_ms = elapsed_ms(start)
-            samples = []
-            for _ in range(1 + WARM_REPEATS):
-                start = perf_counter_ns()
-                with store.snapshot() as db:
-                    retrieve(db, question, config)
-                samples.append(elapsed_ms(start))
+            initial_bytes = store.path.stat().st_size
+            template = root / "before-update.sqlite3"
+            copyfile(store.path, template)
+            first = _timed_increment(store, update, question, config)
+            final_bytes = store.path.stat().st_size
+            warm = [_timed_retrieval(store, question, config) for _ in range(WARM_REPEATS)]
+            increments = []
+            for index in range(WARM_REPEATS):
+                sample_path = root / f"repeat-{index}.sqlite3"
+                copyfile(template, sample_path)
+                sample_store = MessageStore(sample_path)
+                increments.append(_timed_increment(sample_store, update, question, config))
         results.append(
             {
                 "initial_records": size,
                 "incremental_records": 1,
                 "distractor_seed": DISTRACTOR_SEED,
                 "initial_ingestion_indexing_ms": initial_ms,
-                "incremental_ingestion_indexing_ms": incremental_ms,
-                "first_retrieval_ms": samples[0],
-                "warm_retrieval_samples_ms": samples[1:],
-                "warm_retrieval_median_ms": median(samples[1:]),
+                "incremental_ingestion_indexing_ms": first["ingestion"],
+                "first_retrieval_ms": first["retrieval"],
+                "warm_retrieval_samples_ms": [sample["retrieval"] for sample in warm],
+                "warm_retrieval_median_ms": median(sample["retrieval"] for sample in warm),
+                "database_initial_bytes": initial_bytes,
+                "database_after_increment_bytes": final_bytes,
+                "first_increment_ms": first,
+                "warm_retrieval_phases_ms": warm,
+                "warm_retrieval_phase_medians_ms": _medians(warm),
+                "repeated_increment_samples_ms": increments,
+                "repeated_increment_medians_ms": _medians(increments),
             }
         )
     return results
@@ -296,6 +418,7 @@ def _markdown(report: dict) -> str:
                 "",
                 "Each size has one initial indexing batch, one record ingested incrementally, "
                 f"one first retrieval, and {WARM_REPEATS} subsequent retrievals.",
+                f"Also measured {WARM_REPEATS} guarded increments on copies of the initial store.",
                 "Each retrieval opens a fresh read connection and uses normal OS caching.",
                 "",
                 "| Records | Indexing (ms) | Increment (ms) | First (ms) | Warm median (ms) |",
@@ -308,18 +431,29 @@ def _markdown(report: dict) -> str:
                 f"{sample['incremental_ingestion_indexing_ms']:.3f} | "
                 f"{sample['first_retrieval_ms']:.3f} | {sample['warm_retrieval_median_ms']:.3f} |"
             )
+        lines.extend(["", "~~~json", json.dumps(report["timing"], indent=2), "~~~"])
         lines.append("")
     return "\n".join(lines)
 
 
-def run_suite(fixtures: Path, output: Path, config: RetrievalConfig, *, timing: bool) -> dict:
+def run_suite(
+    fixtures: Path,
+    output: Path,
+    config: RetrievalConfig,
+    *,
+    timing: bool,
+    diagnostics: bool = False,
+) -> dict:
     paths = sorted(fixtures.glob("*.json"))
     if not paths:
         raise ValueError(f"No replay fixtures found in {fixtures}.")
-    results = [result for path in paths for result in replay_fixture(path, config)]
+    results = [
+        result for path in paths for result in replay_fixture(path, config, diagnostics=diagnostics)
+    ]
     report = {
-        "algorithm": VERSION,
+        "algorithm": config.policy,
         "configuration": asdict(config),
+        "fixture_sha256": {path.name: sha256(path.read_bytes()).hexdigest() for path in paths},
         "aggregate": aggregate(results),
         "queries": results,
         "timing": measure(config) if timing else [],
@@ -329,4 +463,109 @@ def run_suite(fixtures: Path, output: Path, config: RetrievalConfig, *, timing: 
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     (output / "replay.md").write_text(_markdown(report), encoding="utf-8")
+    return report
+
+
+def _case_comparison(before: dict, after: dict) -> dict:
+    old_ids = before["included_ids"]
+    new_ids = after["included_ids"]
+    sizes = before["size"], after["size"]
+    return {
+        "fixture": before["fixture"],
+        "query": before["query"],
+        "records_available": before["records_available"],
+        "context_changed": before["context_json"] != after["context_json"],
+        "added_ids": [source_id for source_id in new_ids if source_id not in old_ids],
+        "removed_ids": [source_id for source_id in old_ids if source_id not in new_ids],
+        "source_count_delta": after["source_count"] - before["source_count"],
+        "characters_delta": sizes[1]["characters"] - sizes[0]["characters"],
+        "utf8_bytes_delta": sizes[1]["utf8_bytes"] - sizes[0]["utf8_bytes"],
+        "seed_selection_changed": before["selected_ids"] != after["selected_ids"],
+        "expansion_count_delta": after["expansion_count"] - before["expansion_count"],
+        "baseline": before,
+        "experiment": after,
+    }
+
+
+def _comparison_markdown(report: dict) -> str:
+    lines = [
+        "# Offline retrieval comparison",
+        "",
+        "[Baseline details](baseline/replay.md) · [Anchor details](anchors/replay.md)",
+        "",
+        "| Fixture / query | Groups baseline → anchors | Sources of available | Δ characters |",
+        "|---|---:|---:|---:|",
+    ]
+    for case in report["queries"]:
+        before, after = case["baseline"], case["experiment"]
+        required = len(before["quality"]["required_groups"])
+        groups = [len(row["quality"]["recovered_groups"]) for row in (before, after)]
+        recall = f"{groups[0]} → {groups[1]} of {required}" if required else "No memory needed"
+        lines.append(
+            f"| {case['fixture']} / {case['query']} | {recall} | "
+            f"{before['source_count']} → {after['source_count']} of {case['records_available']} | "
+            f"{case['characters_delta']:+} |"
+        )
+    for case in report["queries"]:
+        if case["context_changed"]:
+            lines.extend(["", f"## {case['fixture']} / {case['query']}"])
+            for key, label in (("baseline", "Baseline"), ("experiment", "Anchors")):
+                row = case[key]
+                missing = ", ".join(group["id"] for group in row["quality"]["missing_groups"])
+                lines.extend(
+                    [
+                        "",
+                        f"### {label}",
+                        "",
+                        f"Missing groups — {missing or 'none'}",
+                        "",
+                        "~~~json",
+                        row["context_json"],
+                        "~~~",
+                    ]
+                )
+    return "\n".join([*lines, ""])
+
+
+def run_comparison(
+    fixtures: Path, output: Path, config: RetrievalConfig, *, timing: bool, diagnostics: bool
+) -> dict:
+    before = run_suite(
+        fixtures,
+        output / "baseline",
+        replace(config, policy=VERSION),
+        timing=timing,
+        diagnostics=diagnostics,
+    )
+    after = run_suite(
+        fixtures,
+        output / "anchors",
+        replace(config, policy=ANCHOR_VERSION),
+        timing=timing,
+        diagnostics=diagnostics,
+    )
+    if before["fixture_sha256"] != after["fixture_sha256"]:
+        raise ValueError("Comparison fixtures changed between policy runs.")
+    pairs = zip(before["queries"], after["queries"], strict=True)
+    cases = [_case_comparison(old, new) for old, new in pairs]
+    report = {
+        "fixture_sha256": before["fixture_sha256"],
+        "baseline_aggregate": before["aggregate"],
+        "experiment_aggregate": after["aggregate"],
+        "queries": cases,
+        "summary": {
+            "contexts_changed": sum(case["context_changed"] for case in cases),
+            "seed_selections_changed": sum(case["seed_selection_changed"] for case in cases),
+            "contexts_with_more_sources": sum(case["source_count_delta"] > 0 for case in cases),
+            "contexts_with_more_expansions": sum(
+                case["expansion_count_delta"] > 0 for case in cases
+            ),
+            "net_characters_delta": sum(case["characters_delta"] for case in cases),
+        },
+        "timing": {"baseline": before["timing"], "experiment": after["timing"]},
+    }
+    (output / "comparison.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    (output / "comparison.md").write_text(_comparison_markdown(report), encoding="utf-8")
     return report

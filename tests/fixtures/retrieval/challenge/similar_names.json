@@ -1,0 +1,63 @@
+{
+  "transcript": [
+    {
+      "id": "hall-0",
+      "conversation_id": "wedding",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "East Harbor Hall quoted twice the usual price for a wedding."
+    },
+    {
+      "id": "hall-1",
+      "conversation_id": "choir",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "We used West Harbor Hall for the choir in spring."
+    },
+    {
+      "id": "hall-2",
+      "conversation_id": "choir",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "The venue manager said rehearsals had to end before dusk."
+    },
+    {
+      "id": "hall-3",
+      "conversation_id": "lecture",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "West Harbor Hall Annex will host different Thursday talks."
+    },
+    {
+      "id": "hall-q",
+      "conversation_id": "autumn",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "What should our choir check before reserving West Harbor Hall again?"
+    }
+  ],
+  "queries": [
+    {
+      "id": "venue-restriction",
+      "at": "hall-q",
+      "groups": [
+        {
+          "id": "earlier-venue",
+          "any_of": [
+            "hall-1"
+          ]
+        },
+        {
+          "id": "rehearsal-limit",
+          "any_of": [
+            "hall-2"
+          ]
+        }
+      ],
+      "irrelevant": [
+        "hall-0",
+        "hall-3"
+      ]
+    }
+  ]
+}

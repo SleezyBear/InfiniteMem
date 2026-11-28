@@ -1,0 +1,69 @@
+{
+  "transcript": [
+    {
+      "id": "paint-0",
+      "conversation_id": "art",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "Indigo Seal was my test varnish."
+    },
+    {
+      "id": "paint-1",
+      "conversation_id": "art",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "I brought in the samples yesterday."
+    },
+    {
+      "id": "paint-2",
+      "conversation_id": "art",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "The pieces are both oak."
+    },
+    {
+      "id": "paint-3",
+      "conversation_id": "art",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "It turned cloudy when I cleaned it with alcohol."
+    },
+    {
+      "id": "paint-4",
+      "conversation_id": "retail",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "A retailer put an Indigo Seal offer on its website."
+    },
+    {
+      "id": "paint-q",
+      "conversation_id": "new-art",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "I'm offered another batch of Indigo Seal. What should I check before using it?"
+    }
+  ],
+  "queries": [
+    {
+      "id": "varnish-compatibility",
+      "at": "paint-q",
+      "groups": [
+        {
+          "id": "tested-varnish",
+          "any_of": [
+            "paint-0"
+          ]
+        },
+        {
+          "id": "clouding",
+          "any_of": [
+            "paint-3"
+          ]
+        }
+      ],
+      "irrelevant": [
+        "paint-4"
+      ]
+    }
+  ]
+}

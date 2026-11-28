@@ -1,0 +1,80 @@
+{
+  "transcript": [
+    {
+      "id": "hydro-0",
+      "conversation_id": "insurance",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "I quoted a routine insurance renewal for Cedar Pump."
+    },
+    {
+      "id": "hydro-1",
+      "conversation_id": "workshop",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "The Cedar Pump stalled during a low-flow test."
+    },
+    {
+      "id": "hydro-2",
+      "conversation_id": "workshop",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "The intake screen had folded inward.",
+      "reply_to": "hydro-1"
+    },
+    {
+      "id": "hydro-3",
+      "conversation_id": "errand",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "Cedar Station is offering spare screens for a different system."
+    },
+    {
+      "id": "hydro-4",
+      "conversation_id": "service",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "The Cedar Reservoir Pump service slot opened this morning."
+    },
+    {
+      "id": "hydro-5",
+      "conversation_id": "other-owner",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "The Cedar Pump at Ana's cabin is on a separate line."
+    },
+    {
+      "id": "hydro-q",
+      "conversation_id": "today",
+      "timestamp": "2030-06-04T12:00:00Z",
+      "role": "user",
+      "text": "Before I book inspections for the Cedar Pump, what should I check?"
+    }
+  ],
+  "queries": [
+    {
+      "id": "equipment-check",
+      "at": "hydro-q",
+      "groups": [
+        {
+          "id": "earlier-test",
+          "any_of": [
+            "hydro-1"
+          ]
+        },
+        {
+          "id": "screen-damage",
+          "any_of": [
+            "hydro-2"
+          ]
+        }
+      ],
+      "irrelevant": [
+        "hydro-0",
+        "hydro-3",
+        "hydro-4",
+        "hydro-5"
+      ]
+    }
+  ]
+}

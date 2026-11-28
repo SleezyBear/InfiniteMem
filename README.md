@@ -130,3 +130,47 @@ violations produce an error and a nonzero exit code.
 
 Semantic recall, belief revision, staleness inference, and integration of this payload
 with model generation remain future work.
+
+### Controlled anchor experiment
+
+From the project root in PowerShell:
+
+```powershell
+.\.venv\Scripts\python.exe -m llm_memory_lab replay --compare --diagnostics --timing --output outputs/anchor-experiment/original
+.\.venv\Scripts\python.exe -m llm_memory_lab replay --compare --diagnostics --fixtures tests/fixtures/retrieval/development --output outputs/anchor-experiment/development
+.\.venv\Scripts\python.exe -m llm_memory_lab replay --compare --diagnostics --fixtures tests/fixtures/retrieval/challenge --output outputs/anchor-experiment/challenge
+```
+
+The original ten questions are still the default fixture suite. The development directory
+contains matched controls for renaming, splitting, distractors, conversation ordering,
+message distance, and cross-conversation recall. The challenge directory was frozen before
+running the experiment and covers other domains, overlapping names, longer unthreaded gaps,
+and self-contained questions with lexical hits. Reports record fixture SHA-256 hashes.
+
+- The default `fts5-bm25-dialogue-v1` retains the broad BM25 policy. To run only the
+  experiment, use `--policy fts5-bm25-surface-anchor-v1`. Omit it to disable anchors.
+- The experiment proposes contiguous capitalized spans from the question. Single words
+  need at least three characters and are skipped at the start of the question or after
+  sentence-ending punctuation. It looks up at most two distinct spans in question order
+  as quoted FTS phrases, with four candidates per phrase in oldest-source order. A
+  multiword match requires consecutive FTS tokens. It can occur inside a longer name.
+  No corpus vocabulary scan, extra index, or conversation filter is applied.
+- One of the existing seed slots goes to the oldest hit from the first matching phrase.
+  The remaining slots keep broad BM25 order. If the reserved hit already occupies a
+  broad slot, or if no phrase has a hit, broad selection fills the allowance. The
+  default comparison holds both policies to two seeds, the existing one-hop expansion,
+  and the same 6,000-character budget. Phrase hits establish shared surface text and
+  can point to a different episode. Lowercase names, indirect references, and distant
+  unthreaded reasons can still be missed.
+- Each output has `comparison.md` and `comparison.json` with per-case differences,
+  plus detailed `baseline` and `anchors` subreports. `--diagnostics` lets the evaluator
+  trace uncapped pre-limit ranks, index membership, and eligible expansion paths after
+  assembling the payload. Candidate-generation timings include query construction and
+  FTS lookups. They exclude the evaluator's diagnostic scans and report serialization.
+- Timing mode reuses the original two seeded workloads. It measures one initial batch,
+  the first guarded increment and its retrieval and assembly, 15 warm retrievals on the
+  updated store, and 15 directly timed full incremental passes on copies of the original
+  prefix. Copying is outside the timers. The total covers the guarded ingest and index
+  commit, retrieval through a fresh read connection, and exact payload assembly.
+  Both policies use the same schema and index maintenance. The report records database
+  file sizes and raw samples. These small offline runs leave model costs unmeasured.

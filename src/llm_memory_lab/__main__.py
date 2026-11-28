@@ -17,8 +17,8 @@ import psutil
 from .config import ConfigurationError, Settings, load_settings
 from .lifecycle import CompletionUnknown, answer
 from .lm_studio import BackendError, LMStudio
-from .memory import RetrievalConfig
-from .replay import run_suite
+from .memory import ANCHOR_VERSION, VERSION, RetrievalConfig
+from .replay import run_comparison, run_suite
 from .store import Message, MessageStore, verify_fts5
 
 
@@ -177,6 +177,14 @@ def main() -> int:
     replay_parser.add_argument("--fixtures", type=Path, default=Path("tests/fixtures"))
     replay_parser.add_argument("--output", type=Path, default=Path("outputs/replay"))
     replay_parser.add_argument("--timing", action="store_true", help="run the seeded timing mode")
+    replay_parser.add_argument(
+        "--diagnostics", action="store_true", help="trace gold evidence loss"
+    )
+    policy = replay_parser.add_mutually_exclusive_group()
+    policy.add_argument("--policy", choices=(VERSION, ANCHOR_VERSION), default=VERSION)
+    policy.add_argument(
+        "--compare", action="store_true", help="compare baseline and anchor policies"
+    )
     defaults = RetrievalConfig()
     for option in (
         "candidate_cap",
@@ -197,8 +205,32 @@ def main() -> int:
                 args.adjacency_radius,
                 args.reply_limit,
                 args.max_context_chars,
+                args.policy,
             )
-            report = run_suite(args.fixtures, args.output, config, timing=args.timing)
+            if args.compare:
+                report = run_comparison(
+                    args.fixtures,
+                    args.output,
+                    config,
+                    timing=args.timing,
+                    diagnostics=args.diagnostics,
+                )
+                for label in ("baseline", "experiment"):
+                    quality = report[f"{label}_aggregate"]
+                    print(
+                        f"{label} recovered {quality['groups_recovered']}/"
+                        f"{quality['groups_required']} groups."
+                    )
+                    for miss in quality["misses"]:
+                        print(
+                            f"MISS {miss['fixture']}/{miss['query']}: "
+                            f"{', '.join(miss['missing_groups'])}"
+                        )
+                print(f"Comparison written to {args.output}")
+                return 0
+            report = run_suite(
+                args.fixtures, args.output, config, timing=args.timing, diagnostics=args.diagnostics
+            )
         except (ValueError, KeyError, TypeError, OSError, sqlite3.Error) as exc:
             print(f"Replay failed: {exc}", file=sys.stderr)
             return 1
