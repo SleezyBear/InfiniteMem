@@ -128,8 +128,7 @@ violations produce an error and a nonzero exit code.
   includes each warm sample. Replay also times ingestion, retrieval, and assembly per query.
   These measurements cover offline SQLite and Python work.
 
-Semantic recall, belief revision, staleness inference, and integration of this payload
-with model generation remain future work.
+Belief revision, staleness inference, and live model integration remain future work.
 
 ### Controlled anchor experiment
 
@@ -174,3 +173,119 @@ and self-contained questions with lexical hits. Reports record fixture SHA-256 h
   commit, retrieval through a fresh read connection, and exact payload assembly.
   Both policies use the same schema and index maintenance. The report records database
   file sizes and raw samples. These small offline runs leave model costs unmeasured.
+
+### Persistent associations and optional semantic recall
+
+Both earlier policies remain available with their original defaults. Iteration 3 adds
+`associative-v1`, `semantic-v1`, and `combined-v1`, plus two matched wider-adjacency
+controls. The default remains `fts5-bm25-dialogue-v1`. All experiments use two seeds
+and a 6,000-character context budget. Exact Gemma token counts remain unavailable.
+
+- **Associations.** An unthreaded message that opens with a candidate continuation cue
+  such as “it”, “that”, or “because” gets provisional links to up to four preceding
+  same-conversation sources. The conversation/sequence index bounds discovery. Store
+  edges record the source endpoints, version, cue text and character offsets, and
+  reciprocal-distance rank signal. All candidate referents remain provisional. Explicit
+  replies and ordinary adjacency are still available. Retrieval traverses incident edges
+  from the seeds once, in deterministic order, and adds at most one unseen original
+  source. The controls use the same one-source allowance on wider adjacency. There is
+  no cue for every distant reason, and a cue can point to several unrelated messages.
+- **Semantic candidates.** The protected lexical seed is a selected anchor when
+  available, otherwise the highest broad seed. A distinct highest-similarity source
+  can take the other slot. When lexical retrieval is empty, the semantic path can fill
+  both. The experiment uses cosine only for ordering and can pass unrelated history
+  on self-contained questions. It returns original messages and exposes matched span
+  offsets. Scores from different paths are kept separate.
+- **Freshness.** Experimental source appends, FTS updates, graph creation and embeddings
+  share one guarded transaction. The same barrier protects experimental retrieval,
+  embedding work, and `MessageStore.rebuild_derived()` after an uncertain inference.
+  Rebuilding traverses the existing source log without rewriting source messages.
+  The recorded profile, indexed sequence, and derived row counts detect stale or
+  mismatched indexes. Rebuilding or changing the profile is explicit.
+- **Scaling.** Store vectors are little-endian float32, 1,536 bytes per span before SQLite
+  overhead. Exact search scans 128 vectors at a time and retains the eight highest-scoring
+  distinct sources. For `V` stored spans, `Q` question spans and dimension `D`, the
+  search uses `O(VQD)` similarity work, with bounded stored-vector buffers. This is
+  appropriate for the benchmark sizes and has linear growth in indexed spans.
+
+#### Optional encoder setup
+
+The English MiniLM experiment uses the quantized AVX2 artifact at the revision in
+[the checked-in artifact manifest](src/llm_memory_lab/minilm.json). It needs AVX2 and
+uses the ONNX Runtime CPU provider with two intra-op threads, sequential execution and
+idle spinning disabled. The pinned tokenizer produces BERT input IDs, attention masks
+and token types. Overflow becomes consecutive source spans with character offsets
+covering the complete text. The encoder uses at most 256 tokens per span, including
+special tokens, and performs attention-mask mean pooling and L2 normalization.
+Dynamic quantization can vary numerical embeddings with batch composition. Incremental
+and rebuild batching can therefore change close scores. The optional dependency lock
+includes tokenizers' transitive Hub dependencies. The runtime loads checked local files
+and performs no Hub calls. The upstream model is Apache-2.0.
+[Model card](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) ·
+[Pooling and ONNX](https://sbert.net/docs/sentence_transformer/usage/efficiency.html) ·
+[ONNX Runtime threading](https://onnxruntime.ai/docs/performance/tune-performance/threading.html)
+
+Run once after the base Windows setup. The download uses only pinned public artifacts.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-semantic.lock
+$manifest = Get-Content -Raw -LiteralPath src/llm_memory_lab/minilm.json | ConvertFrom-Json
+$modelDir = '.model-cache/minilm'
+foreach ($item in $manifest.artifacts.PSObject.Properties) {
+    $artifact = Join-Path $modelDir $item.Name
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $artifact) | Out-Null
+    $url = "https://huggingface.co/$($manifest.repository)/resolve/$($manifest.revision)/$($item.Name)"
+    curl.exe -q --fail --location --silent --show-error $url --output $artifact
+    if ($LASTEXITCODE -ne 0) { throw "Download failed for $($item.Name)" }
+    if ((Get-FileHash -LiteralPath $artifact -Algorithm SHA256).Hash -ne $item.Value) {
+        throw "Checksum failed for $($item.Name)"
+    }
+}
+```
+
+#### Offline verification and measurement
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest --basetemp .\.pytest_cache\lab-tmp
+.\.venv\Scripts\python.exe -m ruff check
+.\.venv\Scripts\python.exe -m ruff format --check
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m llm_memory_lab semantic-check
+.\.venv\Scripts\python.exe -m llm_memory_lab iteration3
+$policies = @('fts5-bm25-dialogue-v1','fts5-bm25-surface-anchor-v1','associative-v1','semantic-v1','combined-v1','anchors-adjacency-control-v1','semantic-adjacency-control-v1')
+foreach ($size in @(250,2500,25000)) {
+    foreach ($policy in $policies) {
+        if ($size -eq 25000 -and $policy.EndsWith('control-v1')) { continue }
+        .\.venv\Scripts\python.exe -m llm_memory_lab memory-bench --policy $policy --size $size
+        if ($LASTEXITCODE -ne 0) { throw "Benchmark failed for $policy at $size" }
+    }
+}
+```
+
+`iteration3` runs every policy and both adjacency controls across the original,
+Iteration 2 development/challenge and new Iteration 3 development/challenge sets.
+It writes per-policy JSON, exact payloads, source paths and the comparative table
+under `outputs/iteration3/comparison`. The newly added challenge fixtures were fixed
+before retrieval results were inspected. A single policy can also be replayed with
+`replay --policy <name> --fixtures <directory> --output <directory>`.
+
+`memory-bench` uses a fresh process per policy and size. It uses the existing 250-
+and 2,500-source workloads. The 25,000-source workload adds one continuation opening
+per ten seeded distractors to exercise actual edge creation. The controls run at the
+two smaller sizes. Reports record one initial batch, one first serial preparation,
+15 repeated warm reads, and five additional guarded serial preparations with distinct
+new source IDs. Each serial sample directly measures ingestion, indexed retrieval
+and assembly. SQLite source and FTS work, association updates, and embedding updates
+are separately timed within the guarded transaction. The guarded commit time includes
+transaction overhead and durability. Model initialization includes checksum validation
+and runtime construction. Retrieval timing includes SQLite connection and freshness
+checks. Gold evaluation and report serialization are outside these measurements.
+The associative-only benchmark also appends a cue-bearing source after the fixed
+workload and reports the edge-producing incremental update separately.
+
+The benchmark records raw bytes and uses decimal MB for budget comparisons. Working
+sets include the process's Python, SQLite, and encoder memory. Phase RSS is sampled
+at boundaries and about every 10 ms. Windows OS peak working set is the process-lifetime
+peak, while private committed bytes and peak process commit are reported separately.
+The process uses no children. The 250 MB RAM target and 500 MB acceptance ceiling
+are engineering criteria based on observations. The reports cover offline memory work.

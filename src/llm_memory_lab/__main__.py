@@ -17,8 +17,9 @@ import psutil
 from .config import ConfigurationError, Settings, load_settings
 from .lifecycle import CompletionUnknown, answer
 from .lm_studio import BackendError, LMStudio
-from .memory import ANCHOR_VERSION, VERSION, RetrievalConfig
+from .memory import POLICIES, SEMANTIC_POLICIES, VERSION, RetrievalConfig
 from .replay import run_comparison, run_suite
+from .semantic import MODEL_DIR
 from .store import Message, MessageStore, verify_fts5
 
 
@@ -181,7 +182,8 @@ def main() -> int:
         "--diagnostics", action="store_true", help="trace gold evidence loss"
     )
     policy = replay_parser.add_mutually_exclusive_group()
-    policy.add_argument("--policy", choices=(VERSION, ANCHOR_VERSION), default=VERSION)
+    policy.add_argument("--policy", choices=POLICIES, default=VERSION)
+    replay_parser.add_argument("--model-dir", type=Path, default=MODEL_DIR)
     policy.add_argument(
         "--compare", action="store_true", help="compare baseline and anchor policies"
     )
@@ -196,7 +198,37 @@ def main() -> int:
         replay_parser.add_argument(
             "--" + option.replace("_", "-"), type=int, default=getattr(defaults, option)
         )
+    semantic_check = commands.add_parser("semantic-check", help="verify MiniLM locally")
+    semantic_check.add_argument("--model-dir", type=Path, default=MODEL_DIR)
+    iteration = commands.add_parser("iteration3", help="compare all offline fixture suites")
+    iteration.add_argument("--model-dir", type=Path, default=MODEL_DIR)
+    iteration.add_argument("--output", type=Path, default=Path("outputs/iteration3/comparison"))
+    bench = commands.add_parser("memory-bench", help="measure one policy and size in this process")
+    bench.add_argument("--model-dir", type=Path, default=MODEL_DIR)
+    bench.add_argument("--policy", choices=POLICIES, required=True)
+    bench.add_argument("--size", type=int, choices=(250, 2500, 25000), required=True)
+    bench.add_argument("--output", type=Path, default=Path("outputs/iteration3/resources"))
     args = parser.parse_args()
+    if args.command in ("semantic-check", "iteration3", "memory-bench"):
+        try:
+            if args.command == "semantic-check":
+                from .semantic import integration_check
+
+                print(json.dumps(integration_check(args.model_dir), indent=2))
+            elif args.command == "iteration3":
+                from .iteration3 import compare_iteration
+
+                compare_iteration(args.output, args.model_dir)
+                print(f"Comparison written to {args.output}")
+            else:
+                from .resource_bench import write_benchmark
+
+                write_benchmark(args.policy, args.size, args.model_dir, args.output)
+                print(f"Benchmark written to {args.output}")
+            return 0
+        except (ValueError, ImportError, OSError, sqlite3.Error) as exc:
+            print(f"Offline experiment failed: {exc}", file=sys.stderr)
+            return 1
     if args.command == "replay":
         try:
             config = RetrievalConfig(
@@ -228,10 +260,20 @@ def main() -> int:
                         )
                 print(f"Comparison written to {args.output}")
                 return 0
+            encoder = None
+            if config.policy in SEMANTIC_POLICIES:
+                from .semantic import MiniLM
+
+                encoder = MiniLM(args.model_dir)
             report = run_suite(
-                args.fixtures, args.output, config, timing=args.timing, diagnostics=args.diagnostics
+                args.fixtures,
+                args.output,
+                config,
+                timing=args.timing,
+                diagnostics=args.diagnostics,
+                encoder=encoder,
             )
-        except (ValueError, KeyError, TypeError, OSError, sqlite3.Error) as exc:
+        except (ValueError, KeyError, TypeError, ImportError, OSError, sqlite3.Error) as exc:
             print(f"Replay failed: {exc}", file=sys.stderr)
             return 1
         quality = report["aggregate"]

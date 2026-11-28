@@ -1,0 +1,42 @@
+{
+  "transcript": [
+    {
+      "id": "a",
+      "conversation_id": "meal",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "user",
+      "text": "Every time I eat the lentil casserole, my stomach aches that evening."
+    },
+    {
+      "id": "b",
+      "conversation_id": "shopping",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "user",
+      "text": "The grocery stall has a lot of winter squash."
+    },
+    {
+      "id": "q",
+      "conversation_id": "new",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "user",
+      "text": "Which dish tends to leave me with abdominal discomfort?"
+    }
+  ],
+  "queries": [
+    {
+      "id": "meal-reaction",
+      "at": "q",
+      "groups": [
+        {
+          "id": "experience",
+          "any_of": [
+            "a"
+          ]
+        }
+      ],
+      "irrelevant": [
+        "b"
+      ]
+    }
+  ]
+}

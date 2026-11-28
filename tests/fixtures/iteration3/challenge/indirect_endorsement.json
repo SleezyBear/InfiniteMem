@@ -1,0 +1,61 @@
+{
+  "transcript": [
+    {
+      "id": "a",
+      "conversation_id": "budget",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "user",
+      "text": "Rent and bills keep landing at the same time."
+    },
+    {
+      "id": "b",
+      "conversation_id": "budget",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "assistant",
+      "text": "You could move the electricity payment to the middle of the month.",
+      "model": "synthetic-assistant"
+    },
+    {
+      "id": "c",
+      "conversation_id": "budget",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "user",
+      "text": "The app shows my account is up to date."
+    },
+    {
+      "id": "d",
+      "conversation_id": "budget",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "user",
+      "text": "I called the utility today and switched to the fifteenth, like you mentioned."
+    },
+    {
+      "id": "q",
+      "conversation_id": "new",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "user",
+      "text": "Which budgeting adjustment did I actually act on?"
+    }
+  ],
+  "queries": [
+    {
+      "id": "accepted-suggestion",
+      "at": "q",
+      "groups": [
+        {
+          "id": "proposal",
+          "any_of": [
+            "b"
+          ]
+        },
+        {
+          "id": "action",
+          "any_of": [
+            "d"
+          ]
+        }
+      ],
+      "irrelevant": []
+    }
+  ]
+}

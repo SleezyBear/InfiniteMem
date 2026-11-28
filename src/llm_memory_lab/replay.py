@@ -10,6 +10,8 @@ from statistics import median
 from tempfile import TemporaryDirectory
 from time import perf_counter_ns
 
+from .derived import Encoder
+from .experimental import EXTRA_LIMIT, indexes_for, retrieve_for_policy
 from .memory import (
     ANCHOR_CANDIDATE_CAP,
     ANCHOR_LIMIT,
@@ -72,7 +74,7 @@ def _validate_labels(query: dict, prior_ids: set[str]) -> None:
 def _evaluate(store: MessageStore, question: Message, query: dict, config: RetrievalConfig) -> dict:
     start = perf_counter_ns()
     with store.snapshot() as db:
-        retrieved = retrieve(db, question, config)
+        retrieved = retrieve_for_policy(db, question, config, store.derived)
     retrieval_ms = elapsed_ms(start)
     start = perf_counter_ns()
     assembled: Assembly = assemble(question, retrieved.bundles, config.max_context_chars)
@@ -103,6 +105,21 @@ def _evaluate(store: MessageStore, question: Message, query: dict, config: Retri
         }
         for path in retrieved.anchor_paths
     )
+    semantic = retrieved.semantic_path
+    if semantic is not None:
+        paths.append(
+            {
+                "name": "semantic",
+                "fts_expression": "",
+                "cap": semantic.cap,
+                "count": len(semantic.candidates),
+                "saturated": semantic.saturated,
+                "candidates": [
+                    {"id": item.source.message.id, "cosine": item.score, "source_span": item.span}
+                    for item in semantic.candidates
+                ],
+            }
+        )
     provenance = {
         source_id: [
             path["name"]
@@ -112,13 +129,19 @@ def _evaluate(store: MessageStore, question: Message, query: dict, config: Retri
         for source_id in selected
     }
     expansions = [
-        {"from": bundle.seed.message.id, "to": item.source.message.id, "reason": item.reason}
+        {
+            "from": bundle.seed.message.id,
+            "to": item.source.message.id,
+            "reason": item.reason,
+            **({"association": item.evidence} if item.evidence else {}),
+        }
         for bundle in retrieved.bundles
         for item in bundle.expansions
     ]
     return {
         "query": query["id"],
         "algorithm": config.policy,
+        "derived_profile": json.loads(store.derived.profile) if store.derived else None,
         "configuration": asdict(config),
         "terms": retrieved.terms,
         "candidates": candidates,
@@ -127,6 +150,8 @@ def _evaluate(store: MessageStore, question: Message, query: dict, config: Retri
         "selection_reasons": {
             source_id: "reserved_anchor_slot"
             if source_id == retrieved.anchor_seed_id
+            else "semantic_slot"
+            if source_id in retrieved.semantic_seed_ids
             else "bm25_top_k"
             for source_id in selected
         },
@@ -134,7 +159,7 @@ def _evaluate(store: MessageStore, question: Message, query: dict, config: Retri
         "anchor_state": retrieved.anchor_state,
         "anchor_limits": (
             {"max_anchors": ANCHOR_LIMIT, "candidates_per_anchor": ANCHOR_CANDIDATE_CAP}
-            if config.policy == ANCHOR_VERSION
+            if retrieved.anchor_state != "disabled"
             else None
         ),
         "expansion_links": expansions,
@@ -153,6 +178,8 @@ def _evaluate(store: MessageStore, question: Message, query: dict, config: Retri
                 candidate["id"] for candidate in candidates if candidate["id"] not in selected
             ],
             "anchor_limit_saturated": retrieved.anchor_limit_saturated,
+            "extra_expansion_allowance": EXTRA_LIMIT if retrieved.graph_work_ms is not None else 0,
+            "extra_expansion_saturated": retrieved.extra_limit_saturated,
             "expansion_limits": {
                 bundle.seed.message.id: bundle.limited
                 for bundle in retrieved.bundles
@@ -170,11 +197,19 @@ def _evaluate(store: MessageStore, question: Message, query: dict, config: Retri
             "assembly": assembly_ms,
             "broad_candidate_generation": retrieved.broad_work_ms,
             "anchor_candidate_generation": retrieved.anchor_work_ms,
+            "semantic_candidate_generation": retrieved.semantic_work_ms,
+            "extra_traversal": retrieved.graph_work_ms,
         },
     }
 
 
-def replay_fixture(path: Path, config: RetrievalConfig, *, diagnostics: bool = False) -> list[dict]:
+def replay_fixture(
+    path: Path,
+    config: RetrievalConfig,
+    *,
+    diagnostics: bool = False,
+    encoder: Encoder | None = None,
+) -> list[dict]:
     fixture = json.loads(path.read_text(encoding="utf-8"))
     messages = [Message(**record) for record in fixture["transcript"]]
     positions = {message.id: index for index, message in enumerate(messages)}
@@ -187,7 +222,10 @@ def replay_fixture(path: Path, config: RetrievalConfig, *, diagnostics: bool = F
     results = []
     cursor = 0
     with TemporaryDirectory(prefix="infinitemem-replay-") as directory:
-        store = MessageStore(Path(directory) / "replay.sqlite3")
+        indexes = indexes_for(config.policy, encoder)
+        store = MessageStore(Path(directory) / "replay.sqlite3", indexes)
+        if indexes is not None:
+            store.rebuild_derived()
         for query in queries:
             position = positions[query["at"]]
             question = messages[position]
@@ -234,6 +272,13 @@ def aggregate(results: list[dict]) -> dict:
         "all_groups_query_fraction": complete / len(evaluated) if evaluated else None,
         "no_memory_queries": len(empty),
         "no_memory_queries_with_evidence": sum(bool(row["included_ids"]) for row in empty),
+        "explicitly_irrelevant_count": sum(
+            len(row["quality"]["explicitly_irrelevant_included"]) for row in results
+        ),
+        "unlabelled_count": sum(len(row["quality"]["unlabelled_included"]) for row in results),
+        "sources_selected": sum(row["source_count"] for row in results),
+        "context_characters": sum(row["size"]["characters"] for row in results),
+        "context_utf8_bytes": sum(row["size"]["utf8_bytes"] for row in results),
         "misses": [
             {
                 "fixture": row["fixture"],
@@ -443,12 +488,17 @@ def run_suite(
     *,
     timing: bool,
     diagnostics: bool = False,
+    encoder: Encoder | None = None,
 ) -> dict:
+    if timing and config.policy not in (VERSION, ANCHOR_VERSION):
+        raise ValueError("Use memory-bench to time experimental policies in isolated processes.")
     paths = sorted(fixtures.glob("*.json"))
     if not paths:
         raise ValueError(f"No replay fixtures found in {fixtures}.")
     results = [
-        result for path in paths for result in replay_fixture(path, config, diagnostics=diagnostics)
+        result
+        for path in paths
+        for result in replay_fixture(path, config, diagnostics=diagnostics, encoder=encoder)
     ]
     report = {
         "algorithm": config.policy,

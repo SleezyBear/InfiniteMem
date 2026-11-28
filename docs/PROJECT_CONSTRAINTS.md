@@ -39,3 +39,10 @@
   processing in the initial scaffold.
 - Start with Gemma 4 E2B and keep the answering backend replaceable. Measurements from this
   model have limited applicability to larger models.
+- The complete memory subsystem targets less than 250 MB RAM, with a maximum acceptable
+  measured peak of 500 MB. MB means 1,000,000 bytes. Record raw measurements and distinguish
+  sampled working sets, OS peak working sets, and private committed memory. The budget
+  includes Python, database caches, encoder models and libraries, vectors, transient
+  allocations, and any memory subprocesses. It is an engineering acceptance criterion.
+- Memory processing runs on CPU without additional generative inference. Semantic
+  embedding and graph work share the inference guard and finish before answering begins.

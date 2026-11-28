@@ -1,0 +1,55 @@
+{
+  "transcript": [
+    {
+      "id": "a",
+      "conversation_id": "booking",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "user",
+      "text": "The Lakeview hall cannot seat a wheelchair user at the gallery level."
+    },
+    {
+      "id": "b",
+      "conversation_id": "other",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "user",
+      "text": "I bought new batteries for the smoke alarms."
+    },
+    {
+      "id": "c",
+      "conversation_id": "soundcheck",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "user",
+      "text": "At Lakeview, the microphone distorted whenever the pianist played loudly."
+    },
+    {
+      "id": "q",
+      "conversation_id": "planning",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "user",
+      "text": "What accessibility and audio issues should I raise with Lakeview?"
+    }
+  ],
+  "queries": [
+    {
+      "id": "two-issues",
+      "at": "q",
+      "groups": [
+        {
+          "id": "access",
+          "any_of": [
+            "a"
+          ]
+        },
+        {
+          "id": "audio",
+          "any_of": [
+            "c"
+          ]
+        }
+      ],
+      "irrelevant": [
+        "b"
+      ]
+    }
+  ]
+}

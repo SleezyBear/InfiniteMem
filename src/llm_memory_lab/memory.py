@@ -11,6 +11,22 @@ from .store import Message
 
 VERSION = "fts5-bm25-dialogue-v1"
 ANCHOR_VERSION = "fts5-bm25-surface-anchor-v1"
+GRAPH_POLICY = "associative-v1"
+SEMANTIC_POLICY = "semantic-v1"
+COMBINED_POLICY = "combined-v1"
+ADJACENCY_CONTROL = "anchors-adjacency-control-v1"
+SEMANTIC_CONTROL = "semantic-adjacency-control-v1"
+POLICIES = (
+    VERSION,
+    ANCHOR_VERSION,
+    GRAPH_POLICY,
+    SEMANTIC_POLICY,
+    COMBINED_POLICY,
+    ADJACENCY_CONTROL,
+    SEMANTIC_CONTROL,
+)
+GRAPH_POLICIES = (GRAPH_POLICY, COMBINED_POLICY)
+SEMANTIC_POLICIES = (SEMANTIC_POLICY, COMBINED_POLICY, SEMANTIC_CONTROL)
 ANCHOR_LIMIT = 2
 ANCHOR_CANDIDATE_CAP = 4
 STOP_WORDS = frozenset(
@@ -34,7 +50,7 @@ class RetrievalConfig:
             raise ValueError("Require 1 <= top_k <= candidate_cap.")
         if min(self.adjacency_radius, self.reply_limit) < 0 or self.max_context_chars < 1:
             raise ValueError("Expansion limits must be nonnegative and context budget positive.")
-        if self.policy not in (VERSION, ANCHOR_VERSION):
+        if self.policy not in POLICIES:
             raise ValueError("Unknown retrieval policy.")
 
 
@@ -48,6 +64,7 @@ class Source:
 class Candidate:
     source: Source
     score: float | None
+    span: tuple[int, int] | None = None
 
 
 @dataclass(frozen=True)
@@ -63,6 +80,7 @@ class CandidatePath:
 class Expansion:
     source: Source
     reason: str
+    evidence: dict | None = None
 
 
 @dataclass(frozen=True)
@@ -85,6 +103,11 @@ class Retrieval:
     anchor_seed_id: str | None
     broad_work_ms: float
     anchor_work_ms: float | None
+    semantic_path: CandidatePath | None = None
+    semantic_seed_ids: tuple[str, ...] = ()
+    semantic_work_ms: float | None = None
+    graph_work_ms: float | None = None
+    extra_limit_saturated: bool = False
 
 
 @dataclass(frozen=True)
@@ -232,6 +255,8 @@ def expand_dialogue(db: sqlite3.Connection, seed: Source, config: RetrievalConfi
 
 
 def retrieve(db: sqlite3.Connection, question: Message, config: RetrievalConfig) -> Retrieval:
+    if config.policy not in (VERSION, ANCHOR_VERSION):
+        raise ValueError("Use retrieve_for_policy to run experimental retrieval.")
     if db.execute("SELECT 1 FROM messages WHERE id = ?", (question.id,)).fetchone():
         raise ValueError("The current question must remain outside the retrieval index.")
     start = perf_counter_ns()

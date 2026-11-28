@@ -1,0 +1,42 @@
+{
+  "transcript": [
+    {
+      "id": "a",
+      "conversation_id": "garden",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "user",
+      "text": "Morgan the gardener needs a silent pump for the courtyard fountain."
+    },
+    {
+      "id": "b",
+      "conversation_id": "studio",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "user",
+      "text": "Morgan the sound technician needs a quieter fan for the mixing booth."
+    },
+    {
+      "id": "q",
+      "conversation_id": "new",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "user",
+      "text": "What equipment did Morgan want for the courtyard fountain?"
+    }
+  ],
+  "queries": [
+    {
+      "id": "same-name",
+      "at": "q",
+      "groups": [
+        {
+          "id": "garden-equipment",
+          "any_of": [
+            "a"
+          ]
+        }
+      ],
+      "irrelevant": [
+        "b"
+      ]
+    }
+  ]
+}

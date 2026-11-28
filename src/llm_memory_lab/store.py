@@ -6,7 +6,12 @@ from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from time import perf_counter_ns
+from typing import TYPE_CHECKING
 from uuid import uuid4
+
+if TYPE_CHECKING:
+    from .derived import DerivedIndexes
 
 
 class MemoryBlocked(RuntimeError):
@@ -41,8 +46,17 @@ SOURCE_COLUMNS = "id, conversation_id, timestamp, role, text, model, reply_to"
 
 
 class MessageStore:
-    def __init__(self, path: Path):
+    def __init__(
+        self,
+        path: Path,
+        derived: "DerivedIndexes | None" = None,
+        *,
+        measure_writes: bool = False,
+    ):
         self.path = path
+        self.derived = derived
+        self.measure_writes = measure_writes
+        self.last_source_ms = None
         path.parent.mkdir(parents=True, exist_ok=True)
         with closing(sqlite3.connect(path)) as db:
             initialized = db.execute(
@@ -106,8 +120,20 @@ class MessageStore:
         with self._write() as db:
             db.execute("INSERT INTO message_search(message_search) VALUES ('rebuild')")
 
+    def rebuild_derived(self) -> None:
+        if self.derived is None:
+            raise ValueError("Configure derived indexes before rebuilding them.")
+        with self._write() as db:
+            self.derived.rebuild(db)
+
     @contextmanager
     def snapshot(self):
+        if self.derived is not None:
+            # Retain the same exclusive writer reservation used for inference entry.
+            with self._write() as db:
+                db.execute("PRAGMA query_only = ON")
+                yield db
+            return
         with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("PRAGMA query_only = ON")
             db.execute("BEGIN")
@@ -126,10 +152,12 @@ class MessageStore:
                     "Memory writes are blocked while inference is active or completion is unknown. "
                     "Establish backend idleness before recovery."
                 )
+            if self.derived is not None:
+                db.create_function("memory_index_profile", 0, lambda: self.derived.profile)
             yield db
 
     @staticmethod
-    def _insert(db: sqlite3.Connection, message: Message) -> None:
+    def _insert(db: sqlite3.Connection, message: Message) -> int:
         if (
             message.reply_to is not None
             and not db.execute(
@@ -138,7 +166,7 @@ class MessageStore:
             ).fetchone()
         ):
             raise ValueError("A reply must reference an earlier source in the same conversation.")
-        db.execute(
+        cursor = db.execute(
             "INSERT INTO messages (" + SOURCE_COLUMNS + ") VALUES (?, ?, ?, ?, ?, ?, ?)",
             (
                 message.id,
@@ -150,22 +178,36 @@ class MessageStore:
                 message.reply_to,
             ),
         )
+        return cursor.lastrowid
+
+    def _append(self, db: sqlite3.Connection, message: Message) -> None:
+        sequence = self._insert(db, message)
+        if self.derived is not None:
+            self.derived.update(db, [(sequence, message)])
 
     def append(self, message: Message) -> None:
         with self._write() as db:
-            self._insert(db, message)
+            self._append(db, message)
 
     def ingest(self, messages: list[Message]) -> None:
         """Ingest a chronological batch atomically, accepting identical replay records."""
         with self._write() as db:
+            added = []
+            start = perf_counter_ns() if self.measure_writes else 0
             for message in messages:
                 existing = db.execute(
                     f"SELECT {SOURCE_COLUMNS} FROM messages WHERE id = ?", (message.id,)
                 ).fetchone()
                 if existing is None:
-                    self._insert(db, message)
+                    sequence = self._insert(db, message)
+                    if self.derived is not None:
+                        added.append((sequence, message))
                 elif Message(*existing) != message:
                     raise ValueError(f"Conflicting immutable source ID {message.id!r}.")
+            if self.measure_writes:
+                self.last_source_ms = (perf_counter_ns() - start) / 1_000_000
+            if self.derived is not None and added:
+                self.derived.update(db, added)
 
     def messages(self, conversation_id: str) -> list[Message]:
         with closing(sqlite3.connect(self.path)) as db:
@@ -179,7 +221,7 @@ class MessageStore:
     def _start_answer(self, user_message: Message) -> None:
         # Commit the source and durable barrier together before making the HTTP request.
         with self._write() as db:
-            self._insert(db, user_message)
+            self._append(db, user_message)
             db.execute(
                 "UPDATE inference_state SET pending_id = ? WHERE slot = 1", (user_message.id,)
             )
@@ -189,7 +231,7 @@ class MessageStore:
     ) -> None:
         with self._write(completing=user_message_id) as db:
             if assistant_message is not None:
-                self._insert(db, assistant_message)
+                self._append(db, assistant_message)
             db.execute(
                 "INSERT INTO inference_runs (id, diagnostics) VALUES (?, ?)",
                 (user_message_id, json.dumps(diagnostics)),

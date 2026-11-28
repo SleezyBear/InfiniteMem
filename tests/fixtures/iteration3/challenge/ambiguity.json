@@ -1,0 +1,54 @@
+{
+  "transcript": [
+    {
+      "id": "a",
+      "conversation_id": "studio",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "assistant",
+      "text": "We could insulate the practice room or move rehearsals to mornings.",
+      "model": "synthetic-assistant"
+    },
+    {
+      "id": "b",
+      "conversation_id": "studio",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "user",
+      "text": "We will need to update the calendar."
+    },
+    {
+      "id": "c",
+      "conversation_id": "studio",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "user",
+      "text": "That might work."
+    },
+    {
+      "id": "q",
+      "conversation_id": "organize",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "user",
+      "text": "What possibilities were on the table for the practice room, and what did I say?"
+    }
+  ],
+  "queries": [
+    {
+      "id": "ambiguous-approval",
+      "at": "q",
+      "groups": [
+        {
+          "id": "alternatives",
+          "any_of": [
+            "a"
+          ]
+        },
+        {
+          "id": "ambiguous-response",
+          "any_of": [
+            "c"
+          ]
+        }
+      ],
+      "irrelevant": []
+    }
+  ]
+}

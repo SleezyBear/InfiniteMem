@@ -1,0 +1,63 @@
+{
+  "transcript": [
+    {
+      "id": "a",
+      "conversation_id": "repairs",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "user",
+      "text": "I was wary of fitting the Cobalt coupler to this line."
+    },
+    {
+      "id": "b",
+      "conversation_id": "repairs",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "user",
+      "text": "I put the invoice in the folder."
+    },
+    {
+      "id": "c",
+      "conversation_id": "repairs",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "user",
+      "text": "The next inspection is Tuesday."
+    },
+    {
+      "id": "d",
+      "conversation_id": "repairs",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "user",
+      "text": "It separates once the housing warms up."
+    },
+    {
+      "id": "q",
+      "conversation_id": "followup",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "user",
+      "text": "What did I need to watch out for with the Cobalt coupler?"
+    }
+  ],
+  "queries": [
+    {
+      "id": "equipment-caution",
+      "at": "q",
+      "groups": [
+        {
+          "id": "hesitation",
+          "any_of": [
+            "a"
+          ]
+        },
+        {
+          "id": "reason",
+          "any_of": [
+            "d"
+          ]
+        }
+      ],
+      "irrelevant": [
+        "b",
+        "c"
+      ]
+    }
+  ]
+}

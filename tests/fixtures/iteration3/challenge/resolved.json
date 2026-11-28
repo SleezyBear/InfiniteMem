@@ -1,0 +1,55 @@
+{
+  "transcript": [
+    {
+      "id": "a",
+      "conversation_id": "clinic",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "user",
+      "text": "The stairs at the Meridian clinic made me nervous after my knee operation."
+    },
+    {
+      "id": "b",
+      "conversation_id": "later",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "user",
+      "text": "The Meridian clinic moved to the ground floor. I can get inside comfortably now."
+    },
+    {
+      "id": "c",
+      "conversation_id": "other",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "user",
+      "text": "The Meridian dentist opened on Sundays."
+    },
+    {
+      "id": "q",
+      "conversation_id": "new",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "user",
+      "text": "Why was I uneasy about going to Meridian before, and what changed?"
+    }
+  ],
+  "queries": [
+    {
+      "id": "old-concern",
+      "at": "q",
+      "groups": [
+        {
+          "id": "historic-reason",
+          "any_of": [
+            "a"
+          ]
+        },
+        {
+          "id": "resolution",
+          "any_of": [
+            "b"
+          ]
+        }
+      ],
+      "irrelevant": [
+        "c"
+      ]
+    }
+  ]
+}

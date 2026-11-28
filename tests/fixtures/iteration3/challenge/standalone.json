@@ -1,0 +1,36 @@
+{
+  "transcript": [
+    {
+      "id": "a",
+      "conversation_id": "supply",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "user",
+      "text": "Cobalt washers came in packages of six and the courier delivered two."
+    },
+    {
+      "id": "b",
+      "conversation_id": "work",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "user",
+      "text": "I purchased a box of stainless bolts for the repair."
+    },
+    {
+      "id": "q",
+      "conversation_id": "math",
+      "timestamp": "2031-02-01T12:00:00Z",
+      "role": "user",
+      "text": "This crate has 9 packages with 4 Cobalt washers each. How many washers are in this crate?"
+    }
+  ],
+  "queries": [
+    {
+      "id": "current-arithmetic",
+      "at": "q",
+      "groups": [],
+      "irrelevant": [
+        "a",
+        "b"
+      ]
+    }
+  ]
+}

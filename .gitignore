@@ -18,3 +18,5 @@ __pycache__/
 /transcripts/
 /experiments/outputs/
 /outputs/
+/.model-cache/
+/.experiment-tmp/

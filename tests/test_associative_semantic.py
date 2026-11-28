@@ -1,0 +1,220 @@
+import json
+import sqlite3
+from contextlib import closing
+from dataclasses import asdict
+from math import sqrt
+from struct import pack, unpack
+
+import pytest
+
+from llm_memory_lab.derived import DerivedIndexError, DerivedIndexes, SpanVector
+from llm_memory_lab.experimental import retrieve_for_policy
+from llm_memory_lab.lifecycle import CompletionUnknown, answer
+from llm_memory_lab.lm_studio import Completion
+from llm_memory_lab.memory import COMBINED_POLICY, GRAPH_POLICY, SEMANTIC_POLICY, RetrievalConfig
+from llm_memory_lab.replay import replay_fixture
+from llm_memory_lab.store import MemoryBlocked, Message, MessageStore
+
+
+class FakeEncoder:
+    signature = "deterministic-test-v1"
+    dimensions = 2
+
+    def __init__(self):
+        self.encoded = []
+        self.fail = False
+
+    def encode(self, texts):
+        self.encoded.extend(texts)
+        if self.fail:
+            raise ValueError("fake encoding failed")
+        return [[SpanVector(0, len(text), pack("<ff", *self._vector(text)))] for text in texts]
+
+    @staticmethod
+    def _vector(text):
+        pair = (1, 0.1) if any(word in text for word in ("slabs", "outdoor")) else (0.1, 1)
+        norm = sqrt(sum(value * value for value in pair))
+        return tuple(value / norm for value in pair)
+
+    @staticmethod
+    def cosine(query, vectors):
+        x, y = unpack("<ff", query)
+        return [x * a + y * b for a, b in (unpack("<ff", vector) for vector in vectors)]
+
+
+def record(source_id, text, conversation="thread"):
+    return Message(source_id, conversation, "2032-01-01T00:00:00Z", "user", text)
+
+
+def store_with_indexes(tmp_path, *, encoder=None, graph=True):
+    index = DerivedIndexes(graph=graph, encoder=encoder)
+    store = MessageStore(tmp_path / "index.sqlite3", index)
+    store.rebuild_derived()
+    return store
+
+
+def test_graph_preserves_ambiguous_candidates_and_traverses_one_hop(tmp_path):
+    store = store_with_indexes(tmp_path)
+    sources = [
+        record("first", "I considered the Quartz coupler."),
+        record("folder", "I put the invoice away."),
+        record("appointment", "My next check is on Friday."),
+        record("reason", "It cracks in a hot room."),
+    ]
+    store.ingest(sources[:3])
+    question = record("q", "What was the issue with the Quartz coupler?", "new")
+    config = RetrievalConfig(policy=GRAPH_POLICY)
+    with store.snapshot() as db:
+        assert not retrieve_for_policy(db, question, config, store.derived).extra_limit_saturated
+    store.append(sources[3])
+    with store.snapshot() as db:
+        assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+        original_edges = db.execute("SELECT * FROM memory_edges ORDER BY newer,older").fetchall()
+        first = retrieve_for_policy(db, question, config, store.derived)
+        repeated = retrieve_for_policy(db, question, config, store.derived)
+    assert [edge[:2] for edge in original_edges] == [(4, 1), (4, 2), (4, 3)]
+    assert first.bundles == repeated.bundles
+    expansion = first.bundles[0].expansions[-1]
+    assert expansion.source.message == sources[3]
+    assert expansion.evidence["interpretation"] == "provisional"
+    assert expansion.evidence["cue"] == {"source": "reason", "start": 0, "end": 2, "text": "It"}
+    reopened = MessageStore(store.path, DerivedIndexes(graph=True))
+    with reopened.snapshot() as db:
+        reopened.derived.verify(db)
+        assert retrieve_for_policy(db, question, config, reopened.derived).bundles == first.bundles
+    store.rebuild_derived()
+    with store.snapshot() as db:
+        assert db.execute("SELECT * FROM memory_edges ORDER BY newer,older").fetchall() == (
+            original_edges
+        )
+    assert store.messages("thread") == sources
+
+
+def test_duplicate_conflict_and_failed_vector_batch_leave_sources_and_indexes_intact(tmp_path):
+    encoder = FakeEncoder()
+    store = store_with_indexes(tmp_path, encoder=encoder)
+    original = record("a", "Original slabs")
+    store.ingest([original, original])
+    store.ingest([original])
+    assert encoder.encoded == [original.text]
+    with pytest.raises(ValueError, match="Conflicting immutable source ID"):
+        store.ingest([record("b", "A new record"), record("a", "Altered original")])
+    encoder.fail = True
+    with pytest.raises(ValueError, match="fake encoding failed"):
+        store.append(record("b", "It needs work."))
+    assert store.messages("thread") == [original]
+    with store.snapshot() as db:
+        store.derived.verify(db)
+        assert db.execute("SELECT count(*) FROM memory_vectors").fetchone() == (1,)
+        assert db.execute("SELECT count(*) FROM memory_edges").fetchone() == (0,)
+    with pytest.raises(sqlite3.Error, match="memory_index_profile"):
+        MessageStore(store.path).append(record("b", "Cannot use an unconfigured writer."))
+    encoder.fail = False
+    store.rebuild_derived()
+    assert store.messages("thread") == [original]
+
+
+def test_detects_missing_incompatible_and_incomplete_indexes(tmp_path):
+    index = DerivedIndexes(encoder=FakeEncoder())
+    store = MessageStore(tmp_path / "vectors.sqlite3", index)
+    with store.snapshot() as db, pytest.raises(DerivedIndexError, match="missing or incompatible"):
+        index.verify(db)
+    store.rebuild_derived()
+    store.ingest([record("a", "Original slabs")])
+    replacement = FakeEncoder()
+    replacement.signature = "changed-preprocessing"
+    newer = MessageStore(store.path, DerivedIndexes(encoder=replacement))
+    with newer.snapshot() as db, pytest.raises(DerivedIndexError, match="missing or incompatible"):
+        newer.derived.verify(db)
+    with closing(sqlite3.connect(store.path)) as db, db:
+        db.execute("DELETE FROM memory_vectors")
+    with store.snapshot() as db, pytest.raises(DerivedIndexError, match="stale or incomplete"):
+        store.derived.verify(db)
+    store.rebuild_derived()
+    with store.snapshot() as db:
+        store.derived.verify(db)
+
+
+def test_inference_guard_blocks_indexing_rebuilding_and_query_encoding(tmp_path):
+    encoder = FakeEncoder()
+    store = store_with_indexes(tmp_path, encoder=encoder)
+    first = record("first", "Prior information.")
+    store.ingest([first])
+    active = record("active", "It needs attention.")
+    config = RetrievalConfig(policy=COMBINED_POLICY)
+
+    class Backend:
+        def complete(self, _messages):
+            with pytest.raises(MemoryBlocked):
+                store.ingest([record("bad", "No uncommitted source.")])
+            with pytest.raises(MemoryBlocked):
+                store.rebuild_derived()
+            with pytest.raises(MemoryBlocked), store.snapshot() as db:
+                retrieve_for_policy(db, record("query", "Outdoor work?"), config, store.derived)
+            raise TimeoutError
+
+    with pytest.raises(CompletionUnknown):
+        answer(store, Backend(), active, [])
+    assert encoder.encoded == [first.text, active.text]
+    assert store.messages("thread") == [first, active]
+    with pytest.raises(MemoryBlocked):
+        store.rebuild_derived()
+    with pytest.raises(MemoryBlocked), store.snapshot():
+        pytest.fail("An uncertain completion must keep semantic retrieval locked.")
+
+
+def test_completed_assistant_output_is_indexed_before_next_lookup(tmp_path):
+    encoder = FakeEncoder()
+    store = store_with_indexes(tmp_path, encoder=encoder)
+    question = record("first", "What should I know about the pavement?")
+
+    class Backend:
+        def complete(self, _messages):
+            assert encoder.encoded == [question.text]
+            return Completion("fake-backend", "stop", "It has cracked slabs.")
+
+    answer(store, Backend(), question, [])
+    saved = store.messages(question.conversation_id)
+    assert saved[1].text == "It has cracked slabs."
+    assert saved[1].model == "fake-backend"
+    assert encoder.encoded == [question.text, saved[1].text]
+    with store.snapshot() as db:
+        store.derived.verify(db)
+        assert db.execute("SELECT newer, older FROM memory_edges").fetchall() == [(2, 1)]
+        assert db.execute("SELECT source FROM memory_vectors ORDER BY source").fetchall() == [
+            (1,),
+            (2,),
+        ]
+
+
+def test_semantic_replay_ignores_future_and_eval_labels(tmp_path):
+    ordinary = [
+        record("a", "Tree roots pushed up the patio slabs."),
+        record("b", "The clock will be fixed."),
+        record("q", "Which outdoor repair did I need?", "today"),
+    ]
+    future = record("future", "Which outdoor repair did I need?")
+    fixture = tmp_path / "semantic.json"
+    config = RetrievalConfig(policy=SEMANTIC_POLICY)
+
+    def replay(records, expected):
+        fixture.write_text(
+            json.dumps(
+                {
+                    "transcript": [asdict(item) for item in records],
+                    "queries": [
+                        {"id": "p", "at": "q", "groups": [{"id": "g", "any_of": [expected]}]}
+                    ],
+                }
+            ),
+            encoding="utf-8",
+        )
+        return replay_fixture(fixture, config, encoder=FakeEncoder())[0]
+
+    earlier = replay(ordinary, "a")
+    with_future = replay([*ordinary, future], "b")
+    for key in ("candidates", "candidate_paths", "selected_ids", "context_json", "expansion_links"):
+        assert earlier[key] == with_future[key]
+    assert earlier["candidate_paths"][-1]["candidates"][0]["id"] == "a"
+    assert earlier["selection_reasons"]["a"] == "semantic_slot"
+    assert "future" not in earlier["context_json"]
