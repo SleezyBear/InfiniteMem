@@ -1,0 +1,135 @@
+{
+  "transcript": [
+    {
+      "id": "plan-1",
+      "conversation_id": "coverage",
+      "timestamp": "2030-01-01T12:00:00Z",
+      "role": "user",
+      "text": "The depot schedule is changing."
+    },
+    {
+      "id": "plan-2",
+      "conversation_id": "coverage",
+      "timestamp": "2030-01-02T12:00:00Z",
+      "role": "assistant",
+      "text": "The depot delays may come from overlapping shift changes. A staggered handoff could help.",
+      "model": "synthetic-assistant",
+      "reply_to": "plan-1"
+    },
+    {
+      "id": "plan-3",
+      "conversation_id": "coverage",
+      "timestamp": "2030-01-03T12:00:00Z",
+      "role": "user",
+      "text": "I checked the rota. You're right about the overlap, and I want to try staggering the handoff.",
+      "reply_to": "plan-2"
+    },
+    {
+      "id": "plan-q",
+      "conversation_id": "coverage",
+      "timestamp": "2030-01-04T12:00:00Z",
+      "role": "user",
+      "text": "What explanation and change did I endorse for the depot delays?"
+    },
+    {
+      "id": "guess-1",
+      "conversation_id": "sensor",
+      "timestamp": "2030-02-01T12:00:00Z",
+      "role": "user",
+      "text": "The greenhouse sensor stopped reporting overnight."
+    },
+    {
+      "id": "guess-2",
+      "conversation_id": "sensor",
+      "timestamp": "2030-02-02T12:00:00Z",
+      "role": "assistant",
+      "text": "One possibility is that condensation shorted the greenhouse sensor.",
+      "model": "synthetic-assistant",
+      "reply_to": "guess-1"
+    },
+    {
+      "id": "guess-q",
+      "conversation_id": "sensor",
+      "timestamp": "2030-02-03T12:00:00Z",
+      "role": "user",
+      "text": "What did you suggest might explain the greenhouse sensor outage?"
+    },
+    {
+      "id": "amb-1",
+      "conversation_id": "workshop",
+      "timestamp": "2030-03-01T12:00:00Z",
+      "role": "assistant",
+      "text": "For the workshop, we could offer weekend hours or distribute recordings.",
+      "model": "synthetic-assistant"
+    },
+    {
+      "id": "amb-2",
+      "conversation_id": "workshop",
+      "timestamp": "2030-03-02T12:00:00Z",
+      "role": "user",
+      "text": "Yes, that sounds good.",
+      "reply_to": "amb-1"
+    },
+    {
+      "id": "amb-q",
+      "conversation_id": "workshop",
+      "timestamp": "2030-03-03T12:00:00Z",
+      "role": "user",
+      "text": "What did we say about workshop access options?"
+    }
+  ],
+  "queries": [
+    {
+      "id": "endorsed-explanation",
+      "at": "plan-q",
+      "groups": [
+        {
+          "id": "assistant-explanation",
+          "any_of": [
+            "plan-2"
+          ]
+        },
+        {
+          "id": "user-endorsement",
+          "any_of": [
+            "plan-3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unendorsed-explanation",
+      "at": "guess-q",
+      "groups": [
+        {
+          "id": "assistant-hypothesis",
+          "any_of": [
+            "guess-2"
+          ]
+        }
+      ],
+      "irrelevant": [
+        "plan-1",
+        "plan-2"
+      ]
+    },
+    {
+      "id": "ambiguous-agreement",
+      "at": "amb-q",
+      "groups": [
+        {
+          "id": "both-suggestions",
+          "any_of": [
+            "amb-1"
+          ]
+        },
+        {
+          "id": "ambiguous-reply",
+          "any_of": [
+            "amb-2"
+          ]
+        }
+      ]
+    }
+  ]
+}

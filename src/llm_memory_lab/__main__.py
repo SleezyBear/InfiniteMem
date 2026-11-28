@@ -1,0 +1,226 @@
+"""Environment diagnostics and a separate synthetic generation check."""
+
+import argparse
+import json
+import platform
+import re
+import shutil
+import sqlite3
+import sys
+import tempfile
+from dataclasses import replace
+from pathlib import Path
+from uuid import uuid4
+
+import psutil
+
+from .config import ConfigurationError, Settings, load_settings
+from .lifecycle import CompletionUnknown, answer
+from .lm_studio import BackendError, LMStudio
+from .memory import RetrievalConfig
+from .replay import run_suite
+from .store import Message, MessageStore, verify_fts5
+
+
+def _instances(model: dict) -> list[str]:
+    instances = model.get("loaded_instances")
+    if not isinstance(instances, list):
+        return []
+    return [
+        item["id"]
+        for item in instances
+        if isinstance(item, dict) and isinstance(item.get("id"), str)
+    ]
+
+
+def _gemma_e2b(value: object) -> bool:
+    return isinstance(value, str) and bool(re.search(r"gemma[ -]+4[ -]+e2b\b", value, re.I))
+
+
+def _select_model(
+    configured: str | None, visible: list[str], details: list[dict]
+) -> tuple[str | None, dict]:
+    if configured:
+        selected = configured if configured in visible else None
+    else:
+        matching = [
+            model
+            for model in details
+            if _gemma_e2b(model.get("key")) or _gemma_e2b(model.get("display_name"))
+        ]
+        loaded = {instance for model in matching for instance in _instances(model)}
+        keys = {model.get("key") for model in matching}
+        candidates = [model for model in visible if model in loaded]
+        if not candidates:
+            candidates = [model for model in visible if model in keys or _gemma_e2b(model)]
+        selected = candidates[0] if len(candidates) == 1 else None
+    for model in details:
+        if selected and (selected == model.get("key") or selected in _instances(model)):
+            return selected, model
+    return selected, {}
+
+
+def _loaded_state(model_id: str | None, details: dict) -> str:
+    if not model_id or not isinstance(details.get("loaded_instances"), list):
+        return "unknown"
+    instances = _instances(details)
+    if model_id in instances:
+        return "loaded"
+    if details["loaded_instances"]:
+        if instances and model_id == details.get("key"):
+            return f"loaded under instance ID(s) {', '.join(instances)}"
+        return "unknown"
+    return "unloaded"
+
+
+def doctor(settings: Settings) -> int:
+    print(f"Python {platform.python_version()} at {sys.executable}")
+    print(f"Platform {platform.platform()}")
+    print(f"Doctor process RSS {psutil.Process().memory_info().rss / (1024**2):.1f} MiB")
+    print(f"SQLite {sqlite3.sqlite_version}")
+    try:
+        verify_fts5()
+    except (sqlite3.Error, RuntimeError) as exc:
+        print(f"FTS5 failed ({exc})")
+        fts5_ok = False
+    else:
+        print("FTS5 passed (created and queried a temporary table)")
+        fts5_ok = True
+    print(f"Endpoint {settings.base_url}")
+    with LMStudio(settings) as backend:
+        try:
+            visible = backend.available_models()
+        except BackendError as exc:
+            reachability = "reachable" if exc.status is not None else "unknown"
+            print(f"Endpoint reachability {reachability}. Model discovery failed. {exc}")
+            print("Discovered model unknown")
+            print("Loaded state unknown")
+            return 1
+        print("Endpoint reachable")
+        print(f"Visible model IDs {', '.join(visible) or '(none)'}")
+        try:
+            details = backend.model_details()
+        except BackendError as exc:
+            print(f"Model details unavailable. {exc}")
+            details = []
+    selected, entry = _select_model(settings.model, visible, details)
+    print(f"Discovered model {selected or 'unknown'}")
+    print(f"Model name {entry.get('display_name') or 'unknown'}")
+    print(f"Loaded state {_loaded_state(selected, entry)}")
+    return 0 if fts5_ok and selected else 1
+
+
+def smoke(settings: Settings) -> int:
+    with LMStudio(settings) as backend:
+        visible = backend.available_models()
+        try:
+            details = backend.model_details()
+        except BackendError:
+            details = []
+    model, entry = _select_model(settings.model, visible, details)
+    if not model:
+        raise ConfigurationError("Run doctor and set LM_STUDIO_MODEL to a verified visible ID.")
+    if _loaded_state(model, entry) == "unloaded":
+        raise ConfigurationError("Load the installed model before running smoke.")
+    settings = replace(settings, model=model)
+    directory = Path(tempfile.mkdtemp(prefix="llm-memory-lab-smoke-"))
+    store = MessageStore(directory / "smoke.sqlite3")
+    prompt = Message.new(uuid4().hex, "user", "Reply with exactly READY and nothing else.")
+    print(f"Synthetic generation against {model} at {settings.base_url}", flush=True)
+    with LMStudio(settings) as backend:
+        try:
+            completion, diagnostics = answer(
+                store, backend, prompt, [{"role": prompt.role, "content": prompt.text}]
+            )
+        except CompletionUnknown as exc:
+            if isinstance(exc.__cause__, BackendError):
+                print(exc.__cause__, file=sys.stderr)
+            print(f"Temporary store retained at {store.path}", file=sys.stderr)
+            raise
+    rows = store.messages(prompt.conversation_id)
+    shutil.rmtree(directory)
+    print(f"Response model {diagnostics.model}")
+    print(f"Finish status {diagnostics.finish_reason}")
+    print(f"Generation request wall time {diagnostics.wall_seconds:.3f}s")
+    if diagnostics.usage is not None:
+        print(f"Backend usage {json.dumps(diagnostics.usage)}")
+    if diagnostics.timings is not None:
+        print(f"Backend timings {json.dumps(diagnostics.timings)}")
+    if completion.finish_reason == "length":
+        print("Smoke incomplete. The output budget was exhausted.")
+        return 2
+    if (
+        completion.finish_reason != "stop"
+        or not completion.content
+        or completion.content.strip() != "READY"
+        or len(rows) != 2
+        or rows[0] != prompt
+        or rows[1].role != "assistant"
+        or rows[1].model != completion.model
+        or rows[1].text != completion.content
+    ):
+        print("Smoke failed. The response or its stored attribution failed verification.")
+        return 1
+    print("Smoke passed. Synthetic prompt and attributed response verified in the temporary store.")
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("doctor", help="check Python, SQLite, and local model discovery")
+    smoke_parser = commands.add_parser("smoke", help="run one synthetic generation")
+    smoke_parser.add_argument(
+        "--max-tokens", type=int, help="override the output budget for this run"
+    )
+    replay_parser = commands.add_parser("replay", help="evaluate retrieval offline")
+    replay_parser.add_argument("--fixtures", type=Path, default=Path("tests/fixtures"))
+    replay_parser.add_argument("--output", type=Path, default=Path("outputs/replay"))
+    replay_parser.add_argument("--timing", action="store_true", help="run the seeded timing mode")
+    defaults = RetrievalConfig()
+    for option in (
+        "candidate_cap",
+        "top_k",
+        "adjacency_radius",
+        "reply_limit",
+        "max_context_chars",
+    ):
+        replay_parser.add_argument(
+            "--" + option.replace("_", "-"), type=int, default=getattr(defaults, option)
+        )
+    args = parser.parse_args()
+    if args.command == "replay":
+        try:
+            config = RetrievalConfig(
+                args.candidate_cap,
+                args.top_k,
+                args.adjacency_radius,
+                args.reply_limit,
+                args.max_context_chars,
+            )
+            report = run_suite(args.fixtures, args.output, config, timing=args.timing)
+        except (ValueError, KeyError, TypeError, OSError, sqlite3.Error) as exc:
+            print(f"Replay failed: {exc}", file=sys.stderr)
+            return 1
+        quality = report["aggregate"]
+        print(
+            f"Recovered {quality['groups_recovered']}/{quality['groups_required']} evidence groups."
+        )
+        for miss in quality["misses"]:
+            print(f"MISS {miss['fixture']}/{miss['query']}: {', '.join(miss['missing_groups'])}")
+        print(f"Reports written to {args.output}")
+        return 0
+    try:
+        settings = load_settings()
+        if args.command == "doctor":
+            return doctor(settings)
+        if args.max_tokens is not None:
+            settings = replace(settings, max_tokens=args.max_tokens)
+        return smoke(settings)
+    except (ConfigurationError, BackendError, CompletionUnknown, sqlite3.Error) as exc:
+        print(exc, file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

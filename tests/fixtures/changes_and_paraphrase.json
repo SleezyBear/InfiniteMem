@@ -1,0 +1,118 @@
+{
+  "transcript": [
+    {
+      "id": "time-1",
+      "conversation_id": "pickup",
+      "timestamp": "2030-01-01T12:00:00Z",
+      "role": "user",
+      "text": "The parcel pickup is Thursday at noon."
+    },
+    {
+      "id": "time-2",
+      "conversation_id": "pickup",
+      "timestamp": "2030-01-02T12:00:00Z",
+      "role": "user",
+      "text": "Correction: the parcel pickup is Friday at 3 p.m.",
+      "reply_to": "time-1"
+    },
+    {
+      "id": "time-q",
+      "conversation_id": "pickup",
+      "timestamp": "2030-01-03T12:00:00Z",
+      "role": "user",
+      "text": "When is the parcel pickup?"
+    },
+    {
+      "id": "past-1",
+      "conversation_id": "night-commute",
+      "timestamp": "2030-02-01T12:00:00Z",
+      "role": "user",
+      "text": "I was nervous about the canal commute because the footbridge had no lights."
+    },
+    {
+      "id": "past-2",
+      "conversation_id": "night-commute",
+      "timestamp": "2030-02-02T12:00:00Z",
+      "role": "user",
+      "text": "The city installed lamps on the footbridge. My canal commute concern is resolved.",
+      "reply_to": "past-1"
+    },
+    {
+      "id": "past-q",
+      "conversation_id": "night-commute",
+      "timestamp": "2030-02-03T12:00:00Z",
+      "role": "user",
+      "text": "What had worried me about the canal commute, and what changed?"
+    },
+    {
+      "id": "indirect-1",
+      "conversation_id": "leaves",
+      "timestamp": "2030-03-01T12:00:00Z",
+      "role": "user",
+      "text": "The maple's roots cracked two patio slabs. I'd rather keep the tree."
+    },
+    {
+      "id": "indirect-q",
+      "conversation_id": "leaves",
+      "timestamp": "2030-03-02T12:00:00Z",
+      "role": "user",
+      "text": "Which outdoor repair did I hope to avoid a removal for?"
+    },
+    {
+      "id": "fresh-q",
+      "conversation_id": "arithmetic",
+      "timestamp": "2030-04-01T12:00:00Z",
+      "role": "user",
+      "text": "Compute 19 squared."
+    }
+  ],
+  "queries": [
+    {
+      "id": "immediate-correction",
+      "at": "time-q",
+      "groups": [
+        {
+          "id": "corrected-time",
+          "any_of": [
+            "time-2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resolved-historical-concern",
+      "at": "past-q",
+      "groups": [
+        {
+          "id": "earlier-reason",
+          "any_of": [
+            "past-1"
+          ]
+        },
+        {
+          "id": "resolution",
+          "any_of": [
+            "past-2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "indirect-reference",
+      "at": "indirect-q",
+      "groups": [
+        {
+          "id": "patio-damage-and-preference",
+          "any_of": [
+            "indirect-1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no-history-needed",
+      "at": "fresh-q",
+      "groups": []
+    }
+  ]
+}

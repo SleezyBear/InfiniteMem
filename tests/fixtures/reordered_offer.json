@@ -1,0 +1,185 @@
+{
+  "transcript": [
+    {
+      "id": "offer-1",
+      "conversation_id": "career",
+      "timestamp": "2030-01-01T12:00:00Z",
+      "role": "user",
+      "text": "I'm unsure about accepting the job in Alderwick."
+    },
+    {
+      "id": "offer-2",
+      "conversation_id": "career",
+      "timestamp": "2030-01-02T12:00:00Z",
+      "role": "user",
+      "text": "The last train leaves before my night classes finish, and there is no backup bus.",
+      "reply_to": "offer-1"
+    },
+    {
+      "id": "side-5",
+      "conversation_id": "music",
+      "timestamp": "2030-02-15T12:00:00Z",
+      "role": "user",
+      "text": "The Alderwick choir is taking bookings for its winter concert."
+    },
+    {
+      "id": "side-11",
+      "conversation_id": "library",
+      "timestamp": "2030-02-15T12:00:00Z",
+      "role": "user",
+      "text": "The Alderwick library reopened after repainting the reading room."
+    },
+    {
+      "id": "side-12",
+      "conversation_id": "garden",
+      "timestamp": "2030-02-15T12:00:00Z",
+      "role": "user",
+      "text": "I moved the tomato seedlings to the back step."
+    },
+    {
+      "id": "side-14",
+      "conversation_id": "cafe",
+      "timestamp": "2030-02-15T12:00:00Z",
+      "role": "user",
+      "text": "There is another offer in Alderwick from a cafe supplier for reusable mugs."
+    },
+    {
+      "id": "side-15",
+      "conversation_id": "music",
+      "timestamp": "2030-02-15T12:00:00Z",
+      "role": "user",
+      "text": "The rehearsal hall needs a stronger latch on the side door."
+    },
+    {
+      "id": "side-16",
+      "conversation_id": "library",
+      "timestamp": "2030-02-15T12:00:00Z",
+      "role": "user",
+      "text": "The library newsletter advertised an Alderwick tutoring opportunity."
+    },
+    {
+      "id": "side-17",
+      "conversation_id": "garden",
+      "timestamp": "2030-02-15T12:00:00Z",
+      "role": "user",
+      "text": "The seed supplier has a two-for-one offer this month."
+    },
+    {
+      "id": "side-18",
+      "conversation_id": "cafe",
+      "timestamp": "2030-02-15T12:00:00Z",
+      "role": "user",
+      "text": "The cafe wants the new mugs delivered in batches of twelve."
+    },
+    {
+      "id": "side-1",
+      "conversation_id": "housing",
+      "timestamp": "2030-02-15T12:00:00Z",
+      "role": "user",
+      "text": "I booked a guest room in Alderwick near the station for a weekend visit."
+    },
+    {
+      "id": "side-2",
+      "conversation_id": "work",
+      "timestamp": "2030-02-15T12:00:00Z",
+      "role": "user",
+      "text": "A staffing agency sent another offer in Alderwick for the daytime reception desk."
+    },
+    {
+      "id": "side-3",
+      "conversation_id": "sports",
+      "timestamp": "2030-02-15T12:00:00Z",
+      "role": "user",
+      "text": "The Alderwick rowing club has a new offer for family memberships."
+    },
+    {
+      "id": "side-4",
+      "conversation_id": "market",
+      "timestamp": "2030-02-15T12:00:00Z",
+      "role": "user",
+      "text": "The market in Alderwick offers a summer stall beside the clock tower."
+    },
+    {
+      "id": "side-6",
+      "conversation_id": "office",
+      "timestamp": "2030-02-15T12:00:00Z",
+      "role": "user",
+      "text": "Our Alderwick branch switched to paper receipts."
+    },
+    {
+      "id": "side-7",
+      "conversation_id": "housing",
+      "timestamp": "2030-02-15T12:00:00Z",
+      "role": "user",
+      "text": "The Alderwick guest room has a kitchen and a folding desk."
+    },
+    {
+      "id": "side-8",
+      "conversation_id": "work",
+      "timestamp": "2030-02-15T12:00:00Z",
+      "role": "user",
+      "text": "The daytime reception offer in Alderwick includes parking."
+    },
+    {
+      "id": "side-9",
+      "conversation_id": "sports",
+      "timestamp": "2030-02-15T12:00:00Z",
+      "role": "user",
+      "text": "The regatta moved from the river to the lake."
+    },
+    {
+      "id": "side-10",
+      "conversation_id": "market",
+      "timestamp": "2030-02-15T12:00:00Z",
+      "role": "user",
+      "text": "Alderwick merchants are debating the holiday timetable."
+    },
+    {
+      "id": "side-13",
+      "conversation_id": "office",
+      "timestamp": "2030-02-15T12:00:00Z",
+      "role": "user",
+      "text": "The payroll software update will finish before lunch."
+    },
+    {
+      "id": "offer-3",
+      "conversation_id": "career",
+      "timestamp": "2030-03-01T12:00:00Z",
+      "role": "user",
+      "text": "I started a job in Bellmere."
+    },
+    {
+      "id": "offer-q",
+      "conversation_id": "career",
+      "timestamp": "2030-04-01T12:00:00Z",
+      "role": "user",
+      "text": "I have another offer in Alderwick. What should I consider?"
+    }
+  ],
+  "queries": [
+    {
+      "id": "new-offer-decision",
+      "at": "offer-q",
+      "groups": [
+        {
+          "id": "earlier-hesitation",
+          "any_of": [
+            "offer-1"
+          ]
+        },
+        {
+          "id": "separate-transport-reasons",
+          "any_of": [
+            "offer-2"
+          ]
+        }
+      ],
+      "irrelevant": [
+        "side-2",
+        "side-3",
+        "side-8",
+        "side-14"
+      ]
+    }
+  ]
+}
