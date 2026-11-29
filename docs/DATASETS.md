@@ -1,6 +1,7 @@
 # External benchmark datasets
 
-Acquisition date **2026-11-28**. The [manifest](datasets.manifest.json) records each
+Initial acquisition date **2026-11-28**. NoLiMa was added **2026-11-29**.
+The [manifest](datasets.manifest.json) records each
 artifact's source revision, pinned download URL, byte size, checksum and status.
 Official artifacts are stored under the ignored `datasets/` directory. Validation
 reports and transfer staging live under `datasets/.cache/`.
@@ -18,6 +19,8 @@ git check-ignore -v datasets/longmemeval/longmemeval_s_cleaned.json datasets/loc
 .\.venv\Scripts\python.exe scripts/download_datasets.py --verify-only
 # Optional subset
 .\.venv\Scripts\python.exe scripts/download_datasets.py --only longmemeval --only locomo
+.\.venv\Scripts\python.exe scripts/download_datasets.py --only nolima --verify-only
+.\.venv\Scripts\python.exe scripts/validate_nolima.py
 ```
 
 The reproduction command targets files marked `downloaded` in the manifest.
@@ -43,6 +46,7 @@ described below. The checks do not judge the correctness of benchmark answers.
 | `datasets/personamem/` | Paired questions and contexts at 32k, 128k and 1M | 251,916,328 | Scanned 589 / 2,727 / 2,674 QA rows and 37 / 110 / 33 shared contexts. Seventeen 128k endpoints are out of range. |
 | `datasets/rumba/` | English | 538,831,278 | Scanned 1,543 QA rows across 85 dialogues. All scoped evidence IDs resolved. |
 | `datasets/lmeb/` | 11 selected families with instructions | 966,919,097 | Scanned 159 complete retrieval configurations, 150,033 query rows and 1,855,224 corpus rows. There are 109 unresolved qrel document references. |
+| `datasets/nolima/` | Six needle sets, ten shuffled haystacks, source-book archive and release terms | 18,384,758 | Verified 21 files, 54 variant rows, 270 test/question mappings, 2,700 possible character answers, and five underlying needle families. |
 
 The authors' compressed LongMemEval archive remains in `datasets/.cache/archives/`
 and occupies another **847,332,968 bytes**. Its archive paths were inspected before
@@ -50,7 +54,7 @@ extraction and Medium's extracted bytes matched the pinned Hub checksum. The
 manifest records the archive hash and the pinned URLs for reproducing the JSON files.
 [Author-linked archive](https://drive.google.com/file/d/1zo5C2sKsN3-2TUZt7kiRd2wsZLmyd-4y/view)
 
-The 470 manifest files total **4,969,209,474 bytes**. Including the archive, cache
+The initial 470 manifest files total **4,969,209,474 bytes**. Including the archive, cache
 and validation reports, the directory contains **5,818,242,841 logical bytes**.
 The acquisition volume had **990,138,236,928 bytes** free after validation.
 
@@ -207,6 +211,33 @@ and is outside this English-only
 acquisition. Its published file size is 981,600,338 bytes.
 [Official release, MIT](https://huggingface.co/datasets/sashaaro/RUMBA) ·
 [Shevtsova et al.](https://arxiv.org/abs/2607.21447)
+
+### NoLiMa — A, F
+
+The Hugging Face release is pinned to `378115b1f136b6ba78f90f78682bc55f70ec3ddd`.
+The official mapping code was read as text at GitHub revision
+`cb14780b249fecf2851127b2101a062c1b2c6430`. The needle data and official
+evaluation code are under the Adobe Research License for noncommercial academic
+research and teaching. The haystack books have separate per-book terms,
+including CC BY, CC BY-NC, CC BY-NC-SA, and US public-domain material.
+Keep the acquired files local. [Pinned data and Adobe Research License](https://huggingface.co/datasets/amodaresi/NoLiMa/tree/378115b1f136b6ba78f90f78682bc55f70ec3ddd) ·
+[Pinned code](https://github.com/adobe-research/NoLiMa/tree/cb14780b249fecf2851127b2101a062c1b2c6430) ·
+[Per-book attributions](https://huggingface.co/datasets/amodaresi/NoLiMa/blob/378115b1f136b6ba78f90f78682bc55f70ec3ddd/haystack/LICENSES.md) ·
+[Modarressi et al., ICML 2025](https://proceedings.mlr.press/v267/modarressi25a.html)
+
+The acquisition used the pinned release's blob IDs and its LFS archive checksum,
+then recorded SHA-256 and byte size for each artifact. The existing downloader
+verified all 21 files. The structural validator checks one-based test arguments,
+per-test question and distractor substitutions, the character-selected answer,
+base needle identity across variants, and haystack length-class/file identifiers.
+The pinned distractor filename uses uppercase `D`. The 10,023,582-byte archive
+contains three stages of text for ten licensed books and nine EPUBs. Archive
+directory entries and attribution names were checked without extracting it.
+Available space before acquisition was 989,747,781,632 bytes.
+
+The five underlying needle families include inverse forms and multiple question
+modalities. The shuffled haystacks draw on one book pool. Iteration 8 holds this
+whole source component in Set B and reports it separately as document retrieval.
 
 ### LMEB — supplementary A, D, F
 

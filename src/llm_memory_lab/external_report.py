@@ -170,6 +170,10 @@ def summarize(paths, populations, audit, descriptor):
 
 
 def paired_oracle_small(oracle, small):
+    return paired_longmemeval(oracle, small, "oracle", "small")
+
+
+def paired_longmemeval(first_dir, second_dir, first_variant, second_variant):
     def results_by_question(directory, variant):
         run = json.loads((directory / "run.json").read_text(encoding="utf-8"))
         if (run["dataset"], run["variant"]) != ("longmemeval", variant):
@@ -188,11 +192,12 @@ def paired_oracle_small(oracle, small):
         plan = json.loads((directory / "partitions.json").read_text(encoding="utf-8"))
         return run, plan, rows
 
-    left, left_plan, baseline = results_by_question(oracle, "oracle")
-    right, right_plan, comparison = results_by_question(small, "small")
+    left, left_plan, baseline = results_by_question(first_dir, first_variant)
+    right, right_plan, comparison = results_by_question(second_dir, second_variant)
     if (
         left_plan != right_plan
-        or left["source"] != right["oracle_pairing_source"]
+        or left["oracle_pairing_source"] != right["oracle_pairing_source"]
+        or (first_variant == "oracle" and left["source"] != right["oracle_pairing_source"])
         or left["policies"] != right["policies"]
         or left["semantic_signature"] != right["semantic_signature"]
     ):
@@ -215,27 +220,28 @@ def paired_oracle_small(oracle, small):
                     total.update(
                         {
                             f"{flag}_eligible": 1,
-                            f"{flag}_oracle_sum": a,
-                            f"{flag}_small_sum": b,
-                            f"{flag}_small_lower": int(b < a),
-                            f"{flag}_small_higher": int(b > a),
-                            f"{flag}_small_equal": int(b == a),
+                            f"{flag}_{first_variant}_sum": a,
+                            f"{flag}_{second_variant}_sum": b,
+                            f"{flag}_{second_variant}_lower": int(b < a),
+                            f"{flag}_{second_variant}_higher": int(b > a),
+                            f"{flag}_{second_variant}_equal": int(b == a),
                         }
                     )
     paired = {}
     for (split, policy, group), total in sorted(totals.items()):
         for flag in ("primary", "session"):
-            for variant in ("oracle", "small"):
+            for variant in (first_variant, second_variant):
                 total[f"{flag}_{variant}_macro_recall"] = divide(
                     total[f"{flag}_{variant}_sum"], total[f"{flag}_eligible"]
                 )
-            total[f"{flag}_small_minus_oracle"] = divide(
-                total[f"{flag}_small_sum"] - total[f"{flag}_oracle_sum"], total[f"{flag}_eligible"]
+            total[f"{flag}_{second_variant}_minus_{first_variant}"] = divide(
+                total[f"{flag}_{second_variant}_sum"] - total[f"{flag}_{first_variant}_sum"],
+                total[f"{flag}_eligible"],
             )
         paired.setdefault(split, {}).setdefault(policy, {})[group] = dict(total)
     return {
-        "oracle_source": left["source"],
-        "small_source": right["source"],
+        f"{first_variant}_source": left["source"],
+        f"{second_variant}_source": right["source"],
         "split_version": left["split_version"],
         "results": paired,
     }

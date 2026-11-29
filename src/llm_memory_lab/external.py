@@ -47,6 +47,7 @@ ITERATION5_POLICIES = (*EXTERNAL_POLICIES, PROTECTED_POLICY)
 RELEASES = {
     ("longmemeval", "oracle"): "longmemeval_oracle.json",
     ("longmemeval", "small"): "longmemeval_s_cleaned.json",
+    ("longmemeval", "medium"): "longmemeval_m_cleaned.json",
     ("locomo", "10"): "locomo10.json",
 }
 REPORT_VERSION = 1
@@ -54,7 +55,7 @@ REPORT_VERSION = 1
 
 def add_arguments(parser):
     parser.add_argument("--dataset", choices=("longmemeval", "locomo"), required=True)
-    parser.add_argument("--variant", choices=("oracle", "small", "10"), required=True)
+    parser.add_argument("--variant", choices=("oracle", "small", "medium", "10"), required=True)
     parser.add_argument(
         "--policy", choices=(*ITERATION5_POLICIES, "all", "iteration5"), default=VERSION
     )

@@ -216,8 +216,10 @@ def main() -> int:
     add_arguments(
         commands.add_parser("external", help="evaluate a pinned external dataset offline")
     )
-    paired = commands.add_parser("external-pair", help="compare matched Oracle and Small questions")
-    paired.add_argument("--oracle", required=True, type=Path)
+    paired = commands.add_parser("external-pair", help="compare matched LongMemEval releases")
+    counterpart = paired.add_mutually_exclusive_group(required=True)
+    counterpart.add_argument("--oracle", type=Path)
+    counterpart.add_argument("--medium", type=Path)
     paired.add_argument("--small", required=True, type=Path)
     paired.add_argument("--output", required=True, type=Path)
     engine = commands.add_parser(
@@ -230,17 +232,18 @@ def main() -> int:
     if args.command in ("external", "external-pair", "external-resource"):
         try:
             from .external import measure_engine, run_external, safe_output, write_json
-            from .external_report import paired_oracle_small
+            from .external_report import paired_longmemeval, paired_oracle_small
 
             if args.command == "external":
                 return run_external(args)
             if args.command == "external-pair":
                 output = safe_output(args.output)
-                write_json(
-                    output / "paired.json",
-                    paired_oracle_small(args.oracle, args.small),
-                    pretty=True,
+                comparison = (
+                    paired_oracle_small(args.oracle, args.small)
+                    if args.oracle
+                    else paired_longmemeval(args.small, args.medium, "small", "medium")
                 )
+                write_json(output / "paired.json", comparison, pretty=True)
             else:
                 measure_engine(args.run, args.output, args.policy)
             print(f"External report written to {args.output}")
