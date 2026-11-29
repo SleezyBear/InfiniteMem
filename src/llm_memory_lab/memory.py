@@ -15,6 +15,9 @@ GRAPH_POLICY = "associative-v1"
 SEMANTIC_POLICY = "semantic-v1"
 COMBINED_POLICY = "combined-v1"
 PROTECTED_POLICY = "combined-bm25-protected-v1"
+BROAD_GRAPH_EXPERIMENT = "broad-graph-breadth-v1"
+ADDITIVE_EXPERIMENT = "combined-additive-breadth-v1"
+OFFLINE_BREADTH = (BROAD_GRAPH_EXPERIMENT, ADDITIVE_EXPERIMENT)
 ADJACENCY_CONTROL = "anchors-adjacency-control-v1"
 SEMANTIC_CONTROL = "semantic-adjacency-control-v1"
 POLICIES = (
@@ -27,8 +30,14 @@ POLICIES = (
     SEMANTIC_CONTROL,
     PROTECTED_POLICY,
 )
-GRAPH_POLICIES = (GRAPH_POLICY, COMBINED_POLICY, PROTECTED_POLICY)
-SEMANTIC_POLICIES = (SEMANTIC_POLICY, COMBINED_POLICY, SEMANTIC_CONTROL, PROTECTED_POLICY)
+GRAPH_POLICIES = (GRAPH_POLICY, COMBINED_POLICY, PROTECTED_POLICY, *OFFLINE_BREADTH)
+SEMANTIC_POLICIES = (
+    SEMANTIC_POLICY,
+    COMBINED_POLICY,
+    SEMANTIC_CONTROL,
+    PROTECTED_POLICY,
+    ADDITIVE_EXPERIMENT,
+)
 ANCHOR_LIMIT = 2
 ANCHOR_CANDIDATE_CAP = 4
 STOP_WORDS = frozenset(
@@ -52,10 +61,16 @@ class RetrievalConfig:
             raise ValueError("Require 1 <= top_k <= candidate_cap.")
         if min(self.adjacency_radius, self.reply_limit) < 0 or self.max_context_chars < 1:
             raise ValueError("Expansion limits must be nonnegative and context budget positive.")
-        if self.policy not in POLICIES:
+        if self.policy not in (*POLICIES, *OFFLINE_BREADTH):
             raise ValueError("Unknown retrieval policy.")
         if self.policy == PROTECTED_POLICY and (self.top_k > 2 or self.max_context_chars > 6000):
             raise ValueError("Protected Combined allows at most two seeds and 6,000 characters.")
+        if self.policy in OFFLINE_BREADTH and (
+            self.top_k not in ((3, 4) if self.policy == ADDITIVE_EXPERIMENT else (2, 3, 4, 6))
+            or (self.candidate_cap, self.adjacency_radius, self.reply_limit, self.max_context_chars)
+            != (12, 1, 2, 6000)
+        ):
+            raise ValueError("Use a declared offline breadth configuration.")
 
 
 @dataclass(frozen=True)

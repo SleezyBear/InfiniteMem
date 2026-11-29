@@ -93,6 +93,12 @@ full, and resumed runs.
 [Iteration 5](docs/ITERATION5.md) records the BM25-protected Combined experiment,
 its LoCoMo results, and the LongMemEval chronology audit.
 
+[Iteration 6](docs/ITERATION6.md) compares wider BM25, matched graph expansion,
+and additive hybrid retrieval under the same context budget.
+
+[Iteration 7](docs/ITERATION7.md) compares whole-bundle packing and reply-aware
+packing on identical retrieval results.
+
 Run from the project root. The replay command uses synthetic transcripts and one temporary
 SQLite store per fixture. It works offline, independently of the model settings and API.
 

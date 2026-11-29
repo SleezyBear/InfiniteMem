@@ -13,12 +13,14 @@ from time import perf_counter_ns
 from .derived import Encoder
 from .experimental import EXTRA_LIMIT, indexes_for, retrieve_for_policy
 from .memory import (
+    ADDITIVE_EXPERIMENT,
     ANCHOR_CANDIDATE_CAP,
     ANCHOR_LIMIT,
     ANCHOR_VERSION,
     PROTECTED_POLICY,
     VERSION,
     Assembly,
+    Bundle,
     RetrievalConfig,
     assemble,
     broad_expression,
@@ -73,11 +75,18 @@ def _validate_labels(query: dict, prior_ids: set[str]) -> None:
 
 
 def retrieve_trace(
-    store: MessageStore, question: Message, config: RetrievalConfig, *, profile: dict | None = None
+    store: MessageStore,
+    question: Message,
+    config: RetrievalConfig,
+    *,
+    profile: dict | None = None,
+    bundle_capture: list[Bundle] | None = None,
 ) -> tuple[dict, Assembly]:
     start = perf_counter_ns()
     with store.snapshot() as db:
         retrieved = retrieve_for_policy(db, question, config, store.derived, profile=profile)
+    if bundle_capture is not None:
+        bundle_capture.extend(retrieved.bundles)
     retrieval_ms = elapsed_ms(start)
     start = perf_counter_ns()
     assembled: Assembly = assemble(question, retrieved.bundles, config.max_context_chars)
@@ -204,16 +213,61 @@ def retrieve_trace(
     }
     if config.policy == PROTECTED_POLICY and candidates:
         trace["protected_broad_id"] = candidates[0]["id"]
+    if config.policy == ADDITIVE_EXPERIMENT:
+        lexical = list(dict.fromkeys(item["id"] for item in candidates))[:2]
+        trace["additive_broad_ids"] = lexical
+        for source_id in selected:
+            if source_id in lexical:
+                trace["selection_reasons"][source_id] = "preserved_broad"
+            elif (
+                source_id not in retrieved.semantic_seed_ids
+                and source_id != retrieved.anchor_seed_id
+            ):
+                trace["selection_reasons"][source_id] = "combined_seed"
     return trace, assembled
 
 
-def _evaluate(store: MessageStore, question: Message, query: dict, config: RetrievalConfig) -> dict:
-    trace, assembled = retrieve_trace(store, question, config)
-    return {
+def _evaluate(
+    store: MessageStore,
+    question: Message,
+    query: dict,
+    config: RetrievalConfig,
+    paired_assembler=None,
+) -> dict:
+    bundles = [] if paired_assembler is not None else None
+    trace, assembled = retrieve_trace(store, question, config, bundle_capture=bundles)
+    result = {
         "query": query["id"],
         **trace,
         "quality": score_evidence(assembled.evidence, query["groups"], query.get("irrelevant", [])),
     }
+    if paired_assembler is not None:
+        decisions = []
+        packed = paired_assembler(
+            question, bundles, config.max_context_chars, baseline=assembled, decisions=decisions
+        )
+        result["paired_assembly"] = {
+            "included_ids": [source.id for source in packed.evidence],
+            "source_count": len(packed.evidence),
+            "size": {
+                "characters": packed.characters,
+                "utf8_bytes": packed.utf8_bytes,
+                "model_tokens": None,
+            },
+            "quality": score_evidence(
+                packed.evidence, query["groups"], query.get("irrelevant", [])
+            ),
+            "context_json": packed.context_json,
+            "omitted_ids": packed.omitted_ids,
+            "limits": {
+                **trace["limits"],
+                "budget_overflow": packed.over_budget,
+                "budget_omitted_ids": packed.omitted_ids,
+                "budget_excluded_seed_bundles": packed.budget_excluded_seeds,
+            },
+            "decisions": decisions,
+        }
+    return result
 
 
 def replay_fixture(
@@ -222,6 +276,7 @@ def replay_fixture(
     *,
     diagnostics: bool = False,
     encoder: Encoder | None = None,
+    paired_assembler=None,
 ) -> list[dict]:
     fixture = json.loads(path.read_text(encoding="utf-8"))
     messages = [Message(**record) for record in fixture["transcript"]]
@@ -250,7 +305,7 @@ def replay_fixture(
                 store.ingest(messages[cursor:position])
             ingest_ms = elapsed_ms(start)
             cursor = position
-            result = _evaluate(store, question, query, config)
+            result = _evaluate(store, question, query, config, paired_assembler)
             result.update(fixture=path.stem, records_available=position)
             result["selected_history_fraction"] = (
                 result["source_count"] / position if position else 0

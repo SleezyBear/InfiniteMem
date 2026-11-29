@@ -7,8 +7,10 @@ from time import perf_counter_ns
 
 from .derived import DerivedIndexError, DerivedIndexes, Encoder
 from .memory import (
+    ADDITIVE_EXPERIMENT,
     ADJACENCY_CONTROL,
     ANCHOR_VERSION,
+    BROAD_GRAPH_EXPERIMENT,
     GRAPH_POLICIES,
     PROTECTED_POLICY,
     SEMANTIC_CONTROL,
@@ -163,6 +165,39 @@ def _protect_broad(
     return result, semantic_ids
 
 
+def _additive_seeds(
+    db: sqlite3.Connection,
+    current: Retrieval,
+    combined: list[Bundle],
+    config: RetrievalConfig,
+    profile: dict | None = None,
+) -> list[Bundle]:
+    start = perf_counter_ns() if profile is not None else 0
+    seeds = {}
+    for candidate in current.candidates:
+        seeds.setdefault(candidate.source.message.id, candidate.source)
+        if len(seeds) == 2:
+            break
+    lexical = len(seeds)
+    if lexical:
+        for bundle in combined:
+            if len(seeds) - lexical == config.top_k - 2:
+                break
+            seeds.setdefault(bundle.seed.message.id, bundle.seed)
+    else:
+        seeds = {bundle.seed.message.id: bundle.seed for bundle in combined[: config.top_k]}
+    reusable = {bundle.seed.message.id: bundle for bundle in (*current.bundles, *combined)}
+    if profile is not None:
+        expanding = perf_counter_ns()
+        profile["seed_selection_ms"] += (expanding - start) / 1e6
+    bundles = [
+        reusable.get(key) or expand_dialogue(db, source, config) for key, source in seeds.items()
+    ]
+    if profile is not None:
+        profile["structural_expansion_ms"] += (perf_counter_ns() - expanding) / 1e6
+    return bundles
+
+
 def _graph_choices(db: sqlite3.Connection, seed: Source) -> list[Expansion]:
     edges = db.execute(
         """
@@ -254,9 +289,16 @@ def retrieve_for_policy(
     profile: dict | None = None,
 ) -> Retrieval:
     legacy = config.policy in (VERSION, ANCHOR_VERSION)
-    result = retrieve(
-        db, question, config if legacy else replace(config, policy=ANCHOR_VERSION), profile=profile
+    lexical = (
+        config
+        if legacy
+        else replace(
+            config,
+            policy=VERSION if config.policy == BROAD_GRAPH_EXPERIMENT else ANCHOR_VERSION,
+            top_k=2 if config.policy == ADDITIVE_EXPERIMENT else config.top_k,
+        )
     )
+    result = retrieve(db, question, lexical, profile=profile)
     if legacy:
         return result
     needs_index = config.policy in (*GRAPH_POLICIES, *SEMANTIC_POLICIES)
@@ -270,11 +312,13 @@ def retrieve_for_policy(
         start = perf_counter_ns()
         path = _semantic(db, question.text, indexes.encoder)
         elapsed = (perf_counter_ns() - start) / 1_000_000
-        bundles, semantic_ids = _semantic_seeds(db, result, path, config, profile)
+        bundles, semantic_ids = _semantic_seeds(db, result, path, lexical, profile)
         if config.policy == PROTECTED_POLICY:
             bundles, semantic_ids = _protect_broad(
                 db, result, bundles, semantic_ids, config, profile
             )
+        if config.policy == ADDITIVE_EXPERIMENT:
+            bundles = _additive_seeds(db, result, bundles, config, profile)
         result = replace(
             result,
             bundles=bundles,

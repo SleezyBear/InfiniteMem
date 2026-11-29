@@ -10,6 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter_ns
 
+from .breadth import BREADTH_CONFIGS, candidate_reach
 from .derived import DerivedIndexes
 from .external_data import (
     PARTITIONS,
@@ -25,6 +26,7 @@ from .external_data import (
     stable_rank,
 )
 from .memory import (
+    COMBINED_POLICY,
     GRAPH_POLICIES,
     POLICIES,
     PROTECTED_POLICY,
@@ -56,6 +58,12 @@ def add_arguments(parser):
     parser.add_argument(
         "--policy", choices=(*ITERATION5_POLICIES, "all", "iteration5"), default=VERSION
     )
+    parser.add_argument(
+        "--breadth",
+        nargs="+",
+        choices=("sweep", "frozen", *BREADTH_CONFIGS),
+        help="Explicit offline breadth configurations",
+    )
     parser.add_argument("--partition", choices=(*PARTITIONS, "all"), default="all")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--smoke", action="store_true")
@@ -84,7 +92,7 @@ def add_arguments(parser):
     )
     parser.add_argument(
         "--sample-order",
-        choices=("category-first", "release"),
+        choices=("category-first", "release", "pending-first"),
         default="category-first",
         help="Execution order for a bounded development sample run",
     )
@@ -255,13 +263,20 @@ def _stable_trace(trace: dict) -> dict:
     }
 
 
-def evaluate_history(history, cases, policies, encoder, scratch, sampler, check_independent):
+def evaluate_history(
+    history, cases, policies, encoder, scratch, sampler, check_independent, *, breadth=False
+):
     began_history = perf_counter_ns()
-    config = {policy: RetrievalConfig(policy=policy) for policy in policies}
+    config = (
+        policies
+        if isinstance(policies, dict)
+        else {policy: RetrievalConfig(policy=policy) for policy in policies}
+    )
+    algorithms = tuple(setting.policy for setting in config.values())
     with TemporaryDirectory(prefix="history-", dir=scratch) as directory:
         database = Path(directory) / "shared.sqlite3"
         with sampler.during("preparation"):
-            store, preparation = prepare(database, history.messages, policies, encoder)
+            store, preparation = prepare(database, history.messages, algorithms, encoder)
         rows = []
         raw_chars = sum(len(m.text) for m in history.messages)
         for case in cases:
@@ -272,14 +287,18 @@ def evaluate_history(history, cases, policies, encoder, scratch, sampler, check_
             meta["session_ids"] = sorted(case.labels.session_ids)
             screen = eligibility(case.labels)
             for policy, setting in config.items():
+                profile = {} if breadth else None
                 with sampler.during("inference_free_retrieval"):
-                    trace, _ = retrieve_trace(store, case.question, setting)
+                    trace, _ = retrieve_trace(store, case.question, setting, profile=profile)
                 began = perf_counter_ns()
                 score = score_case(history, case, trace, setting.max_context_chars, raw_chars)
                 score["evaluation_ms"] = elapsed_ms(began)
                 if check_independent:
                     independent, _ = prepare(
-                        Path(directory) / f"{policy}.sqlite3", history.messages, (policy,), encoder
+                        Path(directory) / f"{policy}.sqlite3",
+                        history.messages,
+                        (setting.policy,),
+                        encoder,
                     )
                     comparison, _ = retrieve_trace(independent, case.question, setting)
                     if _stable_trace(comparison) != _stable_trace(trace):
@@ -289,6 +308,16 @@ def evaluate_history(history, cases, policies, encoder, scratch, sampler, check_
                     if history.partition == ("development")
                     else {}
                 )
+                if breadth:
+                    trace["phase_ms"] = profile
+                    if (
+                        policy == COMBINED_POLICY
+                        and screen["primary"]
+                        and history.partition == "development"
+                    ):
+                        trace["candidate_reach"] = candidate_reach(
+                            store, trace, set(score["missed_ids"])
+                        )
                 rows.append(
                     {
                         "question": case.question.id,
@@ -407,9 +436,7 @@ def checkpoint_data(sources, split, filename, cases, policies):
             if (
                 len(rows) == len(expected)
                 and {row["question"] for row in rows} == expected
-                and all(
-                    row["configuration"] == asdict(RetrievalConfig(policy=policy)) for row in rows
-                )
+                and all(row["configuration"] == asdict(policies[policy]) for row in rows)
             ):
                 existing[policy] = detail, rows
     return existing
@@ -440,6 +467,23 @@ def run_external(args):
     policies = {"all": EXTERNAL_POLICIES, "iteration5": ITERATION5_POLICIES}.get(
         args.policy, (args.policy,)
     )
+    config = {policy: RetrievalConfig(policy=policy) for policy in policies}
+    if args.breadth:
+        if args.policy != VERSION or not args.full or args.partition == "all":
+            raise ValueError("Use --breadth in one explicit partition with --full.")
+        config = {}
+        for name in args.breadth:
+            if name == "sweep":
+                config.update(BREADTH_CONFIGS)
+            elif name == "frozen":
+                config.update(
+                    {policy: RetrievalConfig(policy=policy) for policy in ITERATION5_POLICIES}
+                )
+            else:
+                config[name] = BREADTH_CONFIGS[name]
+        if args.partition == "reserved" and len(config) != 1:
+            raise ValueError("Reserved breadth evaluation permits one frozen configuration.")
+        policies = tuple(config)
     began = perf_counter_ns()
     with sampling() as sampler:
         with sampler.during("pin_verification"):
@@ -462,7 +506,9 @@ def run_external(args):
         plan_ms = elapsed_ms(began_plan)
         began_model = perf_counter_ns()
         with sampler.during("encoder_load"):
-            encoder = MiniLM() if set(policies).intersection(SEMANTIC_POLICIES) else None
+            encoder = (
+                MiniLM() if any(c.policy in SEMANTIC_POLICIES for c in config.values()) else None
+            )
         model_ms = elapsed_ms(began_model) if encoder else 0
         descriptor = {
             "report_version": REPORT_VERSION,
@@ -475,7 +521,7 @@ def run_external(args):
             "split_version": SPLIT_VERSION,
             "mode": "smoke" if args.smoke else "full",
             "verify_reuse": args.verify_reuse,
-            "policies": {policy: asdict(RetrievalConfig(policy=policy)) for policy in policies},
+            "policies": {policy: asdict(setting) for policy, setting in config.items()},
             "semantic_signature": encoder.signature if encoder else None,
             "environment": {
                 "python": platform.python_version(),
@@ -547,6 +593,17 @@ def run_external(args):
         failure = None
         history = None
         if (
+            selected is not None
+            and args.sample_order == "pending-first"
+            and isinstance(adapter, LongMemEval)
+        ):
+            known = set()
+            for source in checkpoint_sources:
+                for path in (source / args.partition / "histories").glob("*.json"):
+                    saved = json.loads(path.read_text(encoding="utf-8"))
+                    known.update(row["labels"]["original_question"] for row in saved["rows"])
+            iterator = adapter.scheduled_histories(plan, args.partition, set(selected) - known)
+        elif (
             selected is not None
             and args.sample_order == "category-first"
             and isinstance(adapter, LongMemEval)
@@ -625,7 +682,7 @@ def run_external(args):
                     paths.append(checkpoint)
                     continue
                 existing = checkpoint_data(
-                    checkpoint_sources, split, checkpoint.name, cases, policies
+                    checkpoint_sources, split, checkpoint.name, cases, config
                 )
                 missing = tuple(policy for policy in policies if policy not in existing)
                 if not missing:
@@ -640,11 +697,12 @@ def run_external(args):
                 detail = evaluate_history(
                     history,
                     cases,
-                    missing,
+                    {name: config[name] for name in missing},
                     encoder,
                     scratch,
                     sampler,
                     args.verify_reuse and not reused,
+                    breadth=bool(args.breadth),
                 )
                 if existing:
                     detail["rows"].extend(row for _, rows in existing.values() for row in rows)

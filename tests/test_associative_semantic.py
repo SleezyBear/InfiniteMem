@@ -7,8 +7,9 @@ from struct import pack, unpack
 
 import pytest
 
+from llm_memory_lab.breadth import BREADTH_CONFIGS
 from llm_memory_lab.derived import DerivedIndexError, DerivedIndexes, SpanVector
-from llm_memory_lab.experimental import _protect_broad, retrieve_for_policy
+from llm_memory_lab.experimental import _additive_seeds, _protect_broad, retrieve_for_policy
 from llm_memory_lab.external import _stable_trace
 from llm_memory_lab.external_data import longmem_history
 from llm_memory_lab.lifecycle import CompletionUnknown, answer
@@ -64,6 +65,90 @@ def store_with_indexes(tmp_path, *, encoder=None, graph=True):
     store = MessageStore(tmp_path / "index.sqlite3", index)
     store.rebuild_derived()
     return store
+
+
+@pytest.mark.parametrize(
+    "name,limit",
+    [
+        ("bm25-1", 1),
+        ("fts5-bm25-dialogue-v1", 2),
+        ("bm25-3", 3),
+        ("bm25-4", 4),
+        ("bm25-6", 6),
+        ("graph-6", 6),
+    ],
+)
+def test_offline_breadth_caps_keep_deterministic_broad_order(tmp_path, name, limit):
+    store = store_with_indexes(tmp_path)
+    sources = [record(str(i), "sapphire", str(i)) for i in range(5)]
+    store.ingest(sources)
+    config = BREADTH_CONFIGS[name]
+    for _ in range(2):
+        row, _ = retrieve_trace(store, record("q", "sapphire"), config)
+        assert row["selected_ids"] == [s.id for s in sources[:limit]]
+        assert row["candidate_paths"][0]["cap"] == 12
+        assert all(paths == ["broad"] for paths in row["seed_provenance"].values())
+
+
+def test_additive_skips_duplicates_without_deeper_path_search(tmp_path):
+    store = store_with_indexes(tmp_path)
+    store.ingest(
+        [record("a", "sapphire"), record("b", "sapphire"), record("c", "pine"), record("d", "oak")]
+    )
+    with store.snapshot() as db:
+        broad = retrieve(db, record("q", "sapphire"), RetrievalConfig())
+        first = broad.bundles[0]
+        extras = retrieve(db, record("q", "pine oak"), RetrievalConfig()).bundles
+        for key in ("additive-1", "additive-2"):
+            result = _additive_seeds(db, broad, [first, extras[0]], BREADTH_CONFIGS[key], None)
+            assert [bundle.seed.message.id for bundle in result] == ["a", "b", "c"]
+        second = BREADTH_CONFIGS["additive-2"]
+        assert [b.seed.message.id for b in _additive_seeds(db, broad, extras, second, None)] == [
+            "a",
+            "b",
+            "c",
+            "d",
+        ]
+        one = retrieve(db, record("q", "pine"), RetrievalConfig())
+        assert _additive_seeds(db, one, extras, second, None) == extras
+        empty = retrieve(db, record("q", "unmatched"), RetrievalConfig())
+        assert _additive_seeds(db, empty, extras, second, None) == extras
+
+
+def test_additive_retains_broad_and_reports_whole_bundle_packing(tmp_path):
+    store = store_with_indexes(tmp_path, encoder=FakeEncoder())
+    store.ingest(
+        [
+            record("a", "sapphire " + "a " * 1050, "thread-a"),
+            record("b", "sapphire " + "b " * 2000, "thread-b"),
+            record("c", "outdoor", "thread-c"),
+        ]
+    )
+    question = record("current", "sapphire", "new")
+    case = BREADTH_CONFIGS["additive-2"]
+    with store.snapshot() as db:
+        tables = ("messages", "memory_edges", "memory_vectors")
+        before = {t: db.execute(f"SELECT * FROM {t}").fetchall() for t in tables}
+    trace, packed = retrieve_trace(store, question, case)
+    assert trace["selected_ids"][:2] == trace["additive_broad_ids"]
+    assert len(trace["selected_ids"]) == len(set(trace["selected_ids"])) <= 4
+    assert all(
+        trace["selection_reasons"][source] == "preserved_broad"
+        for source in trace["additive_broad_ids"]
+    )
+    assert packed.characters <= 6000
+    assert trace["limits"]["budget_omitted_ids"]
+    assert question.id not in trace["included_ids"]
+    old, _ = retrieve_trace(
+        store, record("q", "unmatched"), RetrievalConfig(policy=COMBINED_POLICY)
+    )
+    new, _ = retrieve_trace(store, record("q", "unmatched"), case)
+    assert (old["selected_ids"], old["context_json"]) == (new["selected_ids"], new["context_json"])
+    with store.snapshot() as db:
+        assert all(db.execute(f"SELECT * FROM {t}").fetchall() == before[t] for t in tables)
+    store._start_answer(question)
+    with pytest.raises(MemoryBlocked):
+        retrieve_trace(store, record("later", "sapphire"), case)
 
 
 def test_protection_reserves_one_slot_and_preserves_existing_order(tmp_path):
@@ -131,7 +216,10 @@ def test_protected_live_trace_is_deterministic_and_read_only(tmp_path):
             retrieve_for_policy(db, store.messages("thread")[0], config, store.derived)
 
 
-def test_protected_retrieval_is_invariant_under_external_relabeling(tmp_path):
+@pytest.mark.parametrize(
+    "settings", [RetrievalConfig(policy=PROTECTED_POLICY), BREADTH_CONFIGS["additive-2"]]
+)
+def test_experimental_retrieval_is_invariant_under_external_relabeling(tmp_path, settings):
     first = {
         "question_id": "example",
         "question_type": "synthetic",
@@ -157,7 +245,6 @@ def test_protected_retrieval_is_invariant_under_external_relabeling(tmp_path):
     assert adapted.messages == relabeled.messages
     store = store_with_indexes(tmp_path, encoder=FakeEncoder())
     store.ingest(adapted.messages)
-    settings = RetrievalConfig(policy=PROTECTED_POLICY)
     a, _ = retrieve_trace(store, adapted.cases[0].question, settings)
     b, _ = retrieve_trace(store, relabeled.cases[0].question, settings)
     assert _stable_trace(a) == _stable_trace(b)
