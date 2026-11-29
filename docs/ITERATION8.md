@@ -1380,3 +1380,381 @@ could not separate the necessary weak references from enough of the
 strongly matched distractors to meet the recall-first criteria. Two-seed
 BM25 with whole-bundle assembly remains the production default. Set B
 remains sealed. Work stops at Checkpoint 3.
+
+## Post-Checkpoint 3 failure analysis
+
+### Verification and method
+
+This analysis uses the frozen Checkpoint 2 Set A candidate traces and
+Checkpoint 3 decision receipts. It checks all case identities, scopes,
+trace checksums and protocol ancestry, and reconciles the saved unfiltered
+and evaluator-only controls against the principal cases. No search,
+embedding, inference or threshold selection runs. A bounded assembly audit
+recovers exact packed source identities and packing decisions for the 300
+existing similar-500 cases. The archive preserves the original text, speaker,
+thread, reply and source identity. Local excerpts remain ignored.
+
+All 6,090 cases reached every annotated unit before packing. The synthetic
+packed result was 20,269 of 20,599 groups. The selected diagnostic removed
+199 groups before packing and the packed result fell to 20,136. The labelled
+irrelevance diagnostic recovered 328 groups, resolved all 56 original
+crowding families and reduced strict activation from 333 to zero. The
+selected rule resolved none and activated all 333. The 132/147 LUFY result
+is the existing 145-question grouped internal fold. Across all 344 LUFY
+questions the archived packed result changed from 306/360 to 307/360,
+while unrestricted coverage fell from 360/360 to 352/360. The 195.32 MB
+working-set peak belongs to the fresh 25,000-message run through assembly
+and evaluator scoring. The separate trace-audit peak was 248.89 MB.
+
+### Exact admission and measurement boundaries
+
+BM25 used every matching FTS5 source with relative strength at least zero.
+Relative strength is negated raw BM25 divided by the strongest negated
+match. Anchors admitted a phrase's source only when that phrase matched
+exactly one source. Semantic admission retained a source when its best
+existing MiniLM span had cosine at least zero. The combined variants
+interleave independently admitted paths, retaining all path provenance on
+each original source ID. Both apply structural expansion. The principal
+combined variant also has the existing graph expansion allowance.
+
+Candidate counts refer to unique source IDs observed in trace evidence.
+They exclude SQLite's internal posting-list work. The semantic trace saves
+the winning span per source and cannot recover the number of span dot
+products. Anchor phrase-hit counts can include one record in several
+phrases. Character shares divide the exact serialized source-record cost
+by the cost of all available records in the case scope. The question,
+array delimiters and separators are outside this denominator. External
+annotations identify supporting evidence. They supply no explicit negative
+label for other turns or sessions.
+
+The path ablations remove only seeds whose entire provenance came from the
+withheld path. All edges from remaining seeds stay fixed. This isolates
+the contribution represented in archived traces. It does not predict where
+an available graph slot would go on a fresh run. Standalone path results
+and evidence-group identities also give a separate indication of exclusive
+coverage. The reported cases can share scenarios, histories and sources.
+These analyses use occurrence counts and case-level distributions without
+claiming each candidate or paired variant as an independent observation.
+
+### Actual selectivity
+
+The table gives candidate, seed and expansion counts summed over cases.
+The shares are weighted by the available history across those cases.
+The group column is direct admission followed by coverage after expansion.
+An em dash indicates that the corpus supplies no explicit negative labels.
+
+| Corpus / path | Available sources | Examined | Seeds | New expansion sources | Unique with expansion | History share / character share of seeds | Annotated units direct / expanded | Explicitly irrelevant seeds |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Synthetic BM25 | 1,969,243 | 219,964 | 219,964 | 1,679 | 221,643 | 11.17% / 15.29% | 18,930 / 20,584 | 201,032 |
+| Synthetic anchors | 1,969,243 | 1,203 | 303 | 600 | 903 | 0.02% / 0.02% | 3 / 3 | 300 |
+| Synthetic semantic | 1,969,243 | 1,969,243 | 1,768,985 | 196,769 | 1,965,754 | 89.83% / 90.10% | 20,562 / 20,599 | 1,748,407 |
+| Synthetic combined-graph | 1,969,243 | 1,969,243 | 1,768,985 | 196,769 | 1,965,754 | 89.83% / 90.10% | 20,562 / 20,599 | 1,748,407 |
+| RUMBA BM25 | 256,208 | 43,766 | 43,766 | 42,070 | 85,836 | 17.08% / 29.84% | 737 / 737 | — |
+| RUMBA anchors | 256,208 | 1,407 | 33 | 60 | 93 | 0.01% / 0.02% | 12 / 12 | — |
+| RUMBA semantic | 256,208 | 256,208 | 194,248 | 43,605 | 237,853 | 75.82% / 76.51% | 803 / 803 | — |
+| RUMBA combined-graph | 256,208 | 256,208 | 202,911 | 40,033 | 242,944 | 79.20% / 81.57% | 803 / 803 | — |
+| LUFY BM25 | 22,068 | 11,017 | 11,017 | 9,552 | 20,569 | 49.92% / 56.48% | 267 / 358 | — |
+| LUFY anchors | 22,068 | 8,277 | 22 | 43 | 65 | 0.10% / 0.13% | 8 / 13 | — |
+| LUFY semantic | 22,068 | 22,068 | 20,419 | 1,462 | 21,881 | 92.53% / 92.40% | 359 / 360 | — |
+| LUFY combined-graph | 22,068 | 22,068 | 20,667 | 1,369 | 22,036 | 93.65% / 93.80% | 359 / 360 | — |
+| ConvoMem BM25 | 77,514 | 24,239 | 24,239 | 19,497 | 43,736 | 31.27% / 33.71% | 631 / 655 | — |
+| ConvoMem anchors | 77,514 | 1,234 | 31 | 62 | 93 | 0.04% / 0.05% | 21 / 23 | — |
+| ConvoMem semantic | 77,514 | 77,514 | 64,860 | 9,924 | 74,784 | 83.68% / 83.55% | 685 / 685 | — |
+| ConvoMem combined-graph | 77,514 | 77,514 | 67,546 | 8,586 | 76,132 | 87.14% / 87.35% | 685 / 685 | — |
+
+Combined without graph had the same seeds and recovered the same annotated
+units. The graph version added 345 unique RUMBA, 21 LUFY and 185 ConvoMem
+source occurrences, and zero synthetic occurrences. Semantic alone covered
+every annotated group or unit after expansion. Under fixed-link removal of
+semantic-only seeds, the combined graph trace lost 15 synthetic groups,
+66 RUMBA sessions, two LUFY turns and 30 ConvoMem turns. Removing either
+of the other paths lost zero. Exact direct-seed semantic exclusivity was
+1,632 synthetic, 66 RUMBA, 92 LUFY and 54 ConvoMem units. The earlier
+1,633 figure counts groups touched by a path-exclusive synthetic source,
+including a group with an alternative retained through another path.
+Expansion explains much of the gap between direct and expanded exclusivity.
+
+| Synthetic cohort | Cases | BM25 source / character share | Anchor source / character share | Semantic and combined seed source / character share | Combined expanded sources / available |
+|---|---:|---:|---:|---:|---:|
+| Memory-bearing base cases | 1,189 | 92.13% / 93.20% | 0.05% / 0.54% | 99.83% / 99.85% | 6,377 / 6,377 |
+| Strict no-memory | 333 | 99.69% / 99.78% | 23.09% / 19.33% | 100% / 100% | 1,299 / 1,299 |
+| Crowding families and variants | 2,796 | 27.42% / 35.19% | 0% / 0% | 90.38% / 91.27% | 768,234 / 771,714 |
+| Similar-500 sweep | 300 | 99.92% / 99.94% | 0% / 0% | 100.00% / 100.00% | 151,587 / 151,587 |
+| Nested families and variants | 561 | 1.11% / 1.57% | 0% / 0% | 88.66% / 88.47% | 1,583,913 / 1,583,922 |
+| 250-message condition | 101 | 1.77% / 2.26% | 0% / 0% | 88.53% / 88.37% | 25,248 / 25,250 |
+| 2,500-message condition | 101 | 0.18% / 0.23% | 0% / 0% | 88.31% / 88.09% | 252,496 / 252,500 |
+| 25,000-message condition | 51 | 0.01% / 0.02% | 0% / 0% | 88.56% / 88.31% | 1,274,997 / 1,275,000 |
+
+The ordinary row uses memory-bearing base cases. Crowding and growth rows
+can overlap and include the tagged families' other planned variants.
+All per-path and cohort mean, median, P95 and P99 counts and shares are in
+`audit.json`. For example, per-case combined seed share mean, median,
+P95 and P99 was 96.83%, 100%, 100% and 100% in synthetic. RUMBA's values
+were 79.16%, 80.22%, 93.48% and 96.25%. The 25,000-message condition
+retained 196 of 196 groups through combined admission and expansion.
+Its BM25-only path also covered those 196 groups after expansion, using
+189 seeds and 23 additional sources. This selectivity reflects a
+lexically distinguishable growth filler. In similar-500, BM25 matched
+almost everything as well. Comprehensive combined recall primarily
+reflects near-complete history coverage. Lexical discrimination remains
+useful on some cohorts and can fail on same-topic distractors.
+
+### What Checkpoint 3 actually tested
+
+Each of the 17 cutoffs below ran twice on the same 324 development cases.
+One mode applied the cutoff to individual original sources. The other
+kept an entire explicit-reply component if any of its sources passed.
+The synthetic denominator was 615 required groups in 198 cases, of which
+607 packed without a filter. The 24 strict pilot families all activated
+without filtering. External totals pool pilot omissions only for compact
+display. Their separate session and turn results remain in `findings.json`.
+Paired cells give source-only and reply-closure results in that order.
+
+| Inclusive rule | Synthetic prepack misses | External prepack misses | Synthetic packed groups | Irrelevant prepack chars removed in either mode | Strict active | Original witnessed groups restored |
+|---|---:|---:|---:|---:|---:|---:|
+| Relative BM25 .10 | 90 / 58 | 17 / 17 | 523 / 554 | 9,044,557 | 24 / 24 | 3 / 2 |
+| Relative BM25 .25 | 105 / 67 | 25 / 25 | 508 / 545 | 9,206,996 | 24 / 24 | 3 / 2 |
+| Relative BM25 .50 | 188 / 150 | 50 / 50 | 425 / 463 | 9,218,620 | 24 / 24 | 1 / 1 |
+| Best-span cosine .10 | 12 / 9 | 0 / 0 | 595 / 598 | 5,675,391 | 24 / 24 | 0 / 0 |
+| Best-span cosine .20 | 53 / 38 | 10 / 10 | 558 / 572 | 7,721,449 | 24 / 24 | 1 / 0 |
+| Best-span cosine .30 | 117 / 89 | 34 / 34 | 494 / 521 | 8,228,444 | 24 / 24 | 1 / 0 |
+| Best-span cosine .40 | 210 / 168 | 69 / 69 | 401 / 442 | 8,406,931 | 23 / 23 | 1 / 0 |
+| Cosine within .40 of best | 40 / 14 | 7 / 7 | 569 / 594 | 7,846,697 | 24 / 24 | 1 / 0 |
+| Cosine within .25 of best | 122 / 75 | 23 / 23 | 489 / 535 | 8,288,790 | 24 / 24 | 1 / 0 |
+| Cosine within .15 of best | 270 / 217 | 45 / 45 | 343 / 396 | 8,528,957 | 24 / 24 | 1 / 1 |
+| At least 2 admitting paths | 72 / 45 | 14 / 14 | 539 / 565 | 7,532,041 | 24 / 24 | 1 / 0 |
+| Literal query-term coverage .15 | 92 / 49 | 35 / 35 | 519 / 561 | 7,572,559 | 23 / 23 | 1 / 0 |
+| Literal query-term coverage .30 | 426 / 385 | 64 / 64 | 189 / 230 | 8,049,031 | 2 / 2 | 0 / 0 |
+| Literal query-term coverage .60 | 587 / 571 | 130 / 130 | 28 / 44 | 8,746,250 | 0 / 0 | 0 / 0 |
+| Relative BM25 or cosine .10 | 11 / 8 | 0 / 0 | 596 / 599 | 5,675,391 | 24 / 24 | 0 / 0 |
+| Relative BM25 or cosine .20 | 44 / 29 | 3 / 3 | 567 / 581 | 7,721,199 | 24 / 24 | 1 / 0 |
+| Relative BM25 or cosine .30 | 67 / 42 | 13 / 13 | 544 / 568 | 8,225,688 | 24 / 24 | 1 / 0 |
+
+The cutoffs were fixed exploratory values. BM25 and cosine use the
+observed scores with zero and −1 respectively for an absent match.
+Cosine distance subtracts the best scored source's cosine. Literal
+coverage divides intersecting existing search terms by the number of
+distinct query terms. Agreement counts admitting paths. The union compares
+each score to the listed cutoff and accepts if either succeeds.
+Selection on development prioritized preservation of required groups and
+exchange dependencies. Every rule failed the synthetic pre-packing
+criterion. Only the .10 union with reply closure was run across the
+internal fold and full frozen population. The other pilot rules have no
+internal-validation estimate. Exact context size and source reduction
+distributions for every pilot rule are in the ignored analysis inventory.
+
+The team recorded anchor presence, direct admission, incoming expansion
+counts and explicit-reply membership in the pilot. Anchor presence,
+directness and incoming count were not standalone filter rules. No entity
+resolution, temporal reasoning, textual duplicate suppression, alternate
+model or fitted classifier ran. Raw text, speaker, thread and explicit
+links are available. Resolved real-world entity identity, requested slot,
+episode equivalence and whether a historical record adds an answer-relevant
+fact were not measured operational features. The measured work uses
+linear scans over retained original-source records and reply links.
+The 198-case synthetic probe recorded 17.68 s wall and 15.09 s CPU for
+the full grid. Separate per-rule latency was not instrumented. Only the
+selected rule has a fresh runtime comparison, including 28.89 ms for
+features and 3.56 ms for selection on the measured 25,000-message case.
+
+### Where the 199 omissions came from
+
+The trace audit reproduced every omitted group and confirmed one available
+required source per group. In each case both cutoff inputs were below .10.
+No omitted source had an available explicit-reply partner. The omissions
+span 68 families and include 133 previously packed groups. The other 66
+were already missed during packing. Development accounts for 158 groups
+in 51 families. The existing internal fold accounts for 41 in 17.
+
+| Observed condition | Groups | Families |
+|---|---:|---:|
+| Zero relative BM25 because no lexical match | 198 | 67 |
+| Lexical match below cutoff, relative BM25 about .00000196 | 1 | 1 |
+| Negative cosine and present only through expansion | 35 | 9 |
+| Nonnegative cosine below .10 | 164 | 60 |
+| Similar-name crew attribution archetype | 197 | 67 |
+| Independent checklist groups in the clinic starter | 2 | 1 |
+
+These rows overlap. Across all omissions cosine ranged from −.0723 to
+.0997, with median .0591. The generated crew cases place a topically
+matching denial from another crew beside the actual instruction from the
+requested crew. In one transport case the usable route instruction had
+cosine .0121 and no lexical hit. A refusal mentioning transport and the
+project label survived at cosine .4881 and relative BM25 .6309. In the
+clinic starter, the vehicle prerequisite entered through expansion at
+cosine −.0023. A separate supplies requirement had cosine .0798. Both
+were genuine independent requirements, and the question listed neither
+attribute explicitly. These are failures of direct relevance as a gate.
+No evidence establishes a duplicate-suppression or recency cause. The
+correction and historical-reason archetypes had zero new pre-packing
+omissions. Reply closure addressed the dependencies it could see.
+
+The same under-cutoff pattern occurred for one RUMBA session, eight LUFY
+turns and seven ConvoMem turns. The RUMBA session had four available
+member turns, all below both cutoffs. Two ConvoMem misses had nonzero
+relative BM25 below .10. This verifies the rejection stage without
+assigning relevance to surviving unannotated external dialogue.
+`omissions.jsonl` and `external-omissions.jsonl` preserve the exact
+source examples, scores and provenance.
+
+### Why all 56 crowding failures persisted
+
+The 56 failed similar-500 cases had 69 initial witnessed packing losses.
+Filtering rejected three of those groups before packing. The other 66
+still had an irrelevance exchange witness. None packed. In all 56 cases
+the filtered packed source IDs exactly matched the unfiltered packed
+source IDs. All 615 explicitly irrelevant packed occurrences survived.
+They had direct BM25 and semantic provenance and seed-exchange priority.
+Thirty-two of the 69 missing groups had every available alternative
+weakly dominated on both inputs by a packed irrelevant source, with one
+or both scores strictly worse. A monotone rule on those two scores cannot
+favor those alternatives over the dominant distractor.
+
+The median cosine of irrelevant packed sources was .5604 in failures
+and .5094 in the 244 successful controls. The median best cosine of
+the missing required groups was .2761. The median number of packed
+irrelevant records was 11 in failures and 14 in controls. The presence
+or count of noisy records alone therefore misses the outcome. The order
+of first consideration, the carrying bundle, and available space after
+earlier picks determine which required evidence fits. The 37 groups
+without a two-input dominance witness do not establish a feasible
+global cutoff. In `pump-calibration`, the reason for waiting had
+cosine .2646 and no BM25 match, enough to survive the .10 filter.
+A paperwork distractor had cosine .5975 and relative BM25 1.0.
+It survived and the reason still failed assembly. The oracle shows that
+removing the labelled distractors lets the required support fit.
+
+The detailed audit records required alternatives, exact source IDs,
+retained irrelevance and assembly decisions in `crowding.jsonl`. It
+shows two simultaneous problems. The cutoff was already too restrictive
+for some necessary evidence and permissive toward the records that had
+been crowding it. Scores favored topic and word overlap, which could
+refer to the wrong episode, requested attribute or speaker. No broken
+explicit reply exchange accounts for these 56 outcomes.
+
+### Discrimination and strict no-memory
+
+The comparison below uses 2,931 synthetic cases with both a required and
+an explicitly irrelevant combined-trace source. An inversion means an
+irrelevant source scored strictly higher than a necessary source. BM25
+uses zero for a source with no match, as the Checkpoint 3 probe did.
+This differs from Checkpoint 2 comparisons restricted to a path's scored
+candidates. The optimistic cutoff uses gold to choose the weakest group
+among each group's best-scoring alternatives. It permits a separate cutoff
+per case and counts only negatives strictly below it. It provides an upper
+bound for a recall-preserving single-score cutoff on that case.
+
+| Observed feature | Cases with an inversion / 2,931 | Tied positive-negative pairs | Median irrelevant removal at the optimistic cutoff |
+|---|---:|---:|---:|
+| Relative BM25 | 1,189 | 747,432 | 80.0% |
+| Best-span cosine | 1,752 | 0 | 74.9% |
+| Cosine minus best | 1,752 | 0 | 74.9% |
+| Path agreement count | 1,079 | 1,603,020 | 0% |
+| Literal query-term coverage | 1,646 | 1,203,523 | 0% |
+| Incoming expansion links | 2,347 | 4,071,862 | 0% |
+
+At similar-500 the median optimistic cosine and agreement removal were
+both zero. Even with group identities available, agreement could remove
+zero of 150,064 irrelevant occurrences in that sweep. Across all 819
+similar-name variants, an irrelevant source outranked a necessary source
+on both the lexical and semantic analyses in every case, possibly using
+different distractors. The median optimistic removal was zero on both
+scores for that archetype. Exact equality on all nine recorded features
+was absent. Rounding the floating features to two decimals produced 35
+colliding necessary occurrences in 35 cases. Exact vector uniqueness
+does not establish a reliable relevance rule. On 493 proposal cases with
+reply edges and explicit negatives, the optimistic cosine bound removed
+324,917 of 347,699 irrelevant occurrences at source level and 333,489
+using the maximum score of existing reply components. This supports
+protecting explicit exchanges. It supplies no general solution to
+similar-looking episodes or weak, independent checklist facts.
+
+On the 333 strict cases, BM25 and semantic activated all 333 and anchors
+activated 300. Semantic directly admitted all 1,299 available original
+sources. Combined expansion added zero unique sources. Standalone BM25
+expansion filled its four-source gap. Anchor-only expansion introduced
+600 additional sources, but combined admission already included them.
+The selected rule dropped only one of the 1,299 combined sources and
+packed a median four sources and 2,054 characters. Strict queries already
+supplied the operands, instructions or conditions necessary for the task.
+The remembered material shared words and subject matter. Neither a
+positive cosine nor a matching term says that the question needs an
+earlier fact. The only query-wide inputs were score normalization and
+the terms used in source overlap. There was no measure of which
+information the current question already supplied.
+
+The shared-history pump diagnostic in Checkpoint 3 illustrates the
+difference. A standalone comparison query and a historical explanation
+query saw the same four records. Both activated. The historical question
+needed its stored explanation, while the standalone prompt did not.
+The pilot's .60 coverage rule emptied all 24 strict cases and discarded
+571 required groups even with reply closure. Aggressive rejection on the
+same inputs risks suppressing implicit or weakly phrased historical
+needs. More generally, term overlap can represent shared topical
+wording. It cannot connect a question's requested attribute to the
+right crew or recognize the absence of a needed fact. Source text,
+speaker and reply edges can support those distinctions. Thread and
+chronology help identify where and when the statement occurred, but
+distinct historical episodes may still share a thread or near-identical
+wording. The present evidence rejects these filters, with no conclusion
+about all possible evidence-selection methods.
+
+### Next experiment recommendation
+
+| Possible direction | Failure addressed and information used | Cost, risk and controlled comparison |
+|---|---|---|
+| Prioritize source-backed exchanges by the question's requested information | Low-scoring actionable facts lost to topical denials and paperwork. Use the original question clauses, candidate sentences, explicit speaker labels and original reply links to test whether a record offers evidence for the requested attribute. Keep multiple interpretations when scope is ambiguous. | A bounded pass over the retrieved text and replies can run in roughly O(input tokens + reply links) before sorting priorities. Attribute cues can be incomplete, so apply the signal only to order and keep the same candidate inventory. Compare with current ordering under the same 6,000-character assembler and with a reply-only control. |
+| Preserve explicit dependencies during ranking | Weak supporting statements in reply chains can disappear in source-only ranking. Use the reply parent and original linked endorsement with their original attributions. | O(sources + explicit links) to identify components. Group size can consume capacity and unrelated adjacency can add noise. Compare existing reply components with independently ranked sources. The 197 similar-name omissions had no usable reply partner, so the scope is limited. |
+| Improve first-stage selectivity on lexically distinguishable growth | The permissive semantic floor keeps almost all growth filler. Existing FTS and score distributions can identify a highly selective route on some histories. | Reusing FTS preserves the existing index costs. The fixed-link semantic ablation already lost 15 synthetic groups and annotated units in each external source. A controlled admission study would have to show exact loss identities and measure the same-topic cases separately. |
+
+The most defensible next experiment is **question-requirement-aware
+prioritization of original evidence, with the full candidate inventory
+retained**. Freeze the comparison against the existing order, the
+reply-only control and the oracle opportunity. Start with paired correct
+attribute versus topical-only sources, cross-crew distractors, historical
+explanations, and self-contained controls. Hold the candidate set, history,
+source granularity and serialization budget fixed. Measure newly packed
+and newly omitted required groups, original provenance, strict activation,
+large-history CPU and RAM. Use grouped developmental evidence and reserve
+independent validation. The design would let additional information change
+priority without discarding a weakly expressed but potentially necessary
+record. Its benefit and cost remain to be measured. It uses no inference
+or authority to resolve ambiguous identity or meaning. No follow-on
+experiment ran in this milestone.
+
+### Reproduction and closeout
+
+From the repository root using the existing environment:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/analyze_iteration8_failures.py
+# Rebuild the summary from the completed trace analysis only.
+.\.venv\Scripts\python.exe scripts/analyze_iteration8_failures.py --summarize
+.\.venv\Scripts\python.exe -m pytest --basetemp .\.pytest_cache\lab-tmp
+.\.venv\Scripts\python.exe -m ruff check
+.\.venv\Scripts\python.exe -m ruff format --check
+.\.venv\Scripts\python.exe -m pip check
+git status --short --ignored
+git ls-files --cached --ignored --exclude-standard
+git ls-files -- datasets/ outputs/ data/
+git ls-files --others --exclude-standard -- datasets/
+git diff --check
+git check-ignore -v -- outputs/iteration8/failure-analysis/audit.json outputs/iteration8/failure-analysis/crowding.jsonl
+```
+
+`outputs/iteration8/failure-analysis/audit.json` contains the admission,
+ablation and ranking statistics. `findings.json` contains the 34-rule
+pilot inventory and omission breakdowns. The three local JSONL reports
+contain the excerpts, source identity and detailed decisions. The trace
+audit took 212.6 seconds wall and peaked at 238.77 MB working set. This
+measurement belongs to the offline analysis process. It is separate from
+the historical engine replays and their resource measurements.
+
+All 77 tests, Ruff lint and format, `pip check` and `git diff --check`
+passed. Git found zero tracked ignored or benchmark-artifact files and
+zero unignored dataset files. The new report paths matched the existing
+ignore rules. Git status reported the two known access warnings for old
+ignored scratch directories. All 5,406 Set B receipts and ciphertext
+hashes matched the sealed inventory. No outcomes were accessed. Two-seed
+BM25 with whole-bundle assembly remains the production default. Nothing
+was staged, committed or pushed. The analysis milestone is complete.
