@@ -569,3 +569,455 @@ The final receipt, source and resource audits are saved as
 `3a14f665bafe6af36636f2ea87ed871d8812a3e0d6da10a6fc074e1e884ccaad`.
 Git reported access warnings for two ignored scratch directories from prior
 interrupted runs. The separate tracked-file and ignore checks passed.
+
+## Checkpoint 2 — independent initial retrieval admission
+
+Checkpoint 1 receipt verification was rerun using A records and Set B
+receipt metadata and ciphertext hashes. It confirmed all 12,547 planned
+baseline instances, all seven frozen configurations, and 5,406 intact
+sealed payloads. The NoLiMa and ConvoMem pins also verified offline.
+Set B's lack of a gold-only capacity-overflow case remains a limitation.
+This checkpoint uses only Set A. Two-seed BM25 with whole-bundle packing
+continues to serve production.
+
+### Frozen protocol
+
+`outputs/iteration8/checkpoint2/protocol.json` was written before the score
+sweep. Its SHA-256 is
+`f7c014184d05562abfafa40c9b82a979882b70bb9205bde4a698426519bfdaea`.
+It declares **6,090** principal instances, comprising 4,699 synthetic
+instances and 1,391 conversational questions. Synthetic domain groups
+stay together across the internal split, and each synthetic family keeps
+all history lengths, paraphrases and distractor variants together.
+Standalone topologies use family-level splitting. Shared source components
+govern the external folds. The library's original 333-case strict no-memory
+denominator excludes the redundant arithmetic families. The internal
+validation plan covers 1,486 synthetic cases, 279 original conversational
+questions and 72 ConvoMem questions. Held-out synthetic domains are
+`flood_response`, `mural_recovery` and `shift`. Set A's one gold-only
+overflow case belongs to development. The stricter overflow conclusions
+therefore have no cross-set or held-out replication.
+
+The protocol uses paired matched-family comparisons. An avoidable-packing
+witness requires that gold fits, the missing group was available before
+packing, and replacing explicitly irrelevant packed evidence makes room
+for that group and its declared dependencies. This is evaluator-only
+accounting. Any nonempty assembled historical evidence activates memory on
+a strict no-memory case. A five-percentage-point paired activation change
+is material. Character growth uses a 10% paired median threshold, with
+a grouped 95% interval excluding zero and replication across families.
+Zero-reference medians are reported as absolute changes. Association
+growth is flagged when unique nonseed expansion exceeds the seed count and
+contains explicitly irrelevant material. Budget saturation requires an
+actual source omission. These definitions were fixed before seeing the new
+policy outcomes.
+
+### Candidate-generation audit
+
+| Boundary | Frozen behavior | Checkpoint 2 behavior |
+|---|---|---|
+| Broad BM25 | 12 retained FTS5 matches, with one extra read for saturation. Lower raw scores rank earlier. | Same literal term construction and BM25 scoring. Enumerate every matching original source. Strength is `-bm25` and the relative signal divides by the query's best strength. |
+| Anchors | At most two proposed capitalized phrases and four chronology-ranked hits per phrase. The legacy merge can reserve one slot. | Same phrase generator and literal FTS match. Enumerate all proposed phrases and their hits. Widening the phrase and hit inventory intentionally differs from the older capped path. A match expresses no identity claim. |
+| Exact semantic scoring | CPU MiniLM, best span per source, vector blocks of 128, eight retained results. | Same vectors, cosine and winning-span tie order. Scan all spans in bounded batches and retain compact per-source score records for thresholding and diagnostics. No fixed shortlist. |
+| Path merge | Shared seeds, anchor reservation, semantic substitution and protection or additive allowances according to the frozen policy. | Each path contributes every qualifying source. Interleave relative path ranks for packing order and deduplicate by source ID while preserving path, phrase, score, rank and span provenance. |
+| Structural expansion | One neighbor on each side and up to two explicit replies, including the parent where available. | Retained. A supporting record can enter through expansion regardless of its direct score. |
+| Persistent graph | Graph construction looks back four earlier messages in the conversation. Expansion considers eight ranked incident edges, with one hop and one extra unique record globally. | Retained for combined-with-graph only. Report the graph allowance and structural-limit signals separately from initial admission. |
+| Budget and provenance | Two-seed production whole-bundle. The provenance-v1 benchmark packs under 6,000 serialized characters. | Use provenance-v1 under 6,000 and independently measure the same complete source set without a budget. Measure original serialization exactly, including UTF-8 bytes. Exact Gemma token counts remain unavailable. |
+
+No principal candidate scan uses a limit. A bounded diagnostic call exposes
+which paths were censored if explicitly limited. Principal receipts reject
+censorship. Offline replay uses the existing guarded retrieval-only store.
+The large-history replay can opt into exact record-size accounting inside
+the same assembler. Whole-bundle and provenance-v1 decisions, omissions,
+source text and final JSON were parity-tested against the reference
+serialization route. The timing report identifies both execution modes.
+On the same 25,000-message `pump-calibration` case and the same 16,668
+seeds, reference combined-graph packing took 35.53 seconds wall and
+17.34 seconds CPU. Exact sizing including its preparation took 1.65
+seconds wall and 1.14 seconds CPU. The assembly objects were identical.
+These timings are one paired measurement under concurrent benchmark load.
+The tree/patio regression separately reverified required semantic
+evidence at cosine 0.3014392853 using the unchanged MiniLM.
+
+### Development sweep and principal rules
+
+The deterministic training sweep had 198 cases. It used Set A development
+families, including selected matched variants, and excluded the internal
+validation fold. For each path, the frozen rule first minimizes the count
+of required per-case groups lost relative to the lowest grid setting, then
+minimizes admitted seed volume. This is a recall-first diagnostic rather
+than a claim that low thresholds provide useful relevance separation.
+
+| Path | Tested criteria | Frozen diagnostic | Development evidence |
+|---|---|---|---|
+| BM25 | Relative strength 0, .10, .25, .50, .75, 1 | 0, every FTS match | .10 lost 18 of the 543 directly covered groups and cut admitted seeds from 5,895 to 1,187. |
+| Anchors | All literal matches, one conversation, one matching source | Exactly one matching source per phrase | The unique condition retained all three directly covered groups in the calibration sample. Seeds fell from 67 to 19. |
+| Semantic | Best-span cosine 0, .20, .25, .30, .35, .40, .50, .60 | Nonnegative cosine | .20 lost 51 of the 613 directly covered groups and cut seeds from 32,106 to 5,404. .30 lost 115 groups. |
+
+The principal configurations are `iteration8-independent-admission-v1`
+with the suffixes `-bm25`, `-anchors`, `-semantic`, `-combined` and
+`-combined-graph`. All five receive the same case input and the same
+before/after packing comparison. Retain the strongest and closest-volume
+frozen comparisons for each corpus. The archived lexical RUMBA and LUFY
+receipts give counts for some baseline comparisons. Counts of zero or
+complete coverage determine the corresponding identities. A targeted
+lexical-only replay reconciled the remaining 253 policy records across
+134 A queries against archived hit, size and source counts. The per-case
+loss audit can therefore compare group identities for every fixed
+reference in the primary provenance-v1 comparison.
+
+### Reproduction and resumption
+
+```powershell
+$python = '.\.venv\Scripts\python.exe'
+& $python -m llm_memory_lab.iteration8_checkpoint2 plan
+& $python -m llm_memory_lab.iteration8_checkpoint2 sweep
+& $python -m llm_memory_lab.iteration8_checkpoint2 freeze
+& $python -m llm_memory_lab.iteration8_checkpoint2 principal --track synthetic
+& $python -m llm_memory_lab.iteration8_checkpoint2 principal --track conversational
+& $python -m llm_memory_lab.iteration8_checkpoint2 principal --track convomem
+& $python -m llm_memory_lab.iteration8_checkpoint2 reconcile
+& $python -m llm_memory_lab.iteration8_checkpoint2 report
+```
+
+An interrupted worker resumes by checking its case receipts and candidate
+trace hashes. Run one worker per track. `--limit` bounds the number of new
+cases in a manual batch. The report shows actual completed denominators.
+Detailed per-case metrics, candidates and expansion provenance stay under
+the ignored `outputs/iteration8/checkpoint2/` directory.
+
+### Completed Set A population
+
+| Track | Development cases | Internal validation cases | Completed cases |
+|---|---:|---:|---:|
+| Synthetic | 3,213 | 1,486 | 4,699 |
+| RUMBA | 413 | 134 | 547 |
+| LUFY | 199 | 145 | 344 |
+| ConvoMem | 428 | 72 | 500 |
+| Total | 4,253 | 1,837 | 6,090 |
+
+Each case has five threshold policy results and both context conditions.
+The 30,450 policy evaluations give 60,900 threshold policy-condition
+results. Case and family denominators count each planned unit once. All
+1,391 external questions retained their seven frozen comparators across
+the three original sources. The external benchmark covers 763 evidence
+conversations and 62 participants or personas across 56 connected source
+components. No CP2 cases were added to the frozen population.
+
+### Completed synthetic stress tests
+
+All 4,699 planned synthetic instances finished. They include 1,818 base
+questions, 1,200 similar-distractor variants, 1,188 unrelated-distractor
+variants, 253 history-growth variants and 240 paraphrases. The base inventory
+retains 296 related arithmetic instances under their original eligibility
+rules. They contribute to instance-level replay and stay outside the count
+of 1,522 distinct eligible families. All 300 similar and 297 applicable
+unrelated sweeps completed all four planned densities, at 10, 50, 100 and
+500 distractors per family. All 101 nested families completed both 250 and
+2,500 messages. Fifty-one also completed the 25,000-message condition.
+
+For combined-graph admission, 56 of 300 families at 500 similar distractors
+lost 69 groups that were packed in the corresponding base case. All 69
+had an irrelevant-evidence exchange witness. All 300 saturated the budget
+at 500 similar distractors, up from one base case. At 500 unrelated
+distractors, 24 of 297 families lost one required group each, with the same
+kind of witness. Two hundred ninety-three saturated the budget, up from zero
+base cases. At 2,500 and 25,000 messages the matched growth conditions lost
+zero groups relative to 250 messages. Every growth control already had a
+packing omission at 250 messages. This distinguishes prior saturation from
+the new losses in the distractor sweeps. The first paraphrase of each of
+the 239 applicable families lost zero packed groups under combined-graph.
+
+`pump-calibration` shows both outcomes with the same single required group.
+The 250- and 25,000-message histories both packed 24 sources in 5,819
+characters and retained the group. Unrestricted serialization grew from
+58,679 to 5,833,679 characters. With 500 similar distractors, unrestricted
+retrieval still found the group, while the 5,854-character packed result
+contained 22 explicitly irrelevant sources and omitted the group. The
+exchange witness verified that the evidence could fit.
+
+### Evidence coverage and regressions
+
+Each threshold entry gives packed hits followed by unrestricted hits from
+the same source set. Synthetic hits count independent required groups.
+RUMBA counts annotated sessions. LUFY and ConvoMem count annotated original
+turns. The table uses case-level sums, including correlated variants.
+
+| Policy | Synthetic / 20,599 | RUMBA / 803 | LUFY / 360 | ConvoMem / 685 |
+|---|---:|---:|---:|---:|
+| Threshold BM25 | 20,435 / 20,584 | 621 / 737 | 282 / 358 | 528 / 655 |
+| Threshold anchors | 1 / 3 | 12 / 12 | 13 / 13 | 23 / 23 |
+| Threshold semantic | 17,934 / 20,599 | 739 / 803 | 270 / 360 | 593 / 685 |
+| Independent combined | 20,269 / 20,599 | 716 / 803 | 306 / 360 | 583 / 685 |
+| Independent combined with graph | 20,269 / 20,599 | 716 / 803 | 306 / 360 | 583 / 685 |
+| Frozen BM25 2 | 13,819 | 466 | 275 | 351 |
+| Frozen BM25 4 | 17,781 | 557 | 307 | 456 |
+| Frozen BM25 6 | 19,353 | 584 | 325 | 502 |
+| Frozen Graph 4 | 17,781 | 557 | 307 | 456 |
+| Frozen Combined | 13,669 | 508 | 236 | 347 |
+| Frozen BM25-protected Combined | 13,669 | 500 | 250 | 337 |
+| Frozen Additive 2+2 | 15,650 | 557 | 307 | 411 |
+| Production BM25 2, whole-bundle | 13,818 | 448 | 275 | 351 |
+
+BM25 6 was the strongest frozen reference and the closest in median
+packed context across all four tracks. Its median packed context was
+2,049, 5,850, 4,437 and 5,122 characters in table order. Only the RUMBA
+comparison was within 10% of combined-graph's median. Threshold BM25
+and frozen BM25 6 used the same synthetic median of 2,049 characters,
+with 20,435 and 19,353 packed hits respectively. Unrestricted results
+diagnose assembly loss and use a different context allowance from
+the frozen references.
+
+| Corpus | BM25 6 misses | Newly recovered by combined-graph | Newly lost by combined-graph | All combined-graph misses |
+|---|---:|---:|---:|---:|
+| Synthetic | 1,246 | 1,158 | 242 | 330 |
+| RUMBA | 219 | 135 | 3 | 87 |
+| LUFY | 35 | 16 | 35 | 54 |
+| ConvoMem | 183 | 99 | 18 | 102 |
+
+Every combined-graph group and external annotation was reached before
+packing. Synthetic misses comprised 328 packing losses with an explicit
+irrelevance exchange witness and two groups in the single gold-overflow
+case. All 242 synthetic regressions relative to BM25 6 had a witness.
+The other three corpora's losses occurred during packing. External
+relevance annotations support the loss stage, with no basis for labelling
+all other dialogue irrelevant. Threshold BM25 missed 15 synthetic groups
+before packing because neither discovery nor expansion reached them.
+The anchor policy had both discovery and admission failures. On RUMBA it
+failed to discover or reach 643 annotated sessions and rejected matches
+for another 148. No principal scan was censored. The per-case audit retains
+every lost and recovered evidence identity for each frozen comparator.
+
+### Grouped internal validation
+
+| Corpus | Held-out cases / clusters | Combined-graph packed / unrestricted | Frozen BM25 6 | Paired difference per case with 95% grouped interval |
+|---|---:|---:|---:|---:|
+| Synthetic | 1,486 / 4 | 6,785 / 6,867 | 6,440 | +0.232 [0.000, 0.249] |
+| RUMBA | 134 / 6 | 179 / 197 | 147 | +0.239 [0.155, 0.347] |
+| LUFY | 145 / 5 | 132 / 147 | 136 | −0.028 [−0.049, −0.007] |
+| ConvoMem | 72 / 3 | 81 / 93 | 66 | +0.208 [0.045, 0.345] |
+
+Intervals resample the paired cluster sums within each source. The
+synthetic interval includes zero, and LUFY regressed in the held-out fold.
+Small cluster counts, shared synthetic templates and incomplete external
+relevance labels limit generalization. `report.json` records the paired
+intervals against all seven references and results for 31 synthetic
+clusters and each applicable conversation, participant and archetype.
+
+### Admission score behavior
+
+The 198-case development probe yielded the following original-source
+candidate distributions. Observations here are descriptive and correlated.
+
+| Signal and annotation | Candidates | Min | Median | P95 | Max |
+|---|---:|---:|---:|---:|---:|
+| Raw FTS5 BM25, necessary | 544 | −39.70 | −1.637 | −0.00000392 | −0.00000087 |
+| Raw FTS5 BM25, explicitly irrelevant | 5,350 | −17.05 | −0.00000582 | −0.00000300 | −0.00000097 |
+| MiniLM cosine, necessary | 617 | −0.0449 | 0.4543 | 0.6583 | 0.8128 |
+| MiniLM cosine, explicitly irrelevant | 39,354 | −0.0382 | 0.0911 | 0.5088 | 0.7704 |
+| MiniLM cosine, optional | 4 | 0.1446 | 0.1578 | 0.3978 | 0.4398 |
+| MiniLM cosine, unlabelled | 4 | 0.0795 | 0.2531 | 0.3119 | 0.3119 |
+
+Lower raw FTS5 BM25 ranks earlier. Negated BM25 strength had a median
+query-relative ratio of 0.801 for necessary matches and about 0.000001
+for irrelevant matches, while both classes reached 1.0. Median coverage
+of distinctive query terms was one third in both groups. In the 45
+matched 250-to-25,000 pairs with a necessary BM25 match at both sizes, the
+median strongest necessary raw score shifted from −15.66 to −32.32.
+Adding 500 similar distractors shifted this median from −1.11 to −13.13
+across 290 matched pairs. Corpus-dependent scores change even when the
+question and necessary sources are fixed. The paired median best necessary
+cosine change was zero in both tests. In the 239 first-paraphrase pairs,
+the median paired change in best necessary cosine was −0.049.
+
+An explicitly irrelevant match scored at least as strongly as a necessary
+match on 179 of 571 comparable held-out synthetic BM25 cases and 609 of
+1,010 comparable semantic cases. This is within-query overlap. A cutoff
+that preserves the necessary match in those queries also admits some
+irrelevant matches. The lowest semantic grid cutoff left one held-out
+group without a directly admitted source. Expansion recovered it. Some
+necessary development sources had negative cosine. The nonnegative rule
+is a permissive diagnostic boundary with no claim of universal coverage.
+
+Anchors match literal phrases and use chronological rank. All three
+necessary development matches ranked first, and the median rank of the
+176 explicitly irrelevant matches was also first. Median relative history
+positions were 0.67 and 0.75 respectively. The development sample gave
+few necessary anchor hits. In held-out synthetic cases the `all` and
+`episode` rules admitted 180 sources each. The `unique` rule admitted 45.
+Every admitted source in this slice was explicitly irrelevant. A single
+conversation may contain several episodes sharing a name. Neither a
+chronological position nor literal uniqueness establishes identity.
+In held-out RUMBA, `all`, `episode` and `unique` admitted 322, 55 and
+10 sources and directly covered 27, 11 and one annotated session,
+respectively. In LUFY, restricting a phrase to one conversation left
+all 3,609 literal hits. Restricting it to one source left 12 hits and
+reduced covered turns from 33 to six.
+
+| Held-out synthetic sensitivity | Direct groups covered | Admitted seeds | Explicitly irrelevant seeds |
+|---|---:|---:|---:|
+| BM25 0 | 6,265 | 75,566 | 69,301 |
+| BM25 .10 | 6,089 | 14,988 | 8,899 |
+| BM25 .25 | 5,855 | 7,998 | 2,143 |
+| Semantic 0 | 6,866 | 474,875 | 468,009 |
+| Semantic .20 | 6,570 | 91,066 | 84,496 |
+| Semantic .30 | 6,245 | 71,151 | 64,906 |
+
+At cosine .20, direct coverage fell from 3,316 to 3,173 on
+`flood_response` and from 3,550 to 3,397 on `mural_recovery`. The 54
+`shift` questions required no memory and retained all 162 semantic seeds
+at both thresholds. The complete threshold grid and its cluster-level
+results are in `direct_admission_sensitivity` and
+`heldout_cluster_sensitivity` in `report.json`.
+
+### Context volume, unnecessary activation and expansion
+
+| Combined-graph track | Packed chars median / P95 / P99 | Unrestricted chars median / P95 / P99 | Median packed / unrestricted sources | Cases with omissions |
+|---|---:|---:|---:|---:|
+| Synthetic | 4,357 / 5,983 / 5,998 | 4,360 / 163,774 / 5,562,859 | 14 / 14 | 2,118 of 4,699 |
+| RUMBA | 5,941 / 5,998 / 6,000 | 385,333 / 494,566 / 643,312 | 9 / 405 | 547 of 547 |
+| LUFY | 5,934 / 5,995 / 6,000 | 16,284 / 35,078 / 39,916 | 18 / 54 | 344 of 344 |
+| ConvoMem | 5,956 / 5,997 / 6,000 | 48,809 / 61,341 / 70,184 | 17 / 154 | 500 of 500 |
+
+Exact UTF-8 byte counts are recorded. The RUMBA medians were 5,951
+packed bytes and 388,454 unrestricted bytes. Exact Gemma token counts
+remain unavailable. Synthetic constrained context models the number of
+required groups poorly. The median was 4,034 characters with one group,
+5,693 with two, 5,683 with three and 5,796 with twelve. The similar-name
+archetype regressed from 3,261 of 3,315 groups with BM25 6 to 3,120 with
+combined-graph. The correction archetype gained overall, from 4,246 to
+4,558 of 4,611, with 53 witnessed packing losses. Historical-reason
+questions lost 48 groups during packing despite full pre-packing recall.
+Repeated and similar records can consume space needed for qualifications.
+This replay supplies no temporal validity or staleness estimate.
+
+Matched 500-distractor conditions added a median 500 seeds. Similar and
+unrelated sweeps grew packed context by 4,216 and 4,199 characters,
+respectively. Both exceeded the predefined 10% criterion. Clustered
+95% intervals for the mean increase were [3,953, 4,098] and
+[3,901, 4,057] characters. The median explicit irrelevant increases
+were 4,203 and 4,180 packed characters, with grouped mean intervals
+[4,006, 4,143] and [3,901, 4,064]. Their base medians were zero so the
+protocol reports absolute changes. Similar densities 10, 50, 100 and
+500 had paired net losses of 20, 78, 69 and 69 groups. At density 500,
+the grouped mean difference per family was −0.230 [−0.293, −0.181]
+for similar distractors and −0.081 [−0.105, −0.058] for unrelated ones.
+From 250 to 2,500 messages the
+median unrestricted increase was 500,622 characters. From 250 to
+25,000 it was 5,506,872, with 24,750 additional seeds and 5,482,122
+additional explicitly irrelevant pre-packing characters at the median.
+Packed medians stayed flat in both growth comparisons.
+
+BM25-only, semantic-only and both hybrid policies activated historical
+evidence in all 333 strict no-memory families, as did the frozen policies
+and the production reference. Anchor-only activated 300 of 333 (90.1%).
+Its other 33 cases returned empty evidence. Unrestricted activation
+matched constrained activation. Combined-graph packed a median four
+sources and 2,054 characters, with P95 2,240 and P99 2,275 characters.
+BM25 and semantic each activated in isolation. Combined-graph expansion
+added zero unique records on this strict subset. On the anchor-only route,
+expansion added a median two unique records.
+
+Across the synthetic track, combined-graph recorded 219,964 BM25,
+303 anchor and 1,768,985 semantic admissions. Deduplication reduced
+1,989,252 path contributions to 1,768,985 unique seed occurrences.
+Semantic-exclusive seeds covered 1,633 per-case required groups. The
+3,053,066 expansion links added 196,769 unique nonseed occurrences and
+reached 37 required groups absent from the seed set. Of the unique
+nonseed occurrences, 196,732 were explicitly irrelevant. Only six
+synthetic cases triggered the predefined association growth flag.
+The dominant driver was direct permissive admission. The existing graph
+allowance reached its limit on 220 RUMBA, five LUFY and 127 ConvoMem
+queries. Adding graph expansion yielded the same aggregate hit counts
+as independent combined. The report retains source counts, duplicate
+links, origins, dependencies and per-query omissions.
+
+### Resource measurements
+
+The interval from protocol creation through the last principal receipt was
+approximately 48 min 26 s. Independent replay workers overlapped. All
+memory processing ran on CPU, with zero answering inference. Windows
+recorded the following process working sets and private committed memory.
+
+| Worker | New cases | Wall seconds | CPU seconds | Peak working set MB | End working set MB | End private MB |
+|---|---:|---:|---:|---:|---:|---:|
+| Development sweep | 198 | 15.67 | 5.67 | 177.30 | 132.36 | 209.20 |
+| Synthetic resumed | 4,549 | 2,391.65 | 1,687.47 | 251.53 | 235.04 | 312.22 |
+| RUMBA and LUFY | 891 | 2,856.18 | 3,303.42 | 215.78 | 144.61 | 221.44 |
+| ConvoMem | 500 | 1,841.13 | 2,250.72 | 206.93 | 143.18 | 219.85 |
+
+The initial synthetic worker checkpointed the other 150 cases before the
+timed exact-size replay resumed. Its last sampled OS peak was 241.05 MB.
+The resumed worker exceeded the 250 MB working-set target by 1.53 MB and
+stayed below the 500 MB hard ceiling. End working sets are warm process
+measurements after replay. Private commitment is a separate measurement.
+These are per-worker offline measurements. Each worker contains its own
+Python process, SQLite, the model and vector batches. Concurrent workers
+represent independent replays. OS peaks include transient allocations,
+whose individual costs were not separately instrumented.
+
+| Combined-graph timing cohort | Cases | Retrieval ms median / P95 / P99 | Preparation ms median / P95 / P99 | Five-policy evaluator ms median / P95 / P99 |
+|---|---:|---:|---:|---:|
+| Synthetic exact sizing, under 25,000 messages | 4,500 | 14.5 / 62.4 / 215.7 | 39.2 / 160.3 / 307.3 | 33.3 / 393.0 / 1,378.1 |
+| Synthetic exact sizing, 25,000 messages | 49 | 2,373.8 / 3,096.7 / 3,341.0 | 7,712.1 / 8,815.0 / 10,524.3 | 16,042.7 / 21,178.5 / 21,954.8 |
+| RUMBA and LUFY | 891 | 138.5 / 358.2 / 505.5 | 0.2 / 1,860.9 / 80,238.7 | 503.1 / 1,262.4 / 1,629.4 |
+| ConvoMem | 500 | 134.6 / 207.0 / 252.6 | 3,034.1 / 5,810.7 / 6,818.2 | 442.7 / 667.2 / 854.6 |
+
+Retrieval here sums path enumeration, shared admission, merge, expansion
+and constrained assembly. The five-policy evaluator also performs
+annotation scoring, unrestricted sizing and trace preparation. Worker
+wall time includes receipt IO and other harness work. Conversational
+preparation covers incremental store updates. The first question of a
+conversation may incur a large replay. The resource report retains CPU
+and wall distributions by phase and distinguishes the reference and
+exact sizing runs. At 25,000 messages with exact sizing, median combined
+enumeration was 405 ms wall and 297 ms CPU. The median semantic search
+was 376 ms, admission 19 ms, merge 54 ms, expansion 923 ms, unrestricted
+sizing 679 ms and packing 939 ms. Median preparation was 3,641 ms CPU.
+These timings reflect shared candidate enumeration and structural
+bundle reuse under offline benchmark load. They provide no live-serving
+latency guarantee.
+
+The principal receipts use 50,453,764 bytes and compressed candidate
+traces use 199,048,664 bytes. `report.json` and `case-diagnostics.jsonl`
+use another 58,492,404 bytes. Prepared stores are temporary. Trace
+sequences resolve to the pinned original histories for query-term and
+context-cost diagnostics, with evaluation annotations kept separately.
+
+### Regression and repository verification
+
+All 74 tests passed, including the original 69 and five focused tests for
+independent path admission, enumeration, guard behavior, exact sizing and
+report accounting. Ruff lint and format checks, `pip check`, and
+`git diff --check` passed. Git found zero tracked ignored files, zero
+tracked paths under `datasets/`, `outputs/` or `data/`, and zero unignored
+dataset files. The actual threshold criteria, compressed candidate traces,
+model cache and local configuration matched the existing ignore rules.
+Git status reported access warnings for two ignored Checkpoint 1 scratch
+directories. All 5,406 Set B ciphertext hashes and opaque receipt fields
+were reverified against the unchanged sealed inventory digest. No sealed
+payload was decrypted. The production two-seed BM25 and whole-bundle path
+continues using its existing serialization route.
+
+### Checkpoint 2 decision
+
+| Completion requirement | Status | Evidence |
+|---|---|---|
+| Full Set A coverage under the frozen plan | PASS | Verified every planned case identity and all 6,090 compressed trace SHA-256 hashes. All 30,450 policy runs include the two context conditions. Zero missing, failed or newly excluded planned cases. |
+| Path-specific criteria and enumeration audit | PASS | All 198 calibration receipts reverified. The criterion receipt SHA-256 is `60b64231170392201a0a5db20c218c2dc0a26a13b2601a94390f9898d766130a`. Principal scans had zero censored paths. |
+| Grouped internal validation and controlled comparisons | PASS | All 1,837 held-out A cases completed. Both conditions and every frozen comparator are in the report. |
+| Crowding tests and failure-stage attribution | PASS | All 300 matched similar families and 297 applicable unrelated families completed. The witnessed losses and the independent gold-capacity diagnostic quantify avoidable crowding. |
+| Resource measurement and ceiling | PASS | Timing, CPU, storage, private bytes and OS working sets recorded. Highest measured peak was 251.53 MB against the 500 MB ceiling. |
+| 250 MB engineering adoption target | MISSED | The resumed synthetic worker exceeded the target. |
+| Production preservation, Set B sealing and offline execution | PASS | Two-seed BM25 with whole-bundle assembly remains the default. The sealed inventory verified against the Checkpoint 1 digest. All replays stayed offline. |
+| Regression checks and repository hygiene | PASS | 74 tests and the requested checks passed. No files were staged, committed or pushed. |
+
+**Checkpoint 2 is complete.** Independent admission recovered every
+annotated group or source before packing with the combined policies.
+The permissive inputs saturated the constrained context and caused
+repeatable evidence losses, including a held-out LUFY regression.
+Raising single-path thresholds reduced candidate volume and lost necessary
+evidence in both development and held-out groups. These results warrant
+investigating a secondary evidence filter in a separately authorized
+checkpoint. The current thresholds remain experimental. No run blockers
+remain. Set B stays sealed, and work stops at Checkpoint 2.

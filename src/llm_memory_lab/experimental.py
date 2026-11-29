@@ -54,21 +54,14 @@ def _get_sources(db: sqlite3.Connection, sequences: list[int]) -> dict[int, Sour
     return {row[0]: Source(row[0], Message(*row[1:])) for row in rows}
 
 
-def _semantic(db: sqlite3.Connection, question: str, encoder: Encoder) -> CandidatePath:
+def semantic_source_scores(db: sqlite3.Connection, question: str, encoder: Encoder):
+    """Yield the best exact span score per original source in index order."""
     spans = encoder.encode([question])[0]
     pending = db.execute(
         "SELECT source, start, end, vector FROM memory_vectors ORDER BY source,start"
     )
-    best = []
     previous = None
     source_top = None
-    unique = 0
-
-    def retain(item):
-        if len(best) < SEMANTIC_CAP:
-            heapq.heappush(best, item)
-        else:
-            heapq.heappushpop(best, item)
 
     while rows := pending.fetchmany(VECTOR_BLOCK):
         vectors = [row[3] for row in rows]
@@ -79,13 +72,23 @@ def _semantic(db: sqlite3.Connection, question: str, encoder: Encoder) -> Candid
             item = (score, -sequence, -start, end)
             if sequence != previous:
                 if source_top is not None:
-                    retain(source_top)
-                unique += 1
+                    yield source_top
                 previous, source_top = sequence, item
             elif item > source_top:
                 source_top = item
     if source_top is not None:
-        retain(source_top)
+        yield source_top
+
+
+def _semantic(db: sqlite3.Connection, question: str, encoder: Encoder) -> CandidatePath:
+    best = []
+    unique = 0
+    for item in semantic_source_scores(db, question, encoder):
+        unique += 1
+        if len(best) < SEMANTIC_CAP:
+            heapq.heappush(best, item)
+        else:
+            heapq.heappushpop(best, item)
     ordered = sorted(best, reverse=True)
     sources = _get_sources(db, [-item[1] for item in ordered])
     return CandidatePath(

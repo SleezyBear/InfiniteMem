@@ -25,10 +25,15 @@ def assemble_provenance(
     baseline: Assembly | None = None,
     decisions: list[dict] | None = None,
     profile: dict | None = None,
+    measure=None,
 ) -> Assembly:
     """On actual bundle omissions, pack seed exchanges before optional context."""
     start = perf_counter_ns() if profile is not None else 0
-    original = baseline if baseline is not None else assemble(question, bundles, max_chars)
+    original = (
+        baseline
+        if baseline is not None
+        else assemble(question, bundles, max_chars, measure=measure)
+    )
     if profile is not None:
         profile["baseline_pass_ms"] = (perf_counter_ns() - start) / 1e6
         profile["fallback_serialization_ms"] = 0.0
@@ -56,6 +61,7 @@ def assemble_provenance(
     visited = set()
     accepted = {}
     evidence, payload = _serialize(question, accepted)
+    previous_chars = len(payload)
     for phase, identity in priority:
         if identity in visited:
             continue
@@ -69,24 +75,33 @@ def assemble_provenance(
                 pending.extend(replies[member])
         start = perf_counter_ns() if profile is not None else 0
         proposed = accepted | group
-        new_evidence, new_payload = _serialize(question, proposed)
+        if measure is None:
+            new_evidence, new_payload = _serialize(question, proposed)
+            proposed_chars = len(new_payload)
+        else:
+            proposed_chars = measure(proposed)
         if profile is not None:
             profile["fallback_serialization_ms"] += (perf_counter_ns() - start) / 1e6
-        fits = len(new_payload) <= max_chars
+        fits = proposed_chars <= max_chars
         if decisions is not None:
             decisions.append(
                 {
                     "priority": phase,
                     "trigger": identity,
                     "group": sorted(group, key=lambda key: sources[key].sequence),
-                    "previous_chars": len(payload),
-                    "proposed_chars": len(new_payload),
-                    "additional_chars": len(new_payload) - len(payload),
+                    "previous_chars": previous_chars,
+                    "proposed_chars": proposed_chars,
+                    "additional_chars": proposed_chars - previous_chars,
                     "reason": "fits" if fits else "whole_group_exceeds_remaining_budget",
                 }
             )
         if fits:
-            accepted, evidence, payload = proposed, new_evidence, new_payload
+            accepted = proposed
+            previous_chars = proposed_chars
+            if measure is None:
+                evidence, payload = new_evidence, new_payload
+    if measure is not None:
+        evidence, payload = _serialize(question, accepted)
     omitted = sorted(sources.keys() - accepted.keys(), key=lambda key: sources[key].sequence)
     return Assembly(
         evidence,

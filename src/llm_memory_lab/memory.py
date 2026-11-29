@@ -323,7 +323,7 @@ def _serialize(question: Message, sources: dict[str, Source]) -> tuple[list[Mess
     return evidence, json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
 
 
-def assemble(question: Message, bundles: list[Bundle], max_chars: int) -> Assembly:
+def assemble(question: Message, bundles: list[Bundle], max_chars: int, *, measure=None) -> Assembly:
     accepted: dict[str, Source] = {}
     attempted: dict[str, Source] = {}
     excluded_seeds = []
@@ -333,11 +333,19 @@ def assemble(question: Message, bundles: list[Bundle], max_chars: int) -> Assemb
         additions = {source.message.id: source for source in sources}
         attempted.update(additions)
         proposed = accepted | additions
-        new_evidence, new_payload = _serialize(question, proposed)
-        if len(new_payload) > max_chars:
+        if measure is None:
+            new_evidence, new_payload = _serialize(question, proposed)
+            size = len(new_payload)
+        else:
+            size = measure(proposed)
+        if size > max_chars:
             excluded_seeds.append(bundle.seed.message.id)
             continue
-        accepted, evidence, payload = proposed, new_evidence, new_payload
+        accepted = proposed
+        if measure is None:
+            evidence, payload = new_evidence, new_payload
+    if measure is not None:
+        evidence, payload = _serialize(question, accepted)
     omitted = list(attempted.keys() - accepted.keys())
     omitted.sort(key=lambda source_id: attempted[source_id].sequence)
     return Assembly(
