@@ -1,5 +1,9 @@
 # Iteration 8 Checkpoint 1
 
+The first report below describes the initial checkpoint. The
+[continuation](#checkpoint-1-continuation) records the expanded populations
+and the status of the additional baseline runs.
+
 The threshold experiment is still at Checkpoint 1. Candidate admission and final
 filtering remain untested. The production policy is two-seed BM25 with whole-bundle
 assembly. All benchmark work used the local CPU, existing dependencies and pinned
@@ -249,3 +253,217 @@ Use a fresh plan directory when adding families. When switching implementations,
 retain the two current assignments, preserve the source-component grouping and
 keep B outcomes sealed. The starter provides no threshold- or filter-tuning
 entry point. Keep the existing policy in use.
+
+## Checkpoint 1 continuation
+
+### Source acquisition and partition amendments
+
+ConvoMem is the third source-backed conversational track. The
+[dataset manifest](datasets.manifest.json) pins the 329 acquired files and
+their SHA-256 checksums. These files total 518,478,182 bytes. Evidence and
+filler files come from 40 personas and include all six evidence categories.
+Acquisition verified the dataset's CC BY-NC 4.0 terms before transfers.
+The supporting [dataset documentation](DATASETS.md#convomem--a-c-f)
+explains the difference from the older LMEB qrels adaptation.
+The original benchmark runner and external judges were not used.
+
+| Evidence category | Released in the acquired cohort | Mapped exactly and eligible | Exact mapping absent |
+|---|---:|---:|---:|
+| User | 5,110 | 3,429 | 1,681 |
+| Assistant | 4,464 | 3,640 | 824 |
+| Changing fact | 3,977 | 2,232 | 1,745 |
+| Implicit connection | 2,580 | 1,635 | 945 |
+| Preference | 1,747 | 1,406 | 341 |
+| Abstention | 5,009 | — | — |
+
+The scan fingerprinted 47,094 distinct source and filler conversations,
+including 31,094 conversations with the original evidence flag. The
+5,009 abstention items are a separate answer-level cohort. The audit of the
+other categories found 5,536 missing exact mappings. Both an ambiguous
+message occurrence and disagreement with the conversation-level label would
+make a case ineligible. The acquired primary cohorts had zero of either.
+The grouping pass excluded 24 related question, scenario or source variants
+and left 6,318 eligible families in A and 6,000 in B. It selected 500 per
+set across five evidence categories, with 20 personas and 20 source components
+per set. The A and B selections contain 685 and 674 evidence conversations
+respectively. Those counts exclude background records. A transitive audit
+confirmed that the 1,000 selected questions occupy separate exact-source
+question components with no connection across sets.
+
+The new plans reference SHA-256 checksums of their parent plans. They add
+family and persona assignments without reassigning the 36 initial synthetic
+families or the existing RUMBA, LUFY, and NoLiMa cases. Persona-linked
+evidence and filler pools stay in the same set. The overlap check joins
+identical normalized conversations within the acquired ConvoMem source.
+It cannot establish that differently worded source texts are unrelated.
+NoLiMa stays a separate document track.
+
+### Synthetic generation and annotation
+
+The composition plan registers 1,500 generated cases in each population.
+For recall tasks, authored domain catalogues define independent decisions.
+The generator varies which decisions exist and which facts are necessary,
+along with alternate corroboration, supersession, explicit proposals,
+attribution, linked clarification or event order. It also generates matched
+question paraphrases and distractors as variants. The plans record
+archetype, domain, evidence count, temporal mode, query form, distractor
+treatment, history sizes and exact minimum serialized gold cost. Required
+source IDs and original chronology are preserved across variant growth.
+Both related and unrelated distractor sweeps use 0, 10, 50, 100 and 500
+added messages. Each population designates 100 nested 250/2,500 families
+and extends 50 to 25,000 messages.
+
+The initial generated no-memory cases use ordered arithmetic structures.
+Reusing a calculation topology in multiple domains introduces dependence.
+The separate standalone amendment supplies 300 additional cases per set
+whose topologies are unique even under relabeling. A uses constrained
+shortest routes verified by enumerating paths. B uses logical packing
+constraints verified by enumerating assignments. Their histories overlap
+the question vocabulary while withholding the new puzzle's inputs.
+For a conservative strict-coverage count, credit the independently
+authored starter negatives, the new non-isomorphic standalone cases, and
+one arithmetic representative per affine function and direction, assigned
+to only one set. This eligibility audit uses the problem specification.
+Other rendered worksheets remain supplementary baseline observations.
+
+The structural audit checks exact normalized dialogue and message overlap
+across sets, known labels, support availability, reply order, nested-history
+identity and serialized feasibility. It saves a stratified inspection
+sample and reports lexical similarity among sampled questions. There was
+no independent human review of every generated item. Catalogues reuse
+individual facts within a set and many cases share an archetype. Group
+them in later inference. Archetype labels describe construction, and a
+tag such as path disagreement or capacity pressure needs an observed
+baseline event before it can be counted as a demonstrated effect. Extended
+over-capacity and realistic dense-association strata remain limited.
+
+### Frozen execution and validation sealing
+
+The continuation reuses the seven frozen retrieval configurations and
+both existing assemblers at 6,000 serialized characters. It reuses all
+completed A synthetic results and the three earlier lexical policies on
+the 891 eligible A RUMBA/LUFY questions. The additional conversational
+runner fills the missing four A policies and runs all seven policies
+under the existing B assignments. New ambiguous or absent evidence does
+not count toward primary coverage. Each case or conversational batch
+has a resumable manifest-bound receipt, with independent prepared DBs.
+
+Small histories use isolated SQLite memory databases. The 25,000-message
+histories use independent disk databases. The benchmark caches only exact
+encoder calls and exact model tensor batches. The keys include batch
+order and padding inputs, and cached spans retain their offsets.
+Original source rows and IDs are ingested for every occurrence as usual.
+The caches are bounded, process-local, and separate by population.
+On a real pinned MiniLM smoke, cached and uncached spans and vector bytes
+were identical. The store tests cover disk and memory evidence parity,
+and the existing inference guard continues to apply.
+
+Set B writes encrypted payloads using Windows DPAPI and keeps receipt
+JSON limited to manifest linkage, case IDs and ciphertext SHA-256.
+The coverage commands check receipts and ciphertext integrity without a
+decryption path. Run B in a Windows logon context able to use its DPAPI
+profile. Sandbox tokens lacking that profile fail before a receipt can
+claim the result. Sealed baseline execution is preparation for the later
+frozen-policy validation.
+
+The three amendment files and their SHA-256 values are listed below.
+Their populated manifests and evaluation receipts remain under the ignored
+`outputs/iteration8/continuation/` directory.
+
+| Amendment | SHA-256 |
+|---|---|
+| Synthetic composition | `bde6c2b94337b6192398a6d7d87306cdbf353fda2e30085abd787768b811bfad` |
+| Standalone topologies | `4df9a915d40568ee8e2c5a1d731a1030142f8f1920bde3f15165ee44b4c01970` |
+| ConvoMem | `ce391b870ea5df8ff22464757aad20967ba11a523055375726ce91e1eef338d1` |
+
+On the four-logical-CPU Windows host, the 300-case standalone workloads
+completed in 311 seconds for A and 200 seconds for B while other benchmarks
+were active. Resumed core batches took 362 and 400 seconds at peaks of
+120 and 127 MB. The resumed growth batches took 950 and 914 seconds at
+peaks of 144 and 145 MB. Snapshot peaks reached 191 MB for ConvoMem and
+199 MB for NoLiMa. The conversation worker reached 250.5 MB while holding
+the RUMBA release in memory, just above the 250 MB target and below the
+500 MB cap. After switching to one streamed RUMBA dialogue at a time, the
+two workers peaked at approximately 181 and 182 MB in the resumed sample.
+All values are process working sets and include benchmark overhead.
+
+### Completion snapshot
+
+Both populations now have 1,818 registered and materialized base families
+across nine new archetypes per set and the preserved starter fixtures.
+The plans contain 4,699 A instances and 4,715 B instances including matched
+variants. The core runs have finished. The denominator below credits
+deduplicated eligible families only. A contributed the previous 37 synthetic
+instances and its verified lexical results on RUMBA and LUFY.
+
+| Completed coverage | A | B | Required per set |
+|---|---:|---:|---:|
+| Eligible synthetic base families | 1,522 | 1,514 | 1,500 |
+| Strict no-memory families | 333 | 326 | 300 |
+| Matched crowding families | 100 | 94 | 300 |
+| Nested 250/2,500 families | 101 | 101 | 100 |
+| Families at 25,000 messages | 51 | 51 | 50 |
+| Conversational questions with all seven frozen policies | 739 | 537 | 500 |
+| Completed conversational source families | 3 | 3 | 3 |
+
+The receipt audit finished at 14:48 GST on November 29, 2026. It
+verified 3,103 A and 3,050 B synthetic instances, leaving 1,596 and
+1,665. The conversational evaluations include 275/500 and 266/500
+ConvoMem cases, 344/344 and 136/136 LUFY cases, and 120/547 and
+135/990 RUMBA cases for A and B respectively. All 48 A and 20 B LUFY
+conversations completed. RUMBA completed eight A and nine B conversations.
+The separate sealed NoLiMa track verified 35 of 116 document instances.
+Workers checkpoint each result as they proceed.
+
+Among the new completed base cases, the design tags cover 230/243
+low-overlap, 457/243 association, 223/237 correction, 238/470 repetition,
+236/231 phrasing, 297/300 matched-crowding assignments, 535/550
+path-disagreement assignments and 622/561 mixed A/B cases. These are
+construction counts. The current suite has evidence requirements of
+0, 1, 2, 3, 5, 8 and 12 groups. Exact arities in between and the richer
+over-capacity and dense-association strata are still sparse. The complete
+stratification and due variants are in the frozen synthetic amendment.
+
+Checkpoint 1 remains open. It still needs 200 A and 206 B matched
+crowding families to reach the minimum, the remaining conversational and
+document baselines, and the diversity audit of the completed populations.
+The original 102 replay
+reports still agree with Iteration 7 apart from timings. NoLiMa's 21 pins
+and ConvoMem's 329 pins were reverified. Pytest passed all 69 tests,
+and Ruff, format, dependency and Git checks passed. Git ignored the
+downloaded data, generated outputs and inspected sealed artifacts.
+
+### Resumption commands
+
+Run from the repository root. An ordinary single-worker launch per track
+and population avoids concurrent writes to the same receipt. A case
+without a complete receipt is safe to retry.
+
+```powershell
+$python = '.\.venv\Scripts\python.exe'
+& $python scripts/download_datasets.py --only convomem --verify-only
+& $python scripts/download_datasets.py --only nolima --verify-only
+& $python scripts/validate_nolima.py
+& $python -m llm_memory_lab.iteration8_continue plan
+& $python -m llm_memory_lab.iteration8_standalone plan
+& $python -m llm_memory_lab.iteration8_convomem plan
+foreach ($population in ('A', 'B')) {
+    foreach ($cohort in ('core', 'growth', 'crowding')) {
+        & $python -m llm_memory_lab.iteration8_continue run --set $population --cohort $cohort --limit-families 0
+    }
+    & $python -m llm_memory_lab.iteration8_standalone run --set $population
+    & $python -m llm_memory_lab.iteration8_existing conversations --set $population
+    & $python -m llm_memory_lab.iteration8_convomem baseline --set $population
+}
+& $python -m llm_memory_lab.iteration8_existing nolima
+& $python -m llm_memory_lab.iteration8_continue coverage
+& $python -m llm_memory_lab.iteration8_standalone coverage
+& $python -m llm_memory_lab.iteration8_convomem coverage
+& $python -m llm_memory_lab.iteration8_existing coverage
+```
+
+Use `--cohort core`, `--cohort crowding` or `--cohort growth` for
+separate synthetic batches. `--limit-families 100` is the ordinary
+bounded batch size. Use smaller batches when running only growth cases.
+Reacquire this manifest's missing ConvoMem files by rerunning the
+downloader without `--verify-only`.

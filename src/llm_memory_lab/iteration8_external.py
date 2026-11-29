@@ -62,9 +62,13 @@ def mark_repetitions(dialogue):
 
 
 def rumba_rows(path):
+    return rumba_dialogues_from_records(rows(path))
+
+
+def rumba_dialogues_from_records(records):
     grouped = {}
     chronology = {}
-    for row in rows(path):
+    for row in records:
         key = row["conversation_idx"]
         participant = opaque(SPLIT_SEED, "rumba", row["user_id"])
         dialogue_id = opaque(SPLIT_SEED, "rumba", key)

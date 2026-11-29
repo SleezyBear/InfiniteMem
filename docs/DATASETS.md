@@ -47,6 +47,7 @@ described below. The checks do not judge the correctness of benchmark answers.
 | `datasets/rumba/` | English | 538,831,278 | Scanned 1,543 QA rows across 85 dialogues. All scoped evidence IDs resolved. |
 | `datasets/lmeb/` | 11 selected families with instructions | 966,919,097 | Scanned 159 complete retrieval configurations, 150,033 query rows and 1,855,224 corpus rows. There are 109 unresolved qrel document references. |
 | `datasets/nolima/` | Six needle sets, ten shuffled haystacks, source-book archive and release terms | 18,384,758 | Verified 21 files, 54 variant rows, 270 test/question mappings, 2,700 possible character answers, and five underlying needle families. |
+| `datasets/convomem/` | Original evidence and filler for 40 personas, all six evidence categories, persona metadata | 518,478,182 | Verified 329 files. The one- and two-evidence source cohorts contain 22,887 items and support 500 partitioned question families per set. |
 
 The authors' compressed LongMemEval archive remains in `datasets/.cache/archives/`
 and occupies another **847,332,968 bytes**. Its archive paths were inspected before
@@ -238,6 +239,41 @@ Available space before acquisition was 989,747,781,632 bytes.
 The five underlying needle families include inverse forms and multiple question
 modalities. The shuffled haystacks draw on one book pool. Iteration 8 holds this
 whole source component in Set B and reports it separately as document retrieval.
+
+### ConvoMem — A, C, F
+
+The Hub release is `e3e9b39115b02346824c70d349350de738f8be41`. The
+dataset card and release metadata identify CC BY-NC 4.0. The official
+repository at `624f582ecf0d336ae1d4539d19186089800774b1` has a separate
+Apache 2.0 license for the evaluation code. The manifest records each
+verified SHA-256 and byte count. Download and verify with
+`scripts/download_datasets.py --only convomem` and its `--verify-only`
+option. The file sample ranks the 100 published filler persona IDs with
+SHA-256 of `iteration8-convomem-v1:<persona-id>` and keeps the first 40.
+It includes the corresponding one- and two-evidence releases, filler,
+and supporting release metadata. Original files stay under the ignored
+`datasets/convomem/` directory. Premixes and higher evidence-count shards
+were outside this acquisition. [Pinned data and terms](https://huggingface.co/datasets/Salesforce/ConvoMem/tree/e3e9b39115b02346824c70d349350de738f8be41) ·
+[Pinned code license](https://github.com/SalesforceAIResearch/ConvoMem/blob/624f582ecf0d336ae1d4539d19186089800774b1/LICENSE.txt) ·
+[ConvoMem paper](https://arxiv.org/abs/2511.10523)
+
+The released `category` item field marks personal or professional life.
+The six evidence categories come from the source directory paths. The
+adapter accepts exact speaker and text matches with a unique original
+message and checks the set of matched conversations against
+`containsEvidence`. It holds abstention and unresolved annotations
+outside the primary turn denominator. It retains original message text,
+speaker role, reported assistant model, conversation ordering, and the
+absence of release timestamps. Evidence flags and expected answers remain
+evaluator-side. Two released filler conversations from the same persona are
+inserted reproducibly while preserving the relative order of original source
+conversations.
+
+The older LMEB copy provides candidate document IDs, qrels, flattened
+corpus text and query IDs. Use it only for its own retrieval task. Both
+artifacts share the same underlying benchmark source. The conversational
+adapter uses the original release files for exact message mapping and
+persona isolation. [Iteration 8 continuation](ITERATION8.md#checkpoint-1-continuation)
 
 ### LMEB — supplementary A, D, F
 

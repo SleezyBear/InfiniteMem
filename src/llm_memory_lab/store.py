@@ -62,7 +62,7 @@ class MessageStore:
         self.measure_writes = measure_writes
         self.last_source_ms = None
         path.parent.mkdir(parents=True, exist_ok=True)
-        with closing(sqlite3.connect(path)) as db:
+        with closing(self._connect()) as db:
             initialized = db.execute(
                 "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'inference_state'"
             ).fetchone()
@@ -98,6 +98,9 @@ class MessageStore:
         if not indexed:
             with self._write() as db:
                 self._initialize_index(db)
+
+    def _connect(self) -> sqlite3.Connection:
+        return sqlite3.connect(self.path)
 
     @staticmethod
     def _initialize_index(db: sqlite3.Connection) -> None:
@@ -137,14 +140,14 @@ class MessageStore:
                 db.execute("PRAGMA query_only = ON")
                 yield db
             return
-        with closing(sqlite3.connect(self.path)) as db, db:
+        with closing(self._connect()) as db, db:
             db.execute("PRAGMA query_only = ON")
             db.execute("BEGIN")
             yield db
 
     @contextmanager
     def _write(self, *, completing: str | None = None):
-        with closing(sqlite3.connect(self.path)) as db, db:
+        with closing(self._connect()) as db, db:
             db.execute("PRAGMA foreign_keys = ON")
             db.execute("BEGIN IMMEDIATE")
             (pending,) = db.execute(
@@ -213,7 +216,7 @@ class MessageStore:
                 self.derived.update(db, added)
 
     def messages(self, conversation_id: str) -> list[Message]:
-        with closing(sqlite3.connect(self.path)) as db:
+        with closing(self._connect()) as db:
             rows = db.execute(
                 f"SELECT {SOURCE_COLUMNS} FROM messages "
                 "WHERE conversation_id = ? ORDER BY sequence",
