@@ -1021,3 +1021,362 @@ evidence in both development and held-out groups. These results warrant
 investigating a secondary evidence filter in a separately authorized
 checkpoint. The current thresholds remain experimental. No run blockers
 remain. Set B stays sealed, and work stops at Checkpoint 2.
+
+## Checkpoint 3 — final evidence filtering
+
+### Verified starting point
+
+The verification matched all 6,090 A receipt identities and trace hashes
+to the Checkpoint 2 protocol and checked every trace's uncensored status
+and all seven frozen comparator records. The initial rule admitted all
+literal BM25 matches at relative strength 0, anchors with exactly one
+matching source per phrase, and best-span MiniLM cosine at or above 0.
+The primary pipeline used all three paths, existing structural and graph
+expansion, original-source deduplication and 6,000-character provenance-v1
+assembly. The table counts history positions across cases, including
+repeated histories across matched variants.
+
+| Corpus | History positions | BM25 seeds | Anchor seeds | Semantic seeds | Unique seeds | Expanded original sources |
+|---|---:|---:|---:|---:|---:|---:|
+| Synthetic | 1,969,243 | 219,964 (11.17%) | 303 (0.02%) | 1,768,985 (89.83%) | 1,768,985 | 1,965,754 (99.82%) |
+| RUMBA | 256,208 | 43,766 (17.08%) | 33 (0.01%) | 194,248 (75.82%) | 202,911 | 242,944 (94.82%) |
+| LUFY | 22,068 | 11,017 (49.92%) | 22 (0.10%) | 20,419 (92.53%) | 20,667 | 22,036 (99.85%) |
+| ConvoMem | 77,514 | 24,239 (31.27%) | 31 (0.04%) | 64,860 (83.68%) | 67,546 | 76,132 (98.22%) |
+
+Full pre-packing coverage followed broad admission and expansion. All 330
+synthetic misses occurred in packing. The verified split is 328 witnessed
+avoidable losses and two misses on the one development case whose gold
+evidence exceeded capacity. Against frozen BM25 6, combined-graph packed
+1,158 newly recovered and 242 newly omitted synthetic groups. LUFY's
+existing 145-question internal fold spans five source clusters. It reached
+all 147 annotated turns before packing, retained 132, and trailed BM25 6's
+136. Across all 344 LUFY questions, its 54 omissions were assembly losses.
+These folds are previously exposed Set A cohorts. They provide developmental
+evidence. All 5,406 Set B opaque receipts and ciphertext hashes verified
+against the Checkpoint 1 sealed inventory digest, without decryption.
+
+### Frozen design and discovery procedure
+
+The Checkpoint 3 protocol was written before oracle or filter replay. Its
+SHA-256 is `43a93339ef2f1f81cc582dd45ae1911c5ff7ab48f7408a499ee9659661afcb7d`.
+It pins the Checkpoint 2 protocol, exact criteria and final report. It
+retains the grouped folds, all 6,090 case identities and the existing
+crowding definitions. The discovery cohort includes the 198 deterministic
+synthetic development cases and up to three questions from each eligible
+development source component within an external track. The total is
+324 development cases, including 75 RUMBA and LUFY questions and 51
+ConvoMem questions. Gold labels enter evaluator scoring only.
+
+The replay reconstructs ordered bundles from each checked candidate trace
+and original history. It checks source identity, thread, reply link and
+text length against the pinned history. Filtering supplies an original-ID
+mask to the same assembler. Accepted seeds and links retain their prior
+order. An expansion-only record can survive even if its original carrier
+seed fails the filter. The allowed sources alone participate in the existing
+explicit-reply grouping and context budget. The unfiltered replay must
+match exact source IDs, group IDs, characters, UTF-8 bytes and omissions
+from Checkpoint 2 before either comparison runs.
+
+The evaluator-only diagnostic removes explicitly irrelevant sources. It
+preserves optional and unlabelled records, including all unlabelled
+external dialogue. It raises synthetic packed coverage from 20,269 to
+20,597 of 20,599 groups, restores all 56 original similar-500 crowding
+families, and takes strict activation from 333 to zero. The two remaining
+synthetic misses are in the gold-capacity case. External labels identify
+supporting turns or sessions, so the diagnostic leaves their context and
+coverage intact. These are oracle opportunity figures.
+
+The exploratory grid covered BM25 relative strength (.10, .25, .50),
+cosine (.10, .20, .30, .40), distance below the query's strongest cosine
+(.40, .25, .15), at least two admitted paths, literal query-term coverage
+(.15, .30, .60), and the union of a BM25 relative and cosine cutoff (.10,
+.20, .30). Each was evaluated independently and with closure over existing
+explicit reply components. The probe also recorded literal anchors, direct
+versus expansion-only provenance, incoming link counts and existing reply
+roles. The experiment used linear passes over sources and links. Position,
+speaker, source length and repeated body text had no rejection rules.
+
+The frozen ranking is lexicographic by synthetic pre-packing group loss,
+broken annotated dependencies, external pre-packing annotation loss,
+newly lost packed groups, witnessed recovery and explicit irrelevant
+character reduction. Meaningful volume and activation changes use the
+previous 10% and five-percentage-point criteria. Every tested rule lost
+synthetic groups in development. The least-loss nontrivial diagnostic is
+`iteration8-final-evidence-probe-v1`, with either relative BM25 or cosine
+at least .10 followed by explicit-reply closure. It lost eight synthetic
+groups in development and broke zero pre-packing annotated dependencies.
+We froze that diagnostic for the complete comparison under the same rule.
+It already fails the recall condition for adoption.
+
+### Reproduction and resumption
+
+```powershell
+$python = '.\.venv\Scripts\python.exe'
+& $python -m llm_memory_lab.iteration8_checkpoint3 plan
+foreach ($track in 'synthetic', 'conversational', 'convomem') {
+    & $python -m llm_memory_lab.iteration8_checkpoint3 opportunity --track $track
+}
+foreach ($track in 'synthetic', 'conversational', 'convomem') {
+    & $python -m llm_memory_lab.iteration8_checkpoint3 probe --track $track
+}
+& $python -m llm_memory_lab.iteration8_checkpoint3 select
+foreach ($track in 'synthetic', 'conversational', 'convomem') {
+    & $python -m llm_memory_lab.iteration8_checkpoint3 principal --track $track
+}
+& $python -m llm_memory_lab.iteration8_checkpoint3 parity
+& $python -m llm_memory_lab.iteration8_checkpoint3 profile
+& $python -m llm_memory_lab.iteration8_checkpoint3 report
+```
+
+Reissue the interrupted mode and track to resume validated receipts. A
+manual `--limit` limits new cases in a batch. The `profile` command replays
+the Checkpoint 2 five-policy evaluator in a fresh process, separately from
+the main trace-based comparisons. New artifacts are under the ignored
+`outputs/iteration8/checkpoint3/` directory.
+
+### Crowding diagnosis and score sensitivity
+
+The diagnostic inspected the original 56 similar-500 failures and the 244
+successful controls, including source IDs, ranks, original expansion links,
+serialized costs and actual assembler decisions. In the failures, 584 of
+615 explicitly irrelevant packed occurrences were appended distractors. In
+the controls, 3,221 of 3,249 were appended distractors. All of these packed
+irrelevant occurrences entered as direct seeds on both BM25 and semantic
+paths. The paired fixture distractors repeat similar-looking statements
+about other venues or attributes. They are distinct original occurrences.
+All 69 originally lost groups had a budget-exclusion decision and an
+irrelevance exchange witness. The irrelevant records received seed-exchange
+priority in both failed and successful conditions. Rank, whole reply-group
+cost and remaining space explain the observed exclusions. Agreement on the
+same distractor offered no protection against crowding.
+
+In the synthetic pilot, necessary and explicitly irrelevant sources had
+median cosines of .45 and .09. Their P95 values were .66 and .51, with
+substantial overlap. Median path agreement was two and one respectively,
+but both classes reached three. Median literal coverage was .27 and zero,
+while both classes reached .83. Median incoming link counts were two and
+one. Direct admission was the median in both groups. The broad overlap and
+the variation by family matter more than the candidate count. Probe reports
+separate annotated external records from unlabelled dialogue. They also
+preserve the feature histograms and per-archetype rule summaries.
+
+| Development probe, with reply closure | Synthetic groups rejected before packing | External units rejected before packing | Synthetic irrelevant characters removed before packing |
+|---|---:|---:|---:|
+| BM25 relative .10 | 58 | 17 | 9,044,557 |
+| Cosine .10 | 9 | 0 | 5,675,391 |
+| Cosine .20 | 38 | 10 | 7,721,449 |
+| Cosine .30 | 89 | 34 | 8,228,444 |
+| At most .40 below best cosine | 14 | 7 | 7,846,697 |
+| At least two admitting paths | 45 | 14 | 7,532,041 |
+| Literal coverage .15 | 49 | 35 | 7,572,559 |
+| Either cutoff .10 | 8 | 0 | 5,675,391 |
+| Either cutoff .20 | 29 | 3 | 7,721,199 |
+| Either cutoff .30 | 42 | 13 | 8,225,688 |
+
+At .10 the source-only union lost 11 synthetic groups and broke three
+annotated dependencies before packing. Existing reply closure reduced
+that to eight group losses and zero broken dependencies. It preserved
+the annotated proposal exchanges in the full run. It left other weakly
+scored records exposed. Of the 199 full-run synthetic group omissions,
+197 were from the similar-name archetype and two from starter cases.
+There was one annotated missing source per group. Of these, 198 had no
+BM25 match. Cosines ranged from −.0723 to .0997 with median .0591.
+Thirty-five were negative and 164 were nonnegative but below .10.
+The correction, proposal and historical-reason archetypes had zero new
+synthetic group omissions. The negative result comes from real failures
+on weak references, even where the filtered exchange boundary is intact.
+
+### Complete principal comparison
+
+| Corpus | Cases | Unrestricted hits, initial → filtered | Packed hits, initial → filtered | Newly lost / recovered packed units | Complete packed evidence cases, initial → filtered |
+|---|---:|---:|---:|---:|---:|
+| Synthetic required groups | 4,699 | 20,599 → 20,400 | 20,269 → 20,136 | 133 / 0 | 3,781 → 3,649 of 4,070 |
+| RUMBA annotated sessions | 547 | 803 → 802 | 716 → 716 | 0 / 0 | 476 → 476 of 547 |
+| LUFY annotated original turns | 344 | 360 → 352 | 306 → 307 | 0 / 1 | 296 → 297 of 344 |
+| ConvoMem annotated original turns | 500 | 685 → 678 | 583 → 583 | 0 / 0 | 404 → 404 of 500 |
+
+All 4,699 synthetic cases include the original 1,522 eligible families,
+333 distinct strict families, 300 completed similar distractor sweeps,
+297 applicable unrelated sweeps, 101 complete nested histories and
+51 cases at 25,000 messages. Completed external coverage was 1,391 across
+three sources. Each case has an exact unfiltered, oracle and diagnostic
+result. The full filtered synthetic run rejected 825,754 explicitly
+irrelevant occurrences and 184,216,288 record characters before packing.
+It removed no optional useful source and one unlabelled source. It
+introduced no broken annotated dependency or new packing exchange
+witness. From the 328 original packing witnesses, 262 remained. The
+other 66 became filter-stage losses. The two genuine capacity losses
+remained after packing. No evidence-bearing query returned an empty
+unrestricted set. For external omissions, `losses-and-recoveries.json`
+records the exact case and annotation identities. Removed unlabelled
+external sources have no inferred relevance class.
+
+The archived provenance-v1 results for BM25 2, 4, 6 and the four graph
+and hybrid references remain in `report.json`. BM25 6 packed 19,353,
+584, 325 and 502 units in table order. Its median packed size was
+2,049, 5,850, 4,437 and 5,122 characters. RUMBA's reference is closely
+volume-matched to the 5,938-character filtered result. The same-budget
+admission-only controls add context. Synthetic threshold BM25 packed
+20,435 of 20,599 at a 2,049-character median. Semantic-only packed 739
+RUMBA sessions and 593 ConvoMem turns at medians of 5,924 and 5,955.
+LUFY threshold BM25 packed 282 turns at a 5,939-character median.
+These controls use the existing styles of initial admission and the
+same context budget. The primary effect is the paired comparison against
+the identical initial combined-graph pipeline with the filter disabled.
+
+| Existing internal developmental fold | Cases / clusters | Before/after unrestricted | Before/after packed | Paired packed difference per case, 95% grouped interval |
+|---|---:|---:|---:|---:|
+| Synthetic | 1,486 / 4 | 6,867 / 6,826 | 6,785 / 6,758 | −0.018 [−0.026, 0.000] |
+| RUMBA | 134 / 6 | 197 / 197 | 179 / 179 | 0 [0, 0] |
+| LUFY | 145 / 5 | 147 / 145 | 132 / 132 | 0 [0, 0] |
+| ConvoMem | 72 / 3 | 93 / 93 | 81 / 81 | 0 [0, 0] |
+
+The LUFY fold remained four packed turns behind BM25 6. The one packed
+gain on the full corpus was outside that fold. Grouped intervals
+resample paired source clusters and retain the family-level dependence.
+With four synthetic validation clusters and only three ConvoMem clusters,
+the intervals offer limited evidence about generalization. Full artifact
+tables retain per-family, archetype, conversation and participant results.
+Session hits and turn hits measure annotation coverage. They do not
+establish answer sufficiency or ordinary precision.
+
+### Matched effects, activation and context volume
+
+| Synthetic stress | Pairs | Families with fewer packed groups than their matched control, initial → filtered | Median filtered unrestricted character increase over control | Median filtered packed character increase over control |
+|---|---:|---:|---:|---:|
+| 10 similar distractors | 300 | 19 → 19 | 3,218 | 3,218 |
+| 50 similar distractors | 300 | 65 → 63 | 16,098 | 4,218 |
+| 100 similar distractors | 300 | 56 → 54 | 32,200 | 4,216 |
+| 500 similar distractors | 300 | 56 → 54 | 161,000 | 4,216 |
+| 500 unrelated distractors | 297 | 24 → 13 | 54,875 | 4,140 |
+| 250 to 2,500 messages | 101 | 0 → 0 | 246,939 | 0 |
+| 250 to 25,000 messages | 51 | 0 → 0 | 2,716,532 | 0 |
+
+The labelled oracle restored all 56 original similar-500 families. The
+rule restored zero. Of their 69 missed groups, 66 remained witnessed
+packing losses and three became pre-packing losses. A smaller count of
+families with a matched packing decline can therefore coexist with zero
+recovery and worse recall overall. Admission retained the distracting
+records that both ranking paths scored most strongly. The rule reduced
+the unrestricted median growth at 25,000 messages from 5,506,872 to
+2,716,532 characters, while constrained medians stayed saturated. Unique
+synthetic nonseed occurrences fell from 196,769 to two. Only the two reply
+partners survived without their own initial seed membership. The large
+unrestricted reduction did little to repair the cases where packing
+already favored the wrong seeds.
+
+Strict no-memory activation remained **333 of 333**. Median strict packed
+size stayed four sources and 2,054 characters. The rule dropped one
+strict irrelevant record across the entire stratum. In a separate
+shared-history diagnostic on the four-message `pump-calibration` history,
+the existing self-contained bicycle-pump question retained three sources
+in 1,077 characters after filtering, down from four in 1,321. The original
+memory-seeking question retained all four sources and its required group
+at 1,279 characters. This paired diagnostic is outside the frozen case
+counts. The rule has an empty-set outcome, as tested, and it did not
+produce one for the strict questions.
+
+| Corpus | Packed chars initial median → filtered median / P95 / P99 | Unrestricted chars initial median → filtered median / P95 / P99 |
+|---|---:|---:|
+| Synthetic | 4,357 → 3,796 / 5,980 / 5,998 | 4,360 → 3,798 / 163,047 / 557,170 |
+| RUMBA | 5,941 → 5,938 / 5,998 / 6,000 | 385,333 → 160,576 / 308,482 / 433,723 |
+| LUFY | 5,934 → 5,937 / 5,995 / 5,999 | 16,284 → 11,830 / 27,084 / 32,469 |
+| ConvoMem | 5,956 → 5,947 / 5,997 / 6,000 | 48,809 → 29,589 / 47,826 / 52,732 |
+
+The median paired synthetic packed character and irrelevant-character
+reductions were both zero. Mean paired packed context fell 285 characters
+with a grouped 95% interval from 72 to 526 characters of reduction. Mean
+packed irrelevant characters fell by 277, with grouped interval [66, 517].
+For the existing synthetic validation fold, the latter interval was
+[0, 772]. This result misses the predefined meaningful paired reduction
+criterion. The detailed report tracks exact bytes and all source counts.
+Exact Gemma-compatible token counts remain unavailable.
+
+### Runtime, RAM and trace verification
+
+From protocol creation to the last principal receipt was about 8 min
+50 s. The three tracks ran concurrently. The synthetic oracle worker
+reported 149.7 seconds wall, 77.9 seconds CPU and a 142.53 MB working-set
+peak. The 198-case synthetic probe took 17.7 seconds wall and 15.1
+seconds CPU, with a 118.05 MB peak. Trace-based principal workers measured
+the following. These workers reconstructed the histories and applied the
+filter and assembler to saved retrieval data.
+
+| Principal replay | Wall seconds | CPU seconds | Peak working set MB | End working set MB | End private MB |
+|---|---:|---:|---:|---:|---:|
+| Synthetic | 220.54 | 133.70 | 144.47 | 73.88 | 65.45 |
+| RUMBA and LUFY | 44.15 | 34.23 | 58.38 | 50.65 | 42.82 |
+| ConvoMem | 19.70 | 15.66 | 109.49 | 55.72 | 47.18 |
+
+Seven fresh CPU engine replays verified exact seed order and provenance,
+expansion links, original source IDs, retained IDs, packed IDs and
+evaluation outcomes. They covered 250, 2,500 and 25,000 messages,
+the similar-500 stress case and each external source. For one nested
+family the fresh wall times were as follows. Total retrieval includes
+enumeration, admission, expansion, deduplication, features, selection,
+serialized-size preparation and assembly.
+
+| History | Serial preparation ms | Retrieval ms | Feature computation ms | Filter ms | Assembly ms |
+|---|---:|---:|---:|---:|---:|
+| 250 | 217.86 | 89.06 | 0.52 | 0.16 | 5.38 |
+| 2,500 | 300.78 | 527.23 | 6.63 | 1.19 | 49.86 |
+| 25,000 | 6,946.06 | 2,860.90 | 28.89 | 3.56 | 213.37 |
+| 504, similar distractors | 147.28 | 80.17 | 0.44 | 2.86 | 5.59 |
+
+At 25,000 messages on the fresh pass, the preparation CPU time was
+3,343.75 ms. Enumeration took 214 ms wall, expansion 2,094 ms,
+deduplication 34 ms and serialized-size preparation 250 ms. The
+selection uses linear scans and explicit-link traversal with no
+candidate-to-candidate comparisons. Across the 4,699 synthetic trace
+replays, feature computation median, P95 and P99 were .038, 1.158 and
+20.093 ms. Filter times were .011, .339 and 2.985 ms. Individual
+temporary allocations were measured only through their footprint at
+process boundaries. CPU timer resolution is coarse for the smallest
+phases.
+
+The 25,000-message fresh replay reached a working-set peak of 195.32 MB
+through filtered assembly and evaluator scoring. The separate trace
+parity audit, which holds reconstructed engine and archived objects
+together, raised the process peak to 248.89 MB and private commitment
+to 314.61 MB. These figures include filter allocations. The warm sample
+before the large run was 130.91 MB working set. The earlier Checkpoint 2
+251.53 MB peak was an OS high-water reading for the whole resumed
+synthetic worker across 4,549 new cases. That boundary included
+preparation, all five policies, trace generation and receipt IO. It
+has no recorded phase or case. A fresh phase-bracketed five-policy replay
+at 25,000 messages measured 136.65 MB after preparation, 145.16 MB after
+candidate measurements, 181.94 MB during expansion and an eventual
+216.24 MB peak after assembly. Trace construction and compression did
+not raise that peak. This identifies the peak phase in the replication.
+The original 251.53 MB reading cannot be assigned retrospectively.
+
+### Verification and decision
+
+| Checkpoint 3 requirement | Status | Result |
+|---|---|---|
+| Verify Checkpoint 2 and freeze initial retrieval | PASS | All 6,090 A identities and trace hashes checked. Thresholds, enumeration, expansion, provenance, source granularity and the 6,000-character budget were preserved. |
+| Identify crowding causes and measure the opportunity | PASS | Examined the 56 lost and 244 successful similar-500 cases. The oracle recovered all 328 witnessed groups across the full synthetic replay. |
+| Probe operational relationships and preserve grouped validation | PASS | Thirty-four rule variants on 324 development cases. Replayed the selected diagnostic across every frozen development and internal-validation case. |
+| Complete Set A replay and explain omissions | PASS | 6,090 exact unfiltered, oracle and filtered comparisons. No missing or newly excluded cases. Per-case annotation identities and causes are retained locally. |
+| Runtime, trace equivalence and RAM | PASS | Seven fresh parity replays and a separate Checkpoint 2 phase profile. Current working-set observations stayed below 250 MB and the 500 MB ceiling. |
+| Scientific adoption criteria | REJECTED | The best probe still lost 199 required groups before packing, restored none of the original 56 crowded families and improved no strict activation decisions. |
+| Regressions, hygiene and Set B sealing | PASS | All 77 tests, Ruff lint and format, dependency consistency and Git checks passed. All 5,406 ciphertext hashes reverified without decryption. |
+
+The selection receipt for the failed diagnostic is pinned by SHA-256
+`39ba148cd1c337b35d7f84ce8b04841e4664acaf43f05b5112c59ea199638872`.
+Its operational implementation `iteration8_evidence_filter.py` is
+`796a19d54779a080dd85a84af2cc306a35f42a7b050ab8bd2cbb910ca03689cc`
+at the tested snapshot. The budget, reply closure, features and exact
+rule grid are in the protocol and source. No configuration qualifies to
+freeze for independent validation. Saved reviews and experiment artifacts
+remain ignored. Git found zero tracked ignored files, zero tracked data
+or output paths and zero unignored dataset files. Git status issued the
+same two access warnings for old ignored scratch directories. Nothing
+was staged, committed or pushed.
+
+**Checkpoint 3 is complete with a negative result.** The opportunity to
+recover crowded evidence is real. The operational signals tested here
+could not separate the necessary weak references from enough of the
+strongly matched distractors to meet the recall-first criteria. Two-seed
+BM25 with whole-bundle assembly remains the production default. Set B
+remains sealed. Work stops at Checkpoint 3.

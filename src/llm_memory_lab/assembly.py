@@ -26,13 +26,14 @@ def assemble_provenance(
     decisions: list[dict] | None = None,
     profile: dict | None = None,
     measure=None,
+    retained: set[str] | None = None,
 ) -> Assembly:
     """On actual bundle omissions, pack seed exchanges before optional context."""
     start = perf_counter_ns() if profile is not None else 0
     original = (
         baseline
         if baseline is not None
-        else assemble(question, bundles, max_chars, measure=measure)
+        else assemble(question, bundles, max_chars, measure=measure, retained=retained)
     )
     if profile is not None:
         profile["baseline_pass_ms"] = (perf_counter_ns() - start) / 1e6
@@ -43,6 +44,8 @@ def assemble_provenance(
         return original
 
     sources = available_sources(bundles)
+    if retained is not None:
+        sources = {key: source for key, source in sources.items() if key in retained}
     replies = defaultdict(list)
     for identity, source in sources.items():
         parent = source.message.reply_to
@@ -63,7 +66,7 @@ def assemble_provenance(
     evidence, payload = _serialize(question, accepted)
     previous_chars = len(payload)
     for phase, identity in priority:
-        if identity in visited:
+        if identity in visited or identity not in sources:
             continue
         pending = [identity]
         group = {}
@@ -110,5 +113,9 @@ def assemble_provenance(
         len(payload.encode("utf-8")),
         omitted,
         bool(omitted),
-        [bundle.seed.message.id for bundle in bundles if bundle.seed.message.id not in accepted],
+        [
+            bundle.seed.message.id
+            for bundle in bundles
+            if bundle.seed.message.id in sources and bundle.seed.message.id not in accepted
+        ],
     )
