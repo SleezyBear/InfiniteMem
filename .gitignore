@@ -20,3 +20,6 @@ __pycache__/
 /outputs/
 /.model-cache/
 /.experiment-tmp/
+
+# Downloaded external benchmark datasets and associated artifacts
+/datasets/

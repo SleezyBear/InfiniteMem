@@ -5,6 +5,9 @@ scores a proposed evidence payload from original SQLite records. The existing an
 sends exactly the messages supplied by its caller and records the attributed assistant response.
 The [project constraints](docs/PROJECT_CONSTRAINTS.md) govern memory experiments.
 
+The [external dataset inventory](docs/DATASETS.md) documents pinned benchmark downloads,
+validation results, and reproduction commands for the separate ignored datasets directory.
+
 ## Windows PowerShell setup
 
 This workspace was set up on native Windows in PowerShell 5.1 with 64-bit Python 3.12.10.
