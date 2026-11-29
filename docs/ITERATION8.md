@@ -2,7 +2,8 @@
 
 The first report below describes the initial checkpoint. The
 [continuation](#checkpoint-1-continuation) records the expanded populations
-and the status of the additional baseline runs.
+and the interim baseline status. The [closure audit](#checkpoint-1-closure)
+records the final results and completion checks.
 
 The threshold experiment is still at Checkpoint 1. Candidate admission and final
 filtering remain untested. The production policy is two-seed BM25 with whole-bundle
@@ -387,7 +388,7 @@ the RUMBA release in memory, just above the 250 MB target and below the
 two workers peaked at approximately 181 and 182 MB in the resumed sample.
 All values are process working sets and include benchmark overhead.
 
-### Completion snapshot
+### Interim completion snapshot
 
 Both populations now have 1,818 registered and materialized base families
 across nine new archetypes per set and the preserved starter fixtures.
@@ -424,9 +425,9 @@ construction counts. The current suite has evidence requirements of
 over-capacity and dense-association strata are still sparse. The complete
 stratification and due variants are in the frozen synthetic amendment.
 
-Checkpoint 1 remains open. It still needs 200 A and 206 B matched
-crowding families to reach the minimum, the remaining conversational and
-document baselines, and the diversity audit of the completed populations.
+At that snapshot, 200 A and 206 B matched crowding families remained to reach
+the minimum. Some conversational and document baselines and the final audit
+also remained.
 The original 102 replay
 reports still agree with Iteration 7 apart from timings. NoLiMa's 21 pins
 and ConvoMem's 329 pins were reverified. Pytest passed all 69 tests,
@@ -467,3 +468,104 @@ separate synthetic batches. `--limit-families 100` is the ordinary
 bounded batch size. Use smaller batches when running only growth cases.
 Reacquire this manifest's missing ConvoMem files by rerunning the
 downloader without `--verify-only`.
+
+## Checkpoint 1 closure
+
+**PASS. Checkpoint 1 is complete.** All cases in the frozen execution plan
+have verified receipts. The final receipt audit completed on November 29, 2026
+at 16:07 GST. This closes baseline execution and verification. Iteration 8
+stopped at Checkpoint 1.
+
+### Verified coverage
+
+| Requirement | Set A | Set B | Minimum per set | Status |
+|---|---:|---:|---:|---|
+| Eligible distinct synthetic families | 1,522 | 1,514 | 1,500 | PASS |
+| Strict no-memory families | 333 | 326 | 300 | PASS |
+| Complete matched crowding families | 300 | 303 | 300 | PASS |
+| Nested history-growth families | 101 | 101 | 100 | PASS |
+| Families evaluated at 25,000 messages | 51 | 51 | 50 | PASS |
+| Eligible conversational questions with all seven policies | 1,391 | 1,626 | 500 | PASS |
+| Completed conversational sources | 3 | 3 | 3 | PASS |
+| Complete ConvoMem question families | 500 | 500 | 500 planned | PASS |
+
+All 4,699 A and 4,715 B synthetic instances completed. Each set had 1,818
+evaluated base families across nine generated archetypes and 18 preserved starter
+families. The audit counted 1,711 distinct normalized base histories in A and
+1,714 in B. Some within-set families share a rendered history and pose different
+information requirements. The frozen arithmetic equivalence rule excluded
+296 A and 304 B worksheets from the eligible family denominator.
+
+The matched crowding totals include **2,688 A** and **2,715 B** test instances,
+including each family's base case once. These comprise 2,388 and 2,412
+distractor instances respectively. The new sweeps include related and
+unrelated conditions at 10, 50, 100 and 500 added messages. Each set's three
+preserved starter sweeps use the four related-distractor conditions in
+their original plan.
+
+| Conversational source | A questions | B questions | A conversations | B conversations | A participants | B participants |
+|---|---:|---:|---:|---:|---:|---:|
+| RUMBA | 547 | 990 | 30 | 55 | 30 | 55 |
+| LUFY | 344 | 136 | 48 | 20 | 12 | 5 |
+| ConvoMem | 500 | 500 | 685 | 674 | 20 | 20 |
+| Total | 1,391 | 1,626 | 763 | 749 | 62 | 80 |
+
+There are 56 connected source components in each conversational set.
+ConvoMem conversation counts cover the selected evidence conversations.
+Each set also used 160 distinct released filler conversations. The separate
+NoLiMa document track completed all 116 cases from five needle families.
+
+The continuation verified **12,547** planned instances across synthetic,
+conversational and document tracks, including carried-forward results. These
+account for **87,829 case-policy baseline evaluations** and **175,658 assembler
+results** across the seven frozen policies and two assemblers. Zero eligible
+planned instances are failed or incomplete. The original 102 frozen replay
+reports also matched Iteration 7 after excluding timings.
+
+The exclusions remain as registered. Seventeen LUFY questions had missing
+or ambiguous turn evidence, and six B RUMBA questions were same-dialogue
+repeats. From the acquired ConvoMem cohort, 5,009 abstention items stayed
+outside the primary evidence denominator, 5,536 items lacked an exact
+mapping, and 24 related variants were excluded during grouping. Another
+11,318 eligible ConvoMem families were outside the selected 1,000-question
+cohort.
+
+### Integrity and closing checks
+
+| Requirement | Status | Verification |
+|---|---|---|
+| Frozen scenario definitions and annotation integrity | PASS | Rebuilt the frozen source plans. Audited historical eligibility, evidence IDs, alternative evidence, reply chronology and gold cost. Rechecked all selected ConvoMem message mappings and reviewed a sample from each generated archetype. |
+| Discovery and validation isolation | PASS | Family, question, participant and source-component inventories were disjoint. The rebuilt source audit found zero exact cross-set normalized dialogue fingerprints, including the selected ConvoMem filler conversations. |
+| Complete frozen policy and assembler coverage | PASS | Compared plan-linked receipts against every expected case. Checked the policy and assembler records in A and retained the verified lexical runs. Checked B completion and integrity through receipts produced by the frozen runner. |
+| Validation sealing | PASS | Verified the SHA-256 and DPAPI envelope of all 5,406 B payloads. Every receipt contained only the plan hash, case IDs and ciphertext hash. No validation results were decrypted. |
+| Dataset integrity | PASS | Reverified all 329 ConvoMem files and 21 NoLiMa files. Rebuilt the RUMBA and LUFY assignments from their pinned releases. |
+| Production retrieval behavior | PASS | Two-seed BM25 with whole-bundle assembly is the production default. Retrieval and assembly implementations still match the pre-Iteration 8 versions. |
+| Resource budget | PASS | All measured closing workers were below the 250 MB working-set target. The earlier pre-streaming peak of 250.5 MB stayed below the 500 MB cap. |
+| Tests and repository hygiene | PASS | All 69 tests passed. Ruff, format, dependency checks and `git diff --check` passed. The Git inventory checks found zero tracked benchmark artifacts or tracked ignored files. Actual data, generated outputs, ciphertext, model cache and local configuration paths matched ignore rules. |
+
+The stratified structural inspection covered 159 synthetic exemplars.
+Twenty-three sampled question pairs crossed the 0.8 lexical Jaccard threshold,
+all within a set. The inspection is a sample rather than an exhaustive
+semantic review. One A family exceeded the gold-only 6,000-character budget.
+The B plan had no gold-only overflow case. This remains a limitation of the
+frozen capacity stratum.
+
+The experiment window from the first continuation plan to the last frozen
+receipt was **2 h 8 min 44 s**. Several workers ran concurrently and reused
+verified receipts. Measured elapsed times and peak working sets for the resumed
+phases were as follows.
+
+| Resumed phase | A elapsed / peak | B elapsed / peak |
+|---|---:|---:|
+| Matched crowding | 1,128.0 s / 141.1 MB | 1,241.9 s / 149.8 MB |
+| RUMBA and LUFY | 4,344.8 s / 188.1 MB | 6,075.1 s / 186.5 MB |
+| ConvoMem | 3,706.9 s / 191.4 MB | 3,821.4 s / 193.5 MB |
+| NoLiMa | — | 6,078.5 s / 201.5 MB |
+
+The final receipt, source and resource audits are saved as
+`final-receipt-audit.json`, `final-source-audit.json` and
+`final-resource-audit.json` under the ignored
+`outputs/iteration8/continuation/` directory. The sealed inventory digest is
+`3a14f665bafe6af36636f2ea87ed871d8812a3e0d6da10a6fc074e1e884ccaad`.
+Git reported access warnings for two ignored scratch directories from prior
+interrupted runs. The separate tracked-file and ignore checks passed.
