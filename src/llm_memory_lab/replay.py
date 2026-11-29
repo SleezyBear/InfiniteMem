@@ -71,7 +71,9 @@ def _validate_labels(query: dict, prior_ids: set[str]) -> None:
         raise ValueError(f"Query {query['id']!r} has conflicting or non-historical labels.")
 
 
-def _evaluate(store: MessageStore, question: Message, query: dict, config: RetrievalConfig) -> dict:
+def retrieve_trace(
+    store: MessageStore, question: Message, config: RetrievalConfig
+) -> tuple[dict, Assembly]:
     start = perf_counter_ns()
     with store.snapshot() as db:
         retrieved = retrieve_for_policy(db, question, config, store.derived)
@@ -138,8 +140,7 @@ def _evaluate(store: MessageStore, question: Message, query: dict, config: Retri
         for bundle in retrieved.bundles
         for item in bundle.expansions
     ]
-    return {
-        "query": query["id"],
+    trace = {
         "algorithm": config.policy,
         "derived_profile": json.loads(store.derived.profile) if store.derived else None,
         "configuration": asdict(config),
@@ -191,7 +192,6 @@ def _evaluate(store: MessageStore, question: Message, query: dict, config: Retri
         },
         "empty_retrieval_reason": retrieved.empty_reason,
         "fallback_reason": None,
-        "quality": score_evidence(assembled.evidence, query["groups"], query.get("irrelevant", [])),
         "timings_ms": {
             "retrieval": retrieval_ms,
             "assembly": assembly_ms,
@@ -200,6 +200,16 @@ def _evaluate(store: MessageStore, question: Message, query: dict, config: Retri
             "semantic_candidate_generation": retrieved.semantic_work_ms,
             "extra_traversal": retrieved.graph_work_ms,
         },
+    }
+    return trace, assembled
+
+
+def _evaluate(store: MessageStore, question: Message, query: dict, config: RetrievalConfig) -> dict:
+    trace, assembled = retrieve_trace(store, question, config)
+    return {
+        "query": query["id"],
+        **trace,
+        "quality": score_evidence(assembled.evidence, query["groups"], query.get("irrelevant", [])),
     }
 
 

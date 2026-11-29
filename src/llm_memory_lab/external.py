@@ -1,0 +1,698 @@
+"""Offline retrieval evaluation with isolated histories and local checkpoints."""
+
+import json
+import platform
+import sqlite3
+from collections import Counter, defaultdict
+from contextlib import contextmanager
+from dataclasses import asdict
+from pathlib import Path
+from shutil import copyfile
+from tempfile import TemporaryDirectory
+from time import perf_counter_ns
+
+from .derived import DerivedIndexes
+from .external_data import (
+    PARTITIONS,
+    SPLIT_VERSION,
+    Adapter,
+    Case,
+    ExternalStore,
+    History,
+    Labels,
+    LoCoMo,
+    LongMemEval,
+    pinned_file,
+    stable_rank,
+)
+from .memory import (
+    GRAPH_POLICIES,
+    POLICIES,
+    SEMANTIC_POLICIES,
+    VERSION,
+    RetrievalConfig,
+    Source,
+    _serialize,
+    query_matches,
+)
+from .replay import elapsed_ms, retrieve_trace
+from .resource_bench import MemorySampler
+from .semantic import MiniLM
+from .store import Message
+
+EXTERNAL_POLICIES = POLICIES[:5]
+RELEASES = {
+    ("longmemeval", "oracle"): "longmemeval_oracle.json",
+    ("longmemeval", "small"): "longmemeval_s_cleaned.json",
+    ("locomo", "10"): "locomo10.json",
+}
+REPORT_VERSION = 1
+
+
+def add_arguments(parser):
+    parser.add_argument("--dataset", choices=("longmemeval", "locomo"), required=True)
+    parser.add_argument("--variant", choices=("oracle", "small", "10"), required=True)
+    parser.add_argument("--policy", choices=(*EXTERNAL_POLICIES, "all"), default=VERSION)
+    parser.add_argument("--partition", choices=(*PARTITIONS, "all"), default="all")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--smoke", action="store_true")
+    mode.add_argument("--full", action="store_true")
+    parser.add_argument("--resume", action="store_true")
+    parser.add_argument(
+        "--reuse-checkpoints",
+        "--reuse-smoke",
+        type=Path,
+        action="append",
+        default=[],
+        help="Import completed histories from compatible LongMemEval runs",
+    )
+    parser.add_argument(
+        "--verify-reuse",
+        action="store_true",
+        help="Compare one shared history to independently prepared indexes (smoke).",
+    )
+    parser.add_argument(
+        "--limit-histories", type=int, help="Checkpoint after this many new histories"
+    )
+    parser.add_argument("--output", type=Path, required=True)
+
+
+def eligibility(labels: Labels) -> dict:
+    reasons = []
+    if labels.abstention:
+        reasons.append("abstention")
+    if labels.adversarial:
+        reasons.append("adversarial")
+    if labels.unresolved:
+        reasons.append("unresolved_evidence")
+    if labels.ambiguous:
+        reasons.append("ambiguous_evidence")
+    if labels.malformed:
+        reasons.append("malformed_evidence")
+    if labels.turn_uncertain:
+        reasons.append("annotated_turn_excluded_by_chronology")
+    turn = not reasons and bool(labels.turn_ids)
+    session = not labels.abstention and bool(labels.session_ids) and not labels.session_unresolved
+    if not labels.turn_ids:
+        reasons.append("no_mapped_turns")
+    if labels.session_unresolved:
+        reasons.append("unavailable_supporting_session")
+    if labels.cohort != "text":
+        reasons.append(labels.cohort)
+    return {
+        "turn": turn,
+        "session": session,
+        "primary": turn and labels.cohort == "text",
+        "reasons": reasons,
+    }
+
+
+def score_case(history: History, case: Case, trace: dict, budget: int, raw_chars: int) -> dict:
+    labels = case.labels
+    included = set(trace["included_ids"])
+    gold = set(labels.turn_ids)
+    hit = included & gold
+    supporting_sessions = {history.original_turns[mid].session_id for mid in included}
+    candidates = {c["id"] for path in trace["candidate_paths"] for c in path["candidates"]}
+    seeds = set(trace["selected_ids"])
+    structural = {x["to"] for x in trace["expansion_links"] if "association" not in x}
+    graph = {x["to"] for x in trace["expansion_links"] if "association" in x}
+    semantic = {
+        c["id"]
+        for path in trace["candidate_paths"]
+        if path["name"] == "semantic"
+        for c in path["candidates"]
+    }
+    budget_omitted = set(trace["limits"]["budget_omitted_ids"])
+    stages = Counter()
+    for item in sorted(gold - hit):
+        if item in budget_omitted:
+            stages["packing"] += 1
+        elif item in candidates or item in seeds or item in structural or item in graph:
+            stages["selection_or_expansion"] += 1
+        else:
+            stages["candidate_discovery"] += 1
+    selected = [message for message in history.messages if message.id in included]
+    support = {
+        message.id: Source(i, message)
+        for i, message in enumerate(history.messages)
+        if message.id in gold
+    }
+    needed = len(_serialize(case.question, support)[1])
+    return {
+        "hits": len(hit),
+        "turns": len(gold),
+        "session_hits": len(supporting_sessions & labels.session_ids),
+        "sessions": len(labels.session_ids),
+        "source_fraction": len(included) / len(history.messages) if history.messages else 0,
+        "history_character_fraction": sum(len(m.text) for m in selected) / raw_chars
+        if raw_chars
+        else 0,
+        "unannotated_sources": len(included - gold),
+        "gold_context_characters": needed,
+        "gold_exceeds_budget": bool(gold) and needed > budget,
+        "by_stage": {
+            "candidates": len(candidates & gold),
+            "seeds": len(seeds & gold),
+            "structural_expansions": len(structural & gold),
+            "graph_expansions": len(graph & gold),
+            "semantic_candidates": len(semantic & gold),
+            "structural_included": len(structural & hit),
+            "graph_included": len(graph & hit),
+            "final": len(hit),
+        },
+        "missed_by_stage": dict(stages),
+        "missed_ids": sorted(gold - hit),
+    }
+
+
+def development_trace(store: ExternalStore, case: Case, trace: dict) -> dict:
+    missed = set(case.labels.turn_ids) - set(trace["included_ids"])
+    if not missed:
+        return {}
+    seeds = set(trace["selected_ids"])
+    with store.snapshot() as db:
+        ranks = {
+            candidate.source.message.id: index
+            for index, candidate in enumerate(
+                query_matches(db, trace["candidate_paths"][0]["fts_expression"], -1), start=1
+            )
+            if candidate.source.message.id in missed
+        }
+        graph_links = []
+        if store.derived and store.derived.graph:
+            for target in sorted(missed):
+                for seed in sorted(seeds):
+                    relation = db.execute(
+                        """
+                        SELECT 1 FROM memory_edges e
+                        JOIN messages a ON a.sequence=e.newer
+                        JOIN messages b ON b.sequence=e.older
+                        WHERE (a.id=? AND b.id=?) OR (a.id=? AND b.id=?)
+                        """,
+                        (seed, target, target, seed),
+                    ).fetchone()
+                    if relation:
+                        graph_links.append({"seed": seed, "evidence": target})
+    return {
+        "available_missing_ids": sorted(missed),
+        "uncapped_bm25_rank": ranks,
+        "potential_one_hop_from_seed": graph_links,
+    }
+
+
+def prepare(path: Path, messages, policies, encoder) -> tuple[ExternalStore, dict]:
+    graph = any(policy in GRAPH_POLICIES for policy in policies)
+    semantic = any(policy in SEMANTIC_POLICIES for policy in policies)
+    if semantic and encoder is None:
+        raise ValueError("A semantic policy requires the pinned local encoder.")
+    derived = (
+        DerivedIndexes(graph=graph, encoder=encoder if semantic else None)
+        if (graph or semantic)
+        else None
+    )
+    start = perf_counter_ns()
+    store = ExternalStore(path, derived, measure_writes=True)
+    if derived:
+        store.rebuild_derived()
+    schema_ms = elapsed_ms(start)
+    start = perf_counter_ns()
+    store.ingest(messages)
+    timings = {
+        "guarded_ingestion_ms": elapsed_ms(start),
+        "schema_ms": schema_ms,
+        "source_and_fts_ms": store.last_source_ms,
+        "index_bytes": path.stat().st_size,
+    }
+    if derived:
+        timings.update({f"{key}_ms": value for key, value in derived.last_update_ms.items()})
+    return store, timings
+
+
+def _stable_trace(trace: dict) -> dict:
+    return {
+        key: value
+        for key, value in trace.items()
+        if key
+        not in (
+            "timings_ms",
+            "derived_profile",
+        )
+    }
+
+
+def evaluate_history(history, cases, policies, encoder, scratch, sampler, check_independent):
+    began_history = perf_counter_ns()
+    config = {policy: RetrievalConfig(policy=policy) for policy in policies}
+    with TemporaryDirectory(prefix="history-", dir=scratch) as directory:
+        database = Path(directory) / "shared.sqlite3"
+        with sampler.during("preparation"):
+            store, preparation = prepare(database, history.messages, policies, encoder)
+        rows = []
+        raw_chars = sum(len(m.text) for m in history.messages)
+        for case in cases:
+            meta = asdict(case.labels)
+            # Expected answers stay evaluator-side and are unnecessary in a retrieval report.
+            meta.pop("answer")
+            meta["turn_ids"] = sorted(case.labels.turn_ids)
+            meta["session_ids"] = sorted(case.labels.session_ids)
+            screen = eligibility(case.labels)
+            for policy, setting in config.items():
+                with sampler.during("inference_free_retrieval"):
+                    trace, _ = retrieve_trace(store, case.question, setting)
+                began = perf_counter_ns()
+                score = score_case(history, case, trace, setting.max_context_chars, raw_chars)
+                score["evaluation_ms"] = elapsed_ms(began)
+                if check_independent:
+                    independent, _ = prepare(
+                        Path(directory) / f"{policy}.sqlite3", history.messages, (policy,), encoder
+                    )
+                    comparison, _ = retrieve_trace(independent, case.question, setting)
+                    if _stable_trace(comparison) != _stable_trace(trace):
+                        raise ValueError("Shared and independently prepared indexes differ.")
+                detail = (
+                    development_trace(store, case, trace)
+                    if history.partition == ("development")
+                    else {}
+                )
+                rows.append(
+                    {
+                        "question": case.question.id,
+                        "policy": policy,
+                        "labels": meta,
+                        "eligibility": screen,
+                        "score": score,
+                        "development_diagnostics": detail,
+                        **trace,
+                    }
+                )
+            check_independent = False
+    return {
+        "history": history.key,
+        "partition": history.partition,
+        "audit": history.audit,
+        "turns_available": len(history.messages),
+        "history_characters": raw_chars,
+        "parsing_ms": history.parsing_ms,
+        "adaptation_ms": history.adaptation_ms,
+        "history_evaluation_wall_ms": elapsed_ms(began_history),
+        "original_turn_mapping": {
+            key: asdict(turn) for key, turn in history.original_turns.items()
+        },
+        "preparation": preparation,
+        "rows": rows,
+    }
+
+
+def safe_output(path: Path) -> Path:
+    output = path.resolve()
+    if not output.is_relative_to(Path("outputs").resolve()):
+        raise ValueError("External reports must be below the ignored outputs/ directory.")
+    output.mkdir(parents=True, exist_ok=True)
+    return output
+
+
+def write_json(path: Path, data: dict, *, pretty: bool = False):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(".partial")
+    temporary.write_text(
+        json.dumps(data, ensure_ascii=False, indent=2 if pretty else None) + "\n", encoding="utf-8"
+    )
+    temporary.replace(path)
+
+
+def _choose_smoke(plan, partition, dataset):
+    if dataset == "locomo":
+        return None  # One QA per category in each selected conversation.
+    strata = defaultdict(list)
+    for key, item in plan.items():
+        if partition in ("all", item["partition"]):
+            strata[(item["partition"], item["category"], item["abstention"])].append(key)
+    return {min(keys, key=stable_rank) for keys in strata.values()}
+
+
+def _cases(history, smoke, chosen):
+    if not smoke:
+        return history.cases
+    if chosen is not None:
+        return [case for case in history.cases if case.labels.original_question in chosen]
+    strata = defaultdict(list)
+    for case in history.cases:
+        strata[case.labels.category].append(case)
+    return [min(cases, key=lambda item: stable_rank(item.question.id)) for cases in strata.values()]
+
+
+@contextmanager
+def sampling():
+    sampler = MemorySampler()
+    sampler.worker.start()
+    try:
+        yield sampler
+    finally:
+        sampler.stopped.set()
+        sampler.worker.join()
+
+
+def run_external(args):
+    from .external_report import render_summary, summarize
+
+    key = args.dataset, args.variant
+    if key not in RELEASES:
+        raise ValueError("Unsupported dataset and variant combination.")
+    if args.verify_reuse and not args.smoke:
+        raise ValueError("--verify-reuse requires --smoke.")
+    if args.reuse_checkpoints and (not args.full or args.dataset != "longmemeval"):
+        raise ValueError("--reuse-checkpoints requires a full LongMemEval run.")
+    if args.limit_histories is not None and args.limit_histories < 0:
+        raise ValueError("--limit-histories must be nonnegative.")
+    output = safe_output(args.output)
+    scratch = output / ".scratch"
+    scratch.mkdir(exist_ok=True)
+    policies = EXTERNAL_POLICIES if args.policy == "all" else (args.policy,)
+    began = perf_counter_ns()
+    with sampling() as sampler:
+        with sampler.during("pin_verification"):
+            path, pin = pinned_file(args.dataset, RELEASES[key])
+            adapter: Adapter
+            if args.dataset == "longmemeval":
+                oracle, oracle_pin = (
+                    (path, pin)
+                    if args.variant == "oracle"
+                    else pinned_file(args.dataset, RELEASES["longmemeval", "oracle"])
+                )
+                adapter = LongMemEval(path, oracle)
+            else:
+                oracle_pin = None
+                adapter = LoCoMo(path)
+        verify_ms = elapsed_ms(began)
+        began_plan = perf_counter_ns()
+        with sampler.during("partition_planning"):
+            plan = adapter.plan()
+        plan_ms = elapsed_ms(began_plan)
+        began_model = perf_counter_ns()
+        with sampler.during("encoder_load"):
+            encoder = MiniLM() if set(policies).intersection(SEMANTIC_POLICIES) else None
+        model_ms = elapsed_ms(began_model) if encoder else 0
+        descriptor = {
+            "report_version": REPORT_VERSION,
+            "dataset": args.dataset,
+            "variant": args.variant,
+            "source": pin,
+            "oracle_pairing_source": oracle_pin,
+            "total_released_questions": 500 if args.dataset == "longmemeval" else 1986,
+            "partition": args.partition,
+            "split_version": SPLIT_VERSION,
+            "mode": "smoke" if args.smoke else "full",
+            "verify_reuse": args.verify_reuse,
+            "policies": {policy: asdict(RetrievalConfig(policy=policy)) for policy in policies},
+            "semantic_signature": encoder.signature if encoder else None,
+            "environment": {
+                "python": platform.python_version(),
+                "platform": platform.platform(),
+                "sqlite": sqlite3.sqlite_version,
+                "processor": platform.processor(),
+            },
+            "methodology": "docs/EXTERNAL_EVALUATION.md",
+        }
+        manifest = output / "run.json"
+        if manifest.exists():
+            if not args.resume or json.loads(manifest.read_text(encoding="utf-8")) != descriptor:
+                raise ValueError(
+                    "Use --resume with the original configuration, or a new output path."
+                )
+            if json.loads((output / "partitions.json").read_text(encoding="utf-8")) != plan:
+                raise ValueError("The saved partition plan differs from the regenerated plan.")
+        else:
+            if args.resume:
+                raise ValueError("There is no saved run to resume.")
+            write_json(output / "partitions.json", plan, pretty=True)
+            write_json(manifest, descriptor, pretty=True)
+        checkpoint_sources = []
+        for source in args.reuse_checkpoints:
+            source = source.resolve()
+            if source == output or not source.is_relative_to(Path("outputs").resolve()):
+                raise ValueError("Use a separate run under the ignored outputs/ directory.")
+            previous = json.loads((source / "run.json").read_text(encoding="utf-8"))
+            previous.pop("partition")
+            previous.pop("verify_reuse")
+            previous.pop("mode")
+            if (
+                previous
+                != {
+                    key: value
+                    for key, value in descriptor.items()
+                    if key not in ("partition", "verify_reuse", "mode")
+                }
+                or json.loads((source / "partitions.json").read_text(encoding="utf-8")) != plan
+            ):
+                raise ValueError(
+                    "Checkpoint sources must match the full run's dataset and policies."
+                )
+            checkpoint_sources.append(source)
+        chosen = _choose_smoke(plan, args.partition, args.dataset) if args.smoke else None
+        counts = defaultdict(Counter)
+        audit = defaultdict(Counter)
+        chronological_anomalies = defaultdict(dict)
+        paths = []
+        new = 0
+        imported = 0
+        largest = 0
+        adapt_ms = 0
+        reused = False
+        interrupted = False
+        failure = None
+        history = None
+        iterator = adapter.histories(plan, args.partition)
+        try:
+            while True:
+                with sampler.during("dataset_parsing_and_adapter"):
+                    history = next(iterator, None)
+                if history is None:
+                    break
+                split = history.partition
+                adapt_ms += history.adaptation_ms
+                audit[split].update(
+                    {
+                        name: value
+                        for name, value in history.audit.items()
+                        if type(value) is int and name != "conversation_number"
+                    }
+                )
+                audit[split].update(histories=1, original_turns=len(history.messages))
+                anomalies = {
+                    field: history.audit[field]
+                    for field in (
+                        "future_occurrences",
+                        "repeated_session_occurrences",
+                        "unknown_session_dates",
+                        "unknown_question_date",
+                    )
+                    if history.audit.get(field)
+                }
+                if anomalies:
+                    chronological_anomalies[split][history.key] = {
+                        "original_question": history.cases[0].labels.original_question,
+                        **anomalies,
+                    }
+                cases = _cases(history, args.smoke, chosen)
+                for case in history.cases:
+                    screen = eligibility(case.labels)
+                    tags = [
+                        ("overall", "all"),
+                        ("category", case.labels.category),
+                        ("cohort", case.labels.cohort),
+                    ]
+                    if "conversation_number" in history.audit:
+                        tags.append(("conversation", str(history.audit["conversation_number"])))
+                    tags.extend(("eligibility_reason", reason) for reason in screen["reasons"])
+                    planned = case in cases
+                    for group, label in tags:
+                        count = counts[split, group, label]
+                        count.update(
+                            released=1,
+                            primary_eligible=int(screen["primary"]),
+                            turn_eligible=int(screen["turn"]),
+                            session_eligible=int(screen["session"]),
+                            planned=int(planned),
+                            planned_primary=int(planned and screen["primary"]),
+                        )
+                        count.update(f"reason:{reason}" for reason in screen["reasons"])
+                        count.update(
+                            unresolved_refs=len(case.labels.unresolved),
+                            malformed_refs=len(case.labels.malformed),
+                            ambiguous_refs=len(case.labels.ambiguous),
+                        )
+                if not cases:
+                    continue
+                checkpoint = output / split / "histories" / f"{history.key}.json"
+                if checkpoint.is_file():
+                    paths.append(checkpoint)
+                    continue
+                seeded = next(
+                    (
+                        path
+                        for source in checkpoint_sources
+                        if (path := source / split / "histories" / checkpoint.name).is_file()
+                    ),
+                    None,
+                )
+                if seeded:
+                    checkpoint.parent.mkdir(parents=True, exist_ok=True)
+                    temporary = checkpoint.with_suffix(".partial")
+                    copyfile(seeded, temporary)
+                    temporary.replace(checkpoint)
+                    imported += 1
+                    paths.append(checkpoint)
+                    continue
+                if args.limit_histories is not None and new >= args.limit_histories:
+                    continue
+                detail = evaluate_history(
+                    history,
+                    cases,
+                    policies,
+                    encoder,
+                    scratch,
+                    sampler,
+                    args.verify_reuse and not reused,
+                )
+                if args.verify_reuse:
+                    reused = True
+                with sampler.during("report_writing"):
+                    write_json(checkpoint, detail)
+                    if split == "development" and detail["history_characters"] > largest:
+                        largest = detail["history_characters"]
+                        fixture = output / "development" / "resource-input.json"
+                        if fixture.exists():
+                            largest = max(
+                                largest,
+                                json.loads(fixture.read_text(encoding="utf-8"))[
+                                    "history_characters"
+                                ],
+                            )
+                        if largest == detail["history_characters"]:
+                            write_json(
+                                fixture,
+                                {
+                                    "history_characters": largest,
+                                    "history": history.key,
+                                    "messages": [asdict(message) for message in history.messages],
+                                    "question": asdict(cases[0].question),
+                                },
+                            )
+                paths.append(checkpoint)
+                new += 1
+                if new in (1, 5) or new % 25 == 0:
+                    print(f"{args.dataset}/{args.variant} saved {new} new histories", flush=True)
+        except KeyboardInterrupt:
+            interrupted = True
+            paths = sorted(output.glob("*/histories/*.json"))
+        except (ValueError, RuntimeError, OSError, sqlite3.Error) as exc:
+            failure = {"history": history.key if history else None, "error": type(exc).__name__}
+            print(f"External evaluation stopped: {exc}", flush=True)
+        finally:
+            iterator.close()
+        with sampler.during("report_aggregation"):
+            summary = summarize(paths, counts, audit, descriptor)
+        starts = output / "invocations"
+        write_json(
+            starts / f"{len(list(starts.glob('*.json'))) + 1:04d}.json",
+            {
+                "elapsed_ms": elapsed_ms(began),
+                "pin_verification_ms": verify_ms,
+                "partition_planning_ms": plan_ms,
+                "encoder_load_ms": model_ms,
+                "dataset_parsing_ms": adapter.parsing_ms,
+                "adapter_conversion_ms": adapt_ms,
+                "new_histories": new,
+                "imported_checkpoint_histories": imported,
+                "checkpoint_sources": [str(path) for path in checkpoint_sources],
+                "interrupted": interrupted,
+                "failure": failure,
+                "full_population_scan": not interrupted and not failure,
+                "sampled_rss_bytes": sampler.peaks,
+                "memory": sampler.sample(),
+            },
+        )
+        summary["invocations"] = [
+            json.loads(report.read_text(encoding="utf-8"))
+            for report in sorted(starts.glob("*.json"))
+        ]
+        summary["full_population_scan"] = not interrupted and not failure
+        planned = sum(
+            count["planned"] for (_, group, _), count in counts.items() if group == "overall"
+        )
+        evaluated = {
+            policy: sum(
+                split.get(policy, {})
+                .get("overall", {})
+                .get("all", {})
+                .get("counts_and_sums", {})
+                .get("evaluated", 0)
+                for split in summary["results"].values()
+            )
+            for policy in policies
+        }
+        summary["planned_questions_per_policy"] = planned
+        summary["evaluated_questions_by_policy"] = evaluated
+        summary["status"] = (
+            "complete"
+            if summary["full_population_scan"] and all(n == planned for n in evaluated.values())
+            else "partial"
+        )
+        write_json(output / "summary.json", summary, pretty=True)
+        for split, entries in chronological_anomalies.items():
+            write_json(output / split / "chronology-audit.json", entries, pretty=True)
+        (output / "summary.md").write_text(render_summary(summary), encoding="utf-8")
+    print(f"Saved {len(paths)} completed history checkpoints to {output}", flush=True)
+    return 130 if interrupted else int(failure is not None)
+
+
+def measure_engine(run: Path, output: Path, policy: str):
+    fixture_path = run.resolve() / "development" / "resource-input.json"
+    if not fixture_path.is_relative_to(Path("outputs").resolve()):
+        raise ValueError("Use a development fixture from the ignored outputs/ directory.")
+    output = safe_output(output)
+    with sampling() as sampler, TemporaryDirectory(dir=output) as directory:
+        began = perf_counter_ns()
+        with sampler.during("adapted_input_read"):
+            fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+            history, raw_chars = fixture["history"], fixture["history_characters"]
+            messages = [Message(**row) for row in fixture["messages"]]
+            question = Message(**fixture["question"])
+            del fixture
+        load_ms = elapsed_ms(began)
+        began = perf_counter_ns()
+        with sampler.during("encoder_load"):
+            encoder = MiniLM() if policy in SEMANTIC_POLICIES else None
+        encoder_ms = elapsed_ms(began)
+        with sampler.during("preparation"):
+            store, preparation = prepare(
+                Path(directory) / "measure.sqlite3", messages, (policy,), encoder
+            )
+        with sampler.during("inference_free_retrieval"):
+            trace, _ = retrieve_trace(store, question, RetrievalConfig(policy=policy))
+        engine_os_peak = sampler.sample()
+        # The production insert trigger already maintains FTS. This separate rebuild measures
+        # FTS in isolation on the identical source without counting that work as ingestion.
+        began = perf_counter_ns()
+        with sampler.during("isolated_fts_rebuild"):
+            store.rebuild_index()
+        fts_ms = elapsed_ms(began)
+        write_json(
+            output / f"{policy}.json",
+            {
+                "history": history,
+                "source_turns": len(messages),
+                "history_characters": raw_chars,
+                "longest_message_characters": max(len(message.text) for message in messages),
+                "policy": policy,
+                "adapted_input_load_ms": load_ms,
+                "encoder_load_ms": encoder_ms,
+                "preparation": preparation,
+                "retrieval_phases_ms": trace["timings_ms"],
+                "isolated_fts_rebuild_ms": fts_ms,
+                "engine_process_memory": engine_os_peak,
+                "sampled_rss_bytes": sampler.peaks,
+            },
+            pretty=True,
+        )

@@ -46,6 +46,10 @@ SOURCE_COLUMNS = "id, conversation_id, timestamp, role, text, model, reply_to"
 
 
 class MessageStore:
+    _ROLE_CHECK = "role IN ('user', 'assistant')"
+    _MODEL_CHECK = """(role = 'assistant' AND COALESCE(length(trim(model)), 0) > 0)
+                   OR (role = 'user' AND model IS NULL)"""
+
     def __init__(
         self,
         path: Path,
@@ -63,18 +67,17 @@ class MessageStore:
                 "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'inference_state'"
             ).fetchone()
             if not initialized:
-                db.executescript("""
+                db.executescript(f"""
                     BEGIN IMMEDIATE;
                     CREATE TABLE IF NOT EXISTS messages (
                         sequence INTEGER PRIMARY KEY,
                         id TEXT UNIQUE NOT NULL,
                         conversation_id TEXT NOT NULL,
                         timestamp TEXT NOT NULL,
-                        role TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
+                        role TEXT NOT NULL CHECK ({self._ROLE_CHECK}),
                         text TEXT NOT NULL,
                         model TEXT,
-                        CHECK ((role = 'assistant' AND COALESCE(length(trim(model)), 0) > 0)
-                            OR (role = 'user' AND model IS NULL))
+                        CHECK ({self._MODEL_CHECK})
                     );
                     CREATE INDEX IF NOT EXISTS messages_by_conversation
                         ON messages (conversation_id, sequence);

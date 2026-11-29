@@ -85,6 +85,11 @@ writes do not overlap.
 
 ## Offline memory replay
 
+For retrieval-only evaluation on the local pinned LongMemEval Oracle, LongMemEval
+Small, and LoCoMo10 releases, see [External retrieval evaluation](docs/EXTERNAL_EVALUATION.md).
+The external CLI reuses the five frozen policies and supports partitioned smoke,
+full, and resumed runs.
+
 Run from the project root. The replay command uses synthetic transcripts and one temporary
 SQLite store per fixture. It works offline, independently of the model settings and API.
 

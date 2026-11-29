@@ -208,7 +208,43 @@ def main() -> int:
     bench.add_argument("--policy", choices=POLICIES, required=True)
     bench.add_argument("--size", type=int, choices=(250, 2500, 25000), required=True)
     bench.add_argument("--output", type=Path, default=Path("outputs/iteration3/resources"))
+    from .external import EXTERNAL_POLICIES, add_arguments
+
+    add_arguments(
+        commands.add_parser("external", help="evaluate a pinned external dataset offline")
+    )
+    paired = commands.add_parser("external-pair", help="compare matched Oracle and Small questions")
+    paired.add_argument("--oracle", required=True, type=Path)
+    paired.add_argument("--small", required=True, type=Path)
+    paired.add_argument("--output", required=True, type=Path)
+    engine = commands.add_parser(
+        "external-resource", help="measure one adapted history in isolation"
+    )
+    engine.add_argument("--run", required=True, type=Path)
+    engine.add_argument("--policy", choices=EXTERNAL_POLICIES, required=True)
+    engine.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
+    if args.command in ("external", "external-pair", "external-resource"):
+        try:
+            from .external import measure_engine, run_external, safe_output, write_json
+            from .external_report import paired_oracle_small
+
+            if args.command == "external":
+                return run_external(args)
+            if args.command == "external-pair":
+                output = safe_output(args.output)
+                write_json(
+                    output / "paired.json",
+                    paired_oracle_small(args.oracle, args.small),
+                    pretty=True,
+                )
+            else:
+                measure_engine(args.run, args.output, args.policy)
+            print(f"External report written to {args.output}")
+            return 0
+        except (ValueError, ImportError, OSError, sqlite3.Error) as exc:
+            print(f"External evaluation failed: {exc}", file=sys.stderr)
+            return 1
     if args.command in ("semantic-check", "iteration3", "memory-bench"):
         try:
             if args.command == "semantic-check":
