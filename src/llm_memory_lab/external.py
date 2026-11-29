@@ -7,7 +7,6 @@ from collections import Counter, defaultdict
 from contextlib import contextmanager
 from dataclasses import asdict
 from pathlib import Path
-from shutil import copyfile
 from tempfile import TemporaryDirectory
 from time import perf_counter_ns
 
@@ -28,6 +27,7 @@ from .external_data import (
 from .memory import (
     GRAPH_POLICIES,
     POLICIES,
+    PROTECTED_POLICY,
     SEMANTIC_POLICIES,
     VERSION,
     RetrievalConfig,
@@ -41,6 +41,7 @@ from .semantic import MiniLM
 from .store import Message
 
 EXTERNAL_POLICIES = POLICIES[:5]
+ITERATION5_POLICIES = (*EXTERNAL_POLICIES, PROTECTED_POLICY)
 RELEASES = {
     ("longmemeval", "oracle"): "longmemeval_oracle.json",
     ("longmemeval", "small"): "longmemeval_s_cleaned.json",
@@ -52,7 +53,9 @@ REPORT_VERSION = 1
 def add_arguments(parser):
     parser.add_argument("--dataset", choices=("longmemeval", "locomo"), required=True)
     parser.add_argument("--variant", choices=("oracle", "small", "10"), required=True)
-    parser.add_argument("--policy", choices=(*EXTERNAL_POLICIES, "all"), default=VERSION)
+    parser.add_argument(
+        "--policy", choices=(*ITERATION5_POLICIES, "all", "iteration5"), default=VERSION
+    )
     parser.add_argument("--partition", choices=(*PARTITIONS, "all"), default="all")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--smoke", action="store_true")
@@ -73,6 +76,17 @@ def add_arguments(parser):
     )
     parser.add_argument(
         "--limit-histories", type=int, help="Checkpoint after this many new histories"
+    )
+    parser.add_argument(
+        "--development-sample",
+        type=int,
+        help="Select a fixed-size, category-stratified LongMemEval development cohort",
+    )
+    parser.add_argument(
+        "--sample-order",
+        choices=("category-first", "release"),
+        default="category-first",
+        help="Execution order for a bounded development sample run",
     )
     parser.add_argument("--output", type=Path, required=True)
 
@@ -353,6 +367,54 @@ def sampling():
         sampler.worker.join()
 
 
+def development_sample(plan: dict, size: int) -> dict:
+    strata = defaultdict(list)
+    for identity, info in plan.items():
+        if info["partition"] == "development":
+            strata[info["category"]].append(identity)
+    total = sum(map(len, strata.values()))
+    if not len(strata) <= size <= total:
+        raise ValueError("Development sample size must cover all categories and fit the partition.")
+    quotas = {category: max(1, size * len(ids) // total) for category, ids in strata.items()}
+    while sum(quotas.values()) != size:
+        direction = 1 if sum(quotas.values()) < size else -1
+        category = max(
+            (key for key in strata if 1 <= quotas[key] + direction <= len(strata[key])),
+            key=lambda key: (direction * (size * len(strata[key]) - quotas[key] * total), key),
+        )
+        quotas[category] += direction
+    return {
+        identity: category
+        for category, ids in sorted(strata.items())
+        for identity in sorted(ids, key=lambda key: stable_rank("iteration5:" + key))[
+            : quotas[category]
+        ]
+    }
+
+
+def checkpoint_data(sources, split, filename, cases, policies):
+    expected = {case.question.id for case in cases}
+    existing = {}
+    for source in sources:
+        path = source / split / "histories" / filename
+        if not path.is_file():
+            continue
+        detail = json.loads(path.read_text(encoding="utf-8"))
+        for policy in policies:
+            if policy in existing:
+                continue
+            rows = [row for row in detail["rows"] if row["policy"] == policy]
+            if (
+                len(rows) == len(expected)
+                and {row["question"] for row in rows} == expected
+                and all(
+                    row["configuration"] == asdict(RetrievalConfig(policy=policy)) for row in rows
+                )
+            ):
+                existing[policy] = detail, rows
+    return existing
+
+
 def run_external(args):
     from .external_report import render_summary, summarize
 
@@ -365,10 +427,19 @@ def run_external(args):
         raise ValueError("--reuse-checkpoints requires a full LongMemEval run.")
     if args.limit_histories is not None and args.limit_histories < 0:
         raise ValueError("--limit-histories must be nonnegative.")
+    if args.development_sample is not None and (
+        args.dataset != "longmemeval"
+        or args.partition != "development"
+        or not args.full
+        or args.development_sample < 1
+    ):
+        raise ValueError("--development-sample requires a positive full development cohort size.")
     output = safe_output(args.output)
     scratch = output / ".scratch"
     scratch.mkdir(exist_ok=True)
-    policies = EXTERNAL_POLICIES if args.policy == "all" else (args.policy,)
+    policies = {"all": EXTERNAL_POLICIES, "iteration5": ITERATION5_POLICIES}.get(
+        args.policy, (args.policy,)
+    )
     began = perf_counter_ns()
     with sampling() as sampler:
         with sampler.during("pin_verification"):
@@ -414,6 +485,11 @@ def run_external(args):
             },
             "methodology": "docs/EXTERNAL_EVALUATION.md",
         }
+        selected = None
+        if args.development_sample is not None:
+            selected = development_sample(plan, args.development_sample)
+            descriptor["development_sample"] = len(selected)
+        candidate_ids = output / "development-cohort.json"
         manifest = output / "run.json"
         if manifest.exists():
             if not args.resume or json.loads(manifest.read_text(encoding="utf-8")) != descriptor:
@@ -422,10 +498,19 @@ def run_external(args):
                 )
             if json.loads((output / "partitions.json").read_text(encoding="utf-8")) != plan:
                 raise ValueError("The saved partition plan differs from the regenerated plan.")
+            if (
+                selected is not None
+                and json.loads(candidate_ids.read_text(encoding="utf-8")) != selected
+            ):
+                raise ValueError(
+                    "The saved development cohort differs from the regenerated cohort."
+                )
         else:
             if args.resume:
                 raise ValueError("There is no saved run to resume.")
             write_json(output / "partitions.json", plan, pretty=True)
+            if selected is not None:
+                write_json(candidate_ids, selected, pretty=True)
             write_json(manifest, descriptor, pretty=True)
         checkpoint_sources = []
         for source in args.reuse_checkpoints:
@@ -433,16 +518,15 @@ def run_external(args):
             if source == output or not source.is_relative_to(Path("outputs").resolve()):
                 raise ValueError("Use a separate run under the ignored outputs/ directory.")
             previous = json.loads((source / "run.json").read_text(encoding="utf-8"))
-            previous.pop("partition")
-            previous.pop("verify_reuse")
-            previous.pop("mode")
+            configurations = previous.pop("policies")
+            ignored = ("partition", "verify_reuse", "mode", "development_sample", "policies")
             if (
-                previous
-                != {
-                    key: value
-                    for key, value in descriptor.items()
-                    if key not in ("partition", "verify_reuse", "mode")
-                }
+                {key: value for key, value in previous.items() if key not in ignored}
+                != {key: value for key, value in descriptor.items() if key not in ignored}
+                or not any(
+                    descriptor["policies"].get(name) == value
+                    for name, value in configurations.items()
+                )
                 or json.loads((source / "partitions.json").read_text(encoding="utf-8")) != plan
             ):
                 raise ValueError(
@@ -462,7 +546,17 @@ def run_external(args):
         interrupted = False
         failure = None
         history = None
-        iterator = adapter.histories(plan, args.partition)
+        if (
+            selected is not None
+            and args.sample_order == "category-first"
+            and isinstance(adapter, LongMemEval)
+        ):
+            first = {}
+            for identity, category in selected.items():
+                first.setdefault(category, identity)
+            iterator = adapter.scheduled_histories(plan, args.partition, set(first.values()))
+        else:
+            iterator = adapter.histories(plan, args.partition)
         try:
             while True:
                 with sampler.during("dataset_parsing_and_adapter"):
@@ -495,6 +589,8 @@ def run_external(args):
                         **anomalies,
                     }
                 cases = _cases(history, args.smoke, chosen)
+                if selected is not None:
+                    cases = [case for case in cases if case.labels.original_question in selected]
                 for case in history.cases:
                     screen = eligibility(case.labels)
                     tags = [
@@ -528,19 +624,14 @@ def run_external(args):
                 if checkpoint.is_file():
                     paths.append(checkpoint)
                     continue
-                seeded = next(
-                    (
-                        path
-                        for source in checkpoint_sources
-                        if (path := source / split / "histories" / checkpoint.name).is_file()
-                    ),
-                    None,
+                existing = checkpoint_data(
+                    checkpoint_sources, split, checkpoint.name, cases, policies
                 )
-                if seeded:
-                    checkpoint.parent.mkdir(parents=True, exist_ok=True)
-                    temporary = checkpoint.with_suffix(".partial")
-                    copyfile(seeded, temporary)
-                    temporary.replace(checkpoint)
+                missing = tuple(policy for policy in policies if policy not in existing)
+                if not missing:
+                    detail = next(iter(existing.values()))[0].copy()
+                    detail["rows"] = [row for policy in policies for row in existing[policy][1]]
+                    write_json(checkpoint, detail)
                     imported += 1
                     paths.append(checkpoint)
                     continue
@@ -549,12 +640,15 @@ def run_external(args):
                 detail = evaluate_history(
                     history,
                     cases,
-                    policies,
+                    missing,
                     encoder,
                     scratch,
                     sampler,
                     args.verify_reuse and not reused,
                 )
+                if existing:
+                    detail["rows"].extend(row for _, rows in existing.values() for row in rows)
+                    detail["policies_reused"] = list(existing)
                 if args.verify_reuse:
                     reused = True
                 with sampler.during("report_writing"):
@@ -606,6 +700,7 @@ def run_external(args):
                 "new_histories": new,
                 "imported_checkpoint_histories": imported,
                 "checkpoint_sources": [str(path) for path in checkpoint_sources],
+                "sample_order": args.sample_order if selected is not None else None,
                 "interrupted": interrupted,
                 "failure": failure,
                 "full_population_scan": not interrupted and not failure,

@@ -16,6 +16,7 @@ from .memory import (
     ANCHOR_CANDIDATE_CAP,
     ANCHOR_LIMIT,
     ANCHOR_VERSION,
+    PROTECTED_POLICY,
     VERSION,
     Assembly,
     RetrievalConfig,
@@ -72,11 +73,11 @@ def _validate_labels(query: dict, prior_ids: set[str]) -> None:
 
 
 def retrieve_trace(
-    store: MessageStore, question: Message, config: RetrievalConfig
+    store: MessageStore, question: Message, config: RetrievalConfig, *, profile: dict | None = None
 ) -> tuple[dict, Assembly]:
     start = perf_counter_ns()
     with store.snapshot() as db:
-        retrieved = retrieve_for_policy(db, question, config, store.derived)
+        retrieved = retrieve_for_policy(db, question, config, store.derived, profile=profile)
     retrieval_ms = elapsed_ms(start)
     start = perf_counter_ns()
     assembled: Assembly = assemble(question, retrieved.bundles, config.max_context_chars)
@@ -201,6 +202,8 @@ def retrieve_trace(
             "extra_traversal": retrieved.graph_work_ms,
         },
     }
+    if config.policy == PROTECTED_POLICY and candidates:
+        trace["protected_broad_id"] = candidates[0]["id"]
     return trace, assembled
 
 

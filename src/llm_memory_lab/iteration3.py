@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from .memory import POLICIES, SEMANTIC_POLICIES, RetrievalConfig
+from .memory import POLICIES, PROTECTED_POLICY, SEMANTIC_POLICIES, RetrievalConfig
 from .replay import run_suite
 from .semantic import MiniLM
 
@@ -17,14 +17,17 @@ SUITES = {
 LABELS = ("BM25", "Anchors", "Graph", "Semantic", "Combined", "Adjacency+", "Semantic adjacency+")
 
 
-def compare_iteration(output: Path, model_dir: Path) -> None:
+def compare_iteration(output: Path, model_dir: Path, *, protected: bool = False) -> None:
     encoder = MiniLM(model_dir)
     summary = {}
-    lines = ["# Iteration 3 offline comparison", ""]
+    policies = tuple(policy for policy in POLICIES if protected or policy != PROTECTED_POLICY)
+    labels = (*LABELS, "BM25-protected Combined") if protected else LABELS
+    title = "Iteration 5" if protected else "Iteration 3"
+    lines = [f"# {title} offline comparison", ""]
     for suite, fixtures in SUITES.items():
         rows = []
         summaries = []
-        for policy in POLICIES:
+        for policy in policies:
             report = run_suite(
                 fixtures,
                 output / suite / policy,
@@ -34,7 +37,7 @@ def compare_iteration(output: Path, model_dir: Path) -> None:
             )
             rows.append(report["queries"])
             summaries.append(report["aggregate"])
-        summary[suite] = dict(zip(POLICIES, summaries, strict=True))
+        summary[suite] = dict(zip(policies, summaries, strict=True))
         lines.extend(
             [
                 f"## {suite}",
@@ -44,7 +47,7 @@ def compare_iteration(output: Path, model_dir: Path) -> None:
                 "|---|---:|---:|---:|---:|---:|---:|---:|",
             ]
         )
-        for label, policy, stats in zip(LABELS, POLICIES, summaries, strict=True):
+        for label, policy, stats in zip(labels, policies, summaries, strict=True):
             lines.append(
                 f"| [{label}]({suite}/{policy}/replay.md) | {stats['groups_recovered']}/"
                 f"{stats['groups_required']} | {stats['queries_with_all_groups']}/"
@@ -56,8 +59,8 @@ def compare_iteration(output: Path, model_dir: Path) -> None:
         lines.extend(
             [
                 "",
-                "| Fixture / question | " + " | ".join(LABELS) + " |",
-                "|---|" + "---:|" * len(LABELS),
+                "| Fixture / question | " + " | ".join(labels) + " |",
+                "|---|" + "---:|" * len(labels),
             ]
         )
         for cases in zip(*rows, strict=True):

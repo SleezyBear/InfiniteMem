@@ -7,6 +7,7 @@ import pytest
 from llm_memory_lab.external import (
     EXTERNAL_POLICIES,
     _stable_trace,
+    development_sample,
     eligibility,
     evaluate_history,
     prepare,
@@ -24,6 +25,21 @@ from llm_memory_lab.external_data import (
 from llm_memory_lab.memory import VERSION, RetrievalConfig
 from llm_memory_lab.replay import retrieve_trace
 from llm_memory_lab.store import MemoryBlocked, Message, MessageStore
+
+
+def test_development_sample_is_stratified_and_independent_of_release_order():
+    plan = {
+        str(n): {
+            "category": "rare" if n < 3 else "common",
+            "partition": "development" if n < 100 else "reserved",
+        }
+        for n in range(120)
+    }
+    selected = development_sample(plan, 60)
+    assert selected == development_sample(dict(reversed(list(plan.items()))), 60)
+    assert len(selected) == 60
+    assert set(selected.values()) == {"rare", "common"}
+    assert all(plan[key]["partition"] == "development" for key in selected)
 
 
 def long_row():

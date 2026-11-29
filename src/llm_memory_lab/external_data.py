@@ -324,8 +324,16 @@ class LongMemEval:
         return opaque(row["question"], row["question_type"])
 
     def histories(self, plan: dict, partition: str) -> Iterator[History]:
-        seen = set()
         self.parsing_ms = 0.0
+        yield from self._histories(plan, partition)
+
+    def scheduled_histories(self, plan: dict, partition: str, first: set[str]) -> Iterator[History]:
+        self.parsing_ms = 0.0
+        yield from self._histories(plan, partition, first, True)
+        yield from self._histories(plan, partition, first, False)
+
+    def _histories(self, plan, partition, priority=frozenset(), first=False):
+        seen = set()
         for ordinal, (row, parsing_ms) in enumerate(timed_rows(self.path)):
             self.parsing_ms += parsing_ms
             identity = row["question_id"]
@@ -335,7 +343,7 @@ class LongMemEval:
                 )
             seen.add(identity)
             split = plan[identity]["partition"]
-            if partition == "all" or partition == split:
+            if (partition == "all" or partition == split) and ((identity in priority) == first):
                 start = perf_counter_ns()
                 history = longmem_history(row, ordinal, split)
                 history.audit["question_date_differs_from_oracle"] = int(

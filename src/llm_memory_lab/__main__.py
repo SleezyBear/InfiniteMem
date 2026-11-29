@@ -203,12 +203,15 @@ def main() -> int:
     iteration = commands.add_parser("iteration3", help="compare all offline fixture suites")
     iteration.add_argument("--model-dir", type=Path, default=MODEL_DIR)
     iteration.add_argument("--output", type=Path, default=Path("outputs/iteration3/comparison"))
+    iteration.add_argument(
+        "--protected", action="store_true", help="include the Iteration 5 policy"
+    )
     bench = commands.add_parser("memory-bench", help="measure one policy and size in this process")
     bench.add_argument("--model-dir", type=Path, default=MODEL_DIR)
     bench.add_argument("--policy", choices=POLICIES, required=True)
     bench.add_argument("--size", type=int, choices=(250, 2500, 25000), required=True)
     bench.add_argument("--output", type=Path, default=Path("outputs/iteration3/resources"))
-    from .external import EXTERNAL_POLICIES, add_arguments
+    from .external import ITERATION5_POLICIES, add_arguments
 
     add_arguments(
         commands.add_parser("external", help="evaluate a pinned external dataset offline")
@@ -221,7 +224,7 @@ def main() -> int:
         "external-resource", help="measure one adapted history in isolation"
     )
     engine.add_argument("--run", required=True, type=Path)
-    engine.add_argument("--policy", choices=EXTERNAL_POLICIES, required=True)
+    engine.add_argument("--policy", choices=ITERATION5_POLICIES, required=True)
     engine.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     if args.command in ("external", "external-pair", "external-resource"):
@@ -254,7 +257,7 @@ def main() -> int:
             elif args.command == "iteration3":
                 from .iteration3 import compare_iteration
 
-                compare_iteration(args.output, args.model_dir)
+                compare_iteration(args.output, args.model_dir, protected=args.protected)
                 print(f"Comparison written to {args.output}")
             else:
                 from .resource_bench import write_benchmark

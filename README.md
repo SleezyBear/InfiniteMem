@@ -90,6 +90,9 @@ Small, and LoCoMo10 releases, see [External retrieval evaluation](docs/EXTERNAL_
 The external CLI reuses the five frozen policies and supports partitioned smoke,
 full, and resumed runs.
 
+[Iteration 5](docs/ITERATION5.md) records the BM25-protected Combined experiment,
+its LoCoMo results, and the LongMemEval chronology audit.
+
 Run from the project root. The replay command uses synthetic transcripts and one temporary
 SQLite store per fixture. It works offline, independently of the model settings and API.
 

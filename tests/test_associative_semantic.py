@@ -8,11 +8,24 @@ from struct import pack, unpack
 import pytest
 
 from llm_memory_lab.derived import DerivedIndexError, DerivedIndexes, SpanVector
-from llm_memory_lab.experimental import retrieve_for_policy
+from llm_memory_lab.experimental import _protect_broad, retrieve_for_policy
+from llm_memory_lab.external import _stable_trace
+from llm_memory_lab.external_data import longmem_history
 from llm_memory_lab.lifecycle import CompletionUnknown, answer
 from llm_memory_lab.lm_studio import Completion
-from llm_memory_lab.memory import COMBINED_POLICY, GRAPH_POLICY, SEMANTIC_POLICY, RetrievalConfig
-from llm_memory_lab.replay import replay_fixture
+from llm_memory_lab.memory import (
+    COMBINED_POLICY,
+    GRAPH_POLICY,
+    PROTECTED_POLICY,
+    SEMANTIC_POLICY,
+    Bundle,
+    Candidate,
+    RetrievalConfig,
+    Source,
+    assemble,
+    retrieve,
+)
+from llm_memory_lab.replay import replay_fixture, retrieve_trace
 from llm_memory_lab.store import MemoryBlocked, Message, MessageStore
 
 
@@ -51,6 +64,103 @@ def store_with_indexes(tmp_path, *, encoder=None, graph=True):
     store = MessageStore(tmp_path / "index.sqlite3", index)
     store.rebuild_derived()
     return store
+
+
+def test_protection_reserves_one_slot_and_preserves_existing_order(tmp_path):
+    store = store_with_indexes(tmp_path, encoder=FakeEncoder())
+    sources = [record("lexical", "sapphire"), record("anchor", "pine"), record("semantic", "oak")]
+    store.ingest(sources)
+    config = RetrievalConfig(policy=PROTECTED_POLICY)
+    with pytest.raises(ValueError, match="at most two seeds"):
+        RetrievalConfig(policy=PROTECTED_POLICY, top_k=3)
+    with pytest.raises(ValueError, match="6,000 characters"):
+        RetrievalConfig(policy=PROTECTED_POLICY, max_context_chars=6001)
+    with store.snapshot() as db:
+        broad = retrieve(db, record("q", "sapphire"), RetrievalConfig())
+        lex, anchor, semantic = (Bundle(Source(i, msg), (), ()) for i, msg in enumerate(sources, 1))
+        chosen, provenance = _protect_broad(db, broad, [anchor, semantic], ("semantic",), config)
+        assert chosen == [broad.bundles[0], anchor]
+        assert not provenance
+        prior = [semantic, lex]
+        assert _protect_broad(db, broad, prior, ("semantic",), config) == (prior, ("semantic",))
+        empty = retrieve(db, record("q", "unmatched"), RetrievalConfig())
+        assert _protect_broad(db, empty, prior, ("semantic",), config) == (prior, ("semantic",))
+        assert broad.candidates[0] == Candidate(lex.seed, broad.candidates[0].score)
+
+
+def test_protected_live_trace_is_deterministic_and_read_only(tmp_path):
+    store = store_with_indexes(tmp_path, encoder=FakeEncoder())
+    store.ingest(
+        [
+            record("semantic", "The outdoor idea needs daylight."),
+            record("lexical", "Slabs can be stored in the shed."),
+            record("later", "It needs ventilation."),
+            record("neighbor", "I left the doors open."),
+        ]
+    )
+    question = record("current", "slabs", "new")
+    config = RetrievalConfig(policy=PROTECTED_POLICY, max_context_chars=600)
+    with store.snapshot() as db:
+        prior = {
+            table: db.execute(f"SELECT * FROM {table}").fetchall()
+            for table in ("messages", "memory_edges", "memory_vectors")
+        }
+        result = retrieve_for_policy(db, question, config, store.derived)
+        seed_ids = [bundle.seed.message.id for bundle in result.bundles]
+        assert seed_ids[0] == "lexical"
+        assert len(seed_ids) == len(set(seed_ids)) <= 2
+        assert sum(item.evidence is not None for b in result.bundles for item in b.expansions) <= 1
+        assert assemble(question, result.bundles, config.max_context_chars).characters <= 600
+    first, _ = retrieve_trace(store, question, config)
+    second, _ = retrieve_trace(store, question, config)
+    first.pop("timings_ms")
+    second.pop("timings_ms")
+    assert first == second
+    assert first["protected_broad_id"] == "lexical"
+    assert "broad" in first["seed_provenance"]["lexical"]
+    assert question.id not in first["included_ids"]
+    no_lexical = record("other", "outsides")
+    old, _ = retrieve_trace(store, no_lexical, RetrievalConfig(policy=COMBINED_POLICY))
+    protected, _ = retrieve_trace(store, no_lexical, RetrievalConfig(policy=PROTECTED_POLICY))
+    assert old["selected_ids"] == protected["selected_ids"]
+    assert old["context_json"] == protected["context_json"]
+    with store.snapshot() as db:
+        for table, rows in prior.items():
+            assert db.execute(f"SELECT * FROM {table}").fetchall() == rows
+        with pytest.raises(ValueError, match="current question"):
+            retrieve_for_policy(db, store.messages("thread")[0], config, store.derived)
+
+
+def test_protected_retrieval_is_invariant_under_external_relabeling(tmp_path):
+    first = {
+        "question_id": "example",
+        "question_type": "synthetic",
+        "question": "Where are the slabs?",
+        "question_date": "2024/04/02 (Tue) 11:00",
+        "haystack_dates": ["2024/04/01 (Mon) 11:00"],
+        "haystack_session_ids": ["marked_session"],
+        "haystack_sessions": [
+            [
+                {"role": "user", "content": "The outdoor idea needs light.", "has_answer": False},
+                {"role": "user", "content": "I stored the slabs indoors.", "has_answer": True},
+            ]
+        ],
+        "answer_session_ids": ["marked_session"],
+        "answer": "Indoors.",
+    }
+    adapted = longmem_history(first, 0, "development")
+    first["answer_session_ids"] = []
+    first["answer"] = "Unrelated annotation."
+    first["haystack_sessions"][0][1]["has_answer"] = False
+    relabeled = longmem_history(first, 0, "development")
+    assert adapted.cases[0].labels != relabeled.cases[0].labels
+    assert adapted.messages == relabeled.messages
+    store = store_with_indexes(tmp_path, encoder=FakeEncoder())
+    store.ingest(adapted.messages)
+    settings = RetrievalConfig(policy=PROTECTED_POLICY)
+    a, _ = retrieve_trace(store, adapted.cases[0].question, settings)
+    b, _ = retrieve_trace(store, relabeled.cases[0].question, settings)
+    assert _stable_trace(a) == _stable_trace(b)
 
 
 def test_graph_preserves_ambiguous_candidates_and_traverses_one_hop(tmp_path):

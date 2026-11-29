@@ -14,6 +14,7 @@ ANCHOR_VERSION = "fts5-bm25-surface-anchor-v1"
 GRAPH_POLICY = "associative-v1"
 SEMANTIC_POLICY = "semantic-v1"
 COMBINED_POLICY = "combined-v1"
+PROTECTED_POLICY = "combined-bm25-protected-v1"
 ADJACENCY_CONTROL = "anchors-adjacency-control-v1"
 SEMANTIC_CONTROL = "semantic-adjacency-control-v1"
 POLICIES = (
@@ -24,9 +25,10 @@ POLICIES = (
     COMBINED_POLICY,
     ADJACENCY_CONTROL,
     SEMANTIC_CONTROL,
+    PROTECTED_POLICY,
 )
-GRAPH_POLICIES = (GRAPH_POLICY, COMBINED_POLICY)
-SEMANTIC_POLICIES = (SEMANTIC_POLICY, COMBINED_POLICY, SEMANTIC_CONTROL)
+GRAPH_POLICIES = (GRAPH_POLICY, COMBINED_POLICY, PROTECTED_POLICY)
+SEMANTIC_POLICIES = (SEMANTIC_POLICY, COMBINED_POLICY, SEMANTIC_CONTROL, PROTECTED_POLICY)
 ANCHOR_LIMIT = 2
 ANCHOR_CANDIDATE_CAP = 4
 STOP_WORDS = frozenset(
@@ -52,6 +54,8 @@ class RetrievalConfig:
             raise ValueError("Expansion limits must be nonnegative and context budget positive.")
         if self.policy not in POLICIES:
             raise ValueError("Unknown retrieval policy.")
+        if self.policy == PROTECTED_POLICY and (self.top_k > 2 or self.max_context_chars > 6000):
+            raise ValueError("Protected Combined allows at most two seeds and 6,000 characters.")
 
 
 @dataclass(frozen=True)
@@ -254,7 +258,13 @@ def expand_dialogue(db: sqlite3.Connection, seed: Source, config: RetrievalConfi
     return Bundle(seed, tuple(expansions), tuple(limited))
 
 
-def retrieve(db: sqlite3.Connection, question: Message, config: RetrievalConfig) -> Retrieval:
+def retrieve(
+    db: sqlite3.Connection,
+    question: Message,
+    config: RetrievalConfig,
+    *,
+    profile: dict | None = None,
+) -> Retrieval:
     if config.policy not in (VERSION, ANCHOR_VERSION):
         raise ValueError("Use retrieve_for_policy to run experimental retrieval.")
     if db.execute("SELECT 1 FROM messages WHERE id = ?", (question.id,)).fetchone():
@@ -268,8 +278,14 @@ def retrieve(db: sqlite3.Connection, question: Message, config: RetrievalConfig)
         start = perf_counter_ns()
         anchor_paths, anchor_state, anchor_limit_saturated = _anchor_candidates(db, question.text)
         anchor_work_ms = (perf_counter_ns() - start) / 1_000_000
+    decision_start = perf_counter_ns() if profile is not None else 0
     selected, anchor_id = _merge_seeds(candidates, anchor_paths, config.top_k)
+    if profile is not None:
+        expansion_start = perf_counter_ns()
+        profile["seed_selection_ms"] = (expansion_start - decision_start) / 1e6
     bundles = [expand_dialogue(db, candidate.source, config) for candidate in selected]
+    if profile is not None:
+        profile["structural_expansion_ms"] = (perf_counter_ns() - expansion_start) / 1e6
     empty_reason = None if selected else "no_lexical_matches" if terms else "no_search_terms"
     return Retrieval(
         terms,

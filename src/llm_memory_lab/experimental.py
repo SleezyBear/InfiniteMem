@@ -10,6 +10,7 @@ from .memory import (
     ADJACENCY_CONTROL,
     ANCHOR_VERSION,
     GRAPH_POLICIES,
+    PROTECTED_POLICY,
     SEMANTIC_CONTROL,
     SEMANTIC_POLICIES,
     VERSION,
@@ -95,8 +96,13 @@ def _semantic(db: sqlite3.Connection, question: str, encoder: Encoder) -> Candid
 
 
 def _semantic_seeds(
-    db: sqlite3.Connection, current: Retrieval, semantic: CandidatePath, config: RetrievalConfig
+    db: sqlite3.Connection,
+    current: Retrieval,
+    semantic: CandidatePath,
+    config: RetrievalConfig,
+    profile: dict | None = None,
 ) -> tuple[list[Bundle], tuple[str, ...]]:
+    start = perf_counter_ns() if profile is not None else 0
     ranked = [bundle.seed for bundle in current.bundles]
     anchored = {
         path.candidates[0].source.message.id for path in current.anchor_paths if path.candidates
@@ -118,9 +124,43 @@ def _semantic_seeds(
         chosen.extend(seed for seed in ranked if seed not in chosen)
     chosen = chosen[: config.top_k]
     original = {bundle.seed.sequence: bundle for bundle in current.bundles}
-    return [
-        original.get(seed.sequence) or expand_dialogue(db, seed, config) for seed in chosen
-    ], via_semantic
+    if profile is not None:
+        expanding = perf_counter_ns()
+        profile["seed_selection_ms"] += (expanding - start) / 1e6
+    bundles = [original.get(seed.sequence) or expand_dialogue(db, seed, config) for seed in chosen]
+    if profile is not None:
+        profile["structural_expansion_ms"] += (perf_counter_ns() - expanding) / 1e6
+    return bundles, via_semantic
+
+
+def _protect_broad(
+    db: sqlite3.Connection,
+    current: Retrieval,
+    bundles: list[Bundle],
+    semantic_ids: tuple[str, ...],
+    config: RetrievalConfig,
+    profile: dict | None = None,
+) -> tuple[list[Bundle], tuple[str, ...]]:
+    start = perf_counter_ns() if profile is not None else 0
+    broad = current.candidates[0].source if current.candidates else None
+    if broad is None or any(bundle.seed.sequence == broad.sequence for bundle in bundles):
+        if profile is not None:
+            profile["seed_selection_ms"] += (perf_counter_ns() - start) / 1e6
+        return bundles, semantic_ids
+    retained = bundles[: config.top_k - 1]
+    expanded = next(
+        (bundle for bundle in current.bundles if bundle.seed.sequence == broad.sequence), None
+    )
+    semantic_ids = tuple(
+        bundle.seed.message.id for bundle in retained if bundle.seed.message.id in semantic_ids
+    )
+    if profile is not None:
+        expanding = perf_counter_ns()
+        profile["seed_selection_ms"] += (expanding - start) / 1e6
+    result = [expanded or expand_dialogue(db, broad, config), *retained]
+    if profile is not None:
+        profile["structural_expansion_ms"] += (perf_counter_ns() - expanding) / 1e6
+    return result, semantic_ids
 
 
 def _graph_choices(db: sqlite3.Connection, seed: Source) -> list[Expansion]:
@@ -210,9 +250,13 @@ def retrieve_for_policy(
     question: Message,
     config: RetrievalConfig,
     indexes: DerivedIndexes | None,
+    *,
+    profile: dict | None = None,
 ) -> Retrieval:
     legacy = config.policy in (VERSION, ANCHOR_VERSION)
-    result = retrieve(db, question, config if legacy else replace(config, policy=ANCHOR_VERSION))
+    result = retrieve(
+        db, question, config if legacy else replace(config, policy=ANCHOR_VERSION), profile=profile
+    )
     if legacy:
         return result
     needs_index = config.policy in (*GRAPH_POLICIES, *SEMANTIC_POLICIES)
@@ -226,7 +270,11 @@ def retrieve_for_policy(
         start = perf_counter_ns()
         path = _semantic(db, question.text, indexes.encoder)
         elapsed = (perf_counter_ns() - start) / 1_000_000
-        bundles, semantic_ids = _semantic_seeds(db, result, path, config)
+        bundles, semantic_ids = _semantic_seeds(db, result, path, config, profile)
+        if config.policy == PROTECTED_POLICY:
+            bundles, semantic_ids = _protect_broad(
+                db, result, bundles, semantic_ids, config, profile
+            )
         result = replace(
             result,
             bundles=bundles,
