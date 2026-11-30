@@ -201,3 +201,184 @@ Four tests cover whole ties, dependencies, graph target replacement, randomized 
 The next experiment should compare admission calibration and the weak-vote fusion ablation separately on the frozen Set A development families. Freeze the evaluation plan and decision rules before using held-out families. Report paired recall and dependency losses first, then direct and expanded volume, packing, and the 250 MB resource target. The strict no-memory cohort needs a separately designed validation question because top-score overlap prevents interpreting its measured AUC as a safe activation rule.
 
 The measured ceiling uses evaluator labels and does not define an operational selector. Packed curves are sampled at the documented points, plus the operational and earliest complete prefix, and can be non-monotonic. External unlabelled sources remain unjudged. Repeated synthetic distractors and the three- or four-message strict histories constrain the generality of the findings. The historical failure-analysis command keeps its original digest requirement. Its missing output was not needed for this diagnosis.
+
+## Experimental phase — adaptive admission and weak-vote fusion
+
+The control uses the frozen individual-channel weighted calibrated score at a cutoff of `0.2`. A changes admission while keeping that score. B changes weak-vote fusion while keeping the cutoff. C combines A and B. The independent-threshold reference is the original Checkpoint 2 combined graph policy carried forward as the unfiltered Checkpoint 3 policy. Its source union and evidence groups were checked against both archives.
+
+### Rules and freeze
+
+The diagnostic oracle made whole-score-tie prefixes an appropriate calibration target. Its 172 direct sources across the matched large cohort imply considerable headroom, even with a strict recall gate. A global gap can occur above weak witnesses or between evidence groups. The adaptive rule therefore requires local evidence of repetition before excluding a suffix. It visits eligible fused-score blocks in descending order. The block must have a nonempty higher-scored head, contain only semantic votes, and contain repeated identical raw cosine scores. A triggers before the first block whose width relative to the head and whose modal cosine share both meet the frozen thresholds. It excludes the entire block and suffix. Without a qualifying block it falls back to `0.2`. Neither the rule nor the correction uses evaluation labels on a query.
+
+The development grid crosses block-to-head width ratios `1`, `4`, `16`, and `64` with modal raw-cosine shares `0.25`, `0.5`, and `1.0`. The development filter rejects any setting with an incomplete evidence set or broken dependency on a triggered case. Among the eligible settings it minimizes pooled expanded volume at 25,000 messages, then pooled expanded volume across development, with ties favoring larger width ratios and repeat shares. The archived oracle is used to judge these prefixes. The selected prefix is then evaluated with the actual graph extender and 6,000-character whole-bundle assembly.
+
+B promotes an otherwise below-cutoff candidate to its calibrated semantic vote only when the semantic vote qualifies, BM25 is on the lowest calibrated lexical plateau, and there is no anchor. In the five diagnosed cases, a lexical vote of `0.1090416092` with weight `0.2886841599` brought a semantic vote of `0.5106647886` with weight `0.0837841146` down to a fused `0.1993839143`. Missing lexical votes already leave the semantic vote intact. Stronger lexical votes, below-cutoff semantic votes, and anchor-bearing scores keep their frozen treatment. The development scalar control selects a cutoff on the unchanged fused scores to match B's total admitted volume as closely as a whole tie allows, with ties favoring proximity to `0.2`, then the higher cutoff. Comparing B with this scalar control distinguishes membership and ordering effects from score-scale changes.
+
+The existing Set A assignments preserve family, shared history, source and participant grouping, including matched variants. Development and internal validation use the fixed assignments from the reconstruction plan. Earlier iterations already examined Set A extensively, so its internal validation provides limited evidence of generalization. The independent population remains sealed.
+
+The preregistered large-history gate requires at least 80% pooled reductions in both direct and expanded volume, allowing a wide margin below the diagnostic oracle. Every policy must retain each pre-packing group the control supplies and introduce zero new broken dependencies. The packed gate treats each group packed by the control as feasible at the existing budget, so a loss on any case fails the gate. Fresh engine checks use a 250 MB target and a 500 MB maximum observed peak. The rules, code digests, selected values, scale control, and decision criteria are recorded in `outputs/iteration10-experiment/freeze.json` before internal validation.
+
+| Frozen fold | Cases | Synthetic | RUMBA | LUFY | ConvoMem | Crowding variants per size | Matched large families |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Development | 4,253 | 3,213 | 413 | 199 | 428 | 196 | 40 |
+| Internal validation | 1,837 | 1,486 | 134 | 145 | 72 | 104 | 11 |
+
+The development grid checked 4,253 archived whole-tie curves in 221.3 seconds. All 12 grid points cleared the triggered-case group and dependency checks. The cells below give the number of triggered development cases. For each repeat share, the 25,000-message results were invariant across the width ratios.
+
+| Width ratio | Modal share 0.25 | Modal share 0.5 | Modal share 1.0 |
+| ---: | ---: | ---: | ---: |
+| **1** | **668** | 204 | 29 |
+| 4 | 548 | 157 | 15 |
+| 16 | 350 | 83 | 6 |
+| 64 | 171 | 36 | 6 |
+| Development 25k direct sources | **100,134** | 462,573 | 520,908 |
+| Development 25k expanded sources | **100,151** | 625,058 | 791,708 |
+
+Width `1` and share `0.25` won on overall expanded volume after the large-history tie across width ratios. The volume-matched scalar cutoff was `0.19938391427015173`. It admits exactly **948,197** development sources, matching B, compared with **848,304** under the frozen control.
+
+### Development result and scalar calibration control
+
+| Development policy | Direct | Expanded | Pre-packing groups / 15,143 | Packed groups / 15,143 | Packed gains / losses vs. control | Complete packed queries / 3,723 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Control | 848,304 | 1,328,649 | 15,137 | 14,771 | 0 / 0 | 3,404 |
+| A | 284,231 | 374,376 | 15,137 | 14,807 | 36 / 0 | 3,440 |
+| B | 948,197 | 1,399,869 | 15,142 | 14,573 | 4 / 202 | 3,252 |
+| C | 384,124 | 445,596 | 15,142 | 14,609 | 40 / 202 | 3,288 |
+| Independent thresholds | 1,506,063 | 1,714,929 | 15,143 | 14,697 | 160 / 234 | 3,343 |
+| Scalar-matched control | 948,197 | 1,399,869 | 15,142 | 14,769 | 1 / 3 | 3,402 |
+
+B and the scalar control admitted identical seed sets in **4,253/4,253** cases. Both recovered the same five pre-packing groups. B's higher placement of promoted seeds changed which whole bundles the assembler packed, with 202 lost groups versus three from the scalar control. The additional B losses affected primarily the synthetic crowding variants and also LUFY. C recovered A's 36 additional packed groups while retaining B's 202 losses. This is a direct failure of the paired packed-evidence gate despite the improved pre-packing recall.
+
+For example, case `0a4ca7da8775c8472794469387f9bed1 / similar-500` had all five groups before packing with every policy. The control packed all five. B moved two required direct sources from ranks 4 and 5 to ranks 379 and 380, packed 14 explicitly irrelevant sources instead of 12, and lost groups 0 and 1. C made the same changes. The scalar control admitted the same 505 sources as B and packed all five groups.
+
+### Previously missed groups
+
+All six belonged to development. The table records recovery of the original missing group before and after packing. A retained the control outcome on all six. B and C had identical outcomes on these cases. Exact group changes for every policy and case, including the supporting archived scores for these misses, are in `evidence-changes.json`.
+
+| Case | Group | Control → B direct | B/C pre-packing | B/C packed | Scalar packed | Independent packed |
+| --- | ---: | ---: | --- | --- | --- | --- |
+| Synthetic `1199dd18e6a2ed6714623d453840fde8 / paraphrase-0` | 0 | 1 → 3 | Recovered | Recovered | Recovered | Recovered |
+| RUMBA `cc6e45c51bf3c5cf7cc2b32b2db9b943` | 0 | 112 → 189 | Recovered | Missed | Missed | Missed |
+| LUFY `8628871bbdacecc34ee387af2391820a` | 0 | 30 → 84 | Recovered | Recovered | Missed | Recovered |
+| ConvoMem `0ec1b2a630a0c3381fad3afa5c3701e3` | 1 | 76 → 107 | Recovered | Missed | Missed | Missed |
+| ConvoMem `09d4a4569f06f07c50d7a2936397623f` | 1 | 43 → 62 | Recovered | Missed | Missed | Recovered |
+| RUMBA `7f6d0a3ed18c58879fc40672b4891fa9` | 1 | 86 → 86 | Missed | Missed | Missed | Missed |
+
+The independent thresholds recovered the remaining RUMBA group before packing with 209 direct seeds. Each principal configuration still admitted 86. The four support turns occupy raw-cosine ranks 60, 95, 183, and 190 within the 194-member `0.1772012987` fused tie. Under the frozen whole-tie ranking the first complete prefix still requires 280 direct sources. The tie remains below `0.2` under both proposed mechanisms. Raw ordering within that tie puts the first direct support 60 positions down.
+
+### Internal validation and complete Set A
+
+| Internal validation policy | Pre-packing groups / 7,304 | Packed groups / 7,304 | Complete packed queries / 1,738 | New packed gains / losses |
+| --- | ---: | ---: | ---: | ---: |
+| Control | 7,304 | 7,206 | 1,651 | 0 / 0 |
+| A | 7,304 | 7,220 | 1,665 | 14 / 0 |
+| B | 7,304 | 7,113 | 1,579 | 3 / 96 |
+| C | 7,304 | 7,127 | 1,593 | 17 / 96 |
+| Independent thresholds | 7,304 | 7,177 | 1,614 | 56 / 85 |
+
+| Full Set A policy | Pre-packing groups / 22,447 | Packed groups / 22,447 | Complete queries pre-packing / packed, of 5,461 | New pre-packing gains / losses | New packed gains / losses |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Control | 22,441 | 21,977 | 5,455 / 5,055 | 0 / 0 | 0 / 0 |
+| A | 22,441 | 22,027 | 5,455 / 5,105 | 0 / 0 | 50 / 0 |
+| B | 22,446 | 21,686 | 5,460 / 4,831 | 5 / 0 | 7 / 298 |
+| C | 22,446 | 21,736 | 5,460 / 4,881 | 5 / 0 | 57 / 298 |
+| Independent thresholds | 22,447 | 21,874 | 5,461 / 4,957 | 6 / 0 | 216 / 319 |
+
+There were zero newly broken dependencies before or after packing for all policies in both folds. B, C, and the independent reference restored the one broken dependency present in the control. A's 50 packed gains were synthetic. B and C lost 275 synthetic, 22 LUFY, and one RUMBA packed groups relative to the control. Their two ConvoMem recoveries were pre-packing only. These comparisons count paired group gains and losses separately even when one case has both.
+
+| Full Set A policy | Direct | Additional adjacency | Additional graph | Expanded | Packed sources | Explicitly irrelevant direct / expanded / packed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Control | 1,148,221 | 616,918 | 1,284 | 1,766,423 | 72,261 | 987,493 / 1,518,763 / 31,539 |
+| A | 447,107 | 131,940 | 1,284 | 580,331 | 56,435 | 286,640 / 332,671 / 15,663 |
+| B | 1,294,055 | 568,733 | 1,189 | 1,863,977 | 76,572 | 1,119,385 / 1,605,999 / 36,492 |
+| C | 592,941 | 83,755 | 1,189 | 677,885 | 60,746 | 418,532 / 419,907 / 20,616 |
+| Independent thresholds | 2,060,109 | 246,206 | 551 | 2,306,866 | 81,525 | 1,748,407 / 1,945,139 / 41,218 |
+
+Source counts are unique within a query and summed across cases. The adjacency column counts additional structural sources reached by adjacency. The synthetic and external annotations leave the external unlabelled sources unjudged. Summed serialized context characters, including the query shell, were **514,246,559 / 24,001,060** unrestricted/packed for the control, **249,884,485 / 20,505,039** for A, **550,043,019 / 25,542,355** for B, **285,680,945 / 22,046,334** for C, and **707,881,029 / 26,597,641** for independent thresholds.
+
+Across the 300 `similar-500` cases, the control and A packed 1,507 of 1,523 groups. B and C packed 1,409, with 103 losses and five gains. The number of missing packed groups with an explicit irrelevance witness rose from 16 for the control and A to 114 for B and C. The evaluator tracked witness presence on the same `similar-500` inventory. These are crowding counts at the existing 6,000-character budget.
+
+### Matched history growth and the oracle
+
+The table lists direct / expanded source totals for the same 51 families at each size. B matched the control volumes in this cohort. C matched A. At 25,000 messages all five policies had 196 groups before packing. A and C packed all 196. The control and B packed 191, and independent thresholds packed 188.
+
+| Messages | Control and B | A and C | Independent thresholds | Whole-tie oracle |
+| ---: | ---: | ---: | ---: | ---: |
+| 250 | 7,104 / 10,639 | 2,156 / 2,177 | 11,316 / 12,748 | 172 / 212 |
+| 2,500 | 70,295 / 106,075 | 17,664 / 17,685 | 112,941 / 127,497 | 172 / 212 |
+| 25,000 | 702,170 / 1,060,451 | 175,164 / 175,185 | 1,129,191 / 1,274,997 | 172 / 212 |
+
+Each cell below gives direct and expanded **median / P95 / max**. P95 uses the nearest-rank convention. The per-family artifact `growth-families.json` records both counts for every policy and oracle at all three sizes for all 51 families. `summary.json` also includes the larger inventories of 101 families at 250 and 2,500 messages and distributions over all 6,090 cases.
+
+| Messages | Control and B, direct · expanded | A and C, direct · expanded | Independent, direct · expanded | Oracle, direct · expanded |
+| ---: | --- | --- | --- | --- |
+| 250 | 130 / 250 / 250 · 250 / 250 / 250 | 3 / 250 / 250 · 3 / 250 / 250 | 250 / 250 / 250 · 250 / 250 / 250 | 2 / 11 / 12 · 3 / 12 / 12 |
+| 2,500 | 1,256 / 2,500 / 2,500 · 2,500 / 2,500 / 2,500 | 3 / 2,500 / 2,500 · 3 / 2,500 / 2,500 | 2,500 / 2,500 / 2,500 · 2,500 / 2,500 / 2,500 | 2 / 11 / 12 · 3 / 12 / 12 |
+| 25,000 | 12,506 / 25,000 / 25,000 · 25,000 / 25,000 / 25,000 | 3 / 25,000 / 25,000 · 3 / 25,000 / 25,000 | 25,000 / 25,000 / 25,000 · 25,000 / 25,000 / 25,000 | 2 / 11 / 12 · 3 / 12 / 12 |
+
+| 25,000-message scope | Control direct / expanded | A and C direct / expanded | Direct reduction | Expanded reduction |
+| --- | ---: | ---: | ---: | ---: |
+| Development, 40 families | 533,404 / 826,072 | 100,134 / 100,151 | 81.23% | 87.88% |
+| Internal validation, 11 families | 168,766 / 234,379 | 75,030 / 75,034 | 55.54% | 67.99% |
+| All 51 families | 702,170 / 1,060,451 | 175,164 / 175,185 | 75.05% | 83.48% |
+
+The adaptive rule left **seven** matched 25,000-message histories with 25,000 direct admissions each, four in development and three in internal validation. This left the median at three and both tail statistics at 25,000. Across the full population A reduced direct admissions by **61.06%** and expanded volume by **67.15%**. The 5,461-query evaluator-only ceiling remains 68,535 expanded sources for full pre-packing recall and 22,117 packed groups at those prefixes. A used 580,331 across all cases and left the same six pre-packing groups unrecovered. The repeated synthetic distractors account for much of the measured improvement.
+
+All seven fallbacks had the expected large semantic-only block. The largest repeated raw-cosine count was just below 25% in each block. For example, `191ecf8f01396e5bd3364abbb7b5bfd0` had 6,246 matches in a block of 24,988. The rule kept the complete block. A cutoff just below that observed fraction would be a new setting and would require a new evaluation.
+
+### Strict no-memory activation
+
+Every principal policy and the independent reference activated all **333/333** strict no-memory cases, including **283/283** development and **50/50** internal-validation families. The control and A admitted 651 direct sources and expanded and packed 999. B and C admitted 1,298 and expanded and packed 1,299. Independent thresholds admitted and packed 1,299. The negative cases and legitimate short implicit-memory cases remain indistinguishable to this admission rule at the activation level.
+
+### Resource measurements and parity
+
+The four principal policies used the archived original candidate channels and reused one rebuilt graph store per case for expansion and packing. The control matched the frozen Iteration 9 results in all **6,090** cases. A also matched the diagnostic prefix prediction for expanded volume, pre-packing group count, and dependency count in every case. The initial replay produced all 3,213 synthetic development receipts before the sandbox denied access to the local RUMBA file. Resumption with normal profile access authenticated those receipts and completed the 1,040 remaining development cases in **138.60 s**. The initial replay took approximately **10 min 34 s** through the last synthetic receipt. Internal validation completed in **329.52 s**.
+
+| Measurement | Observed result |
+| --- | ---: |
+| Graph-only preparation, all cases, median / P95 / max | 5.80 / 57.41 / 6,619.77 ms |
+| Graph-only preparation, 25,000 messages, median / P95 / max | 3,295.33 / 6,319.31 / 6,619.77 ms |
+| Graph replay peak working set, highest observed process | 151.48 MB |
+| Fresh full engine peak, high-volume profiles | 217.50 MB |
+| Fresh full engine peak, triggered profiles | 209.62 MB |
+| Fresh full engine preparation at 25,000 messages, observed range | 7.58–10.15 s |
+| Fresh full engine SQLite logical size, largest observed store | 124.28 MB |
+| Retained full-population case receipt size | 22.09 MB |
+
+The fresh check rebuilt lexical, semantic and graph indexes for nine cases with the pinned CPU model. Six cases covered two high-admission families at the three history sizes. Three more exercised changes from the frozen rules, including the synthetic weak-vote miss and one 25,000-message case with a large adaptive reduction from each fold. All **36/36** principal-policy outcomes matched their archived-channel replay counterparts. Fresh preparation is serial and includes encoder construction. The first 250-message profile took 20.41 s on cold startup. There were no fresh samples for the external corpora. The measured RAM values are process peaks across sequential policy evaluations, and the storage figure for SQLite is its logical page size with no allowance for temporary companions.
+
+In the triggered 25,000-message development replay, A reduced the direct and expanded counts from 25,000 to eight and expansion wall time from 3,284.11 to 1.21 ms. The triggered validation replay reduced 18,752 direct and 25,000 expanded sources to one and two, respectively. Expansion took 2,579.90 ms under the control and 0.36 ms under A. Model and index preparation remained common across the configurations.
+
+### Acceptance decision
+
+**Retain the frozen experimental control.** A cleared the paired evidence and dependency gates and packed 50 additional groups. Its 55.54% direct and 67.99% expanded reductions in the 25,000-message validation cohort fell below the preregistered 80% requirements. B recovered five previously missing pre-packing groups, left the large-history volumes unchanged, and lost 298 control-packed groups. C shared A's large-history result and B's 298 packed losses. Fresh profiles stayed below both memory limits. The production two-seed BM25 configuration and original assembly remain in effect.
+
+A future authorized experiment should test whether repeated-score statistics remain predictive on more varied long histories and report sensitivity to the block classifier near its repetition threshold. Evaluate rescue admission separately from rank promotion, since the matched scalar control isolated substantial packing regressions from the latter. Treat strict no-memory activation and the remaining RUMBA plateau as separate open problems. Set A's earlier exposure limits the generalization claim even for the configurations that preserved recall.
+
+All 90 tests passed, including the existing 85 and five new regression tests. Ruff lint and formatting, dependency verification, Git hygiene, and the opaque hash and inventory verification of all 5,406 reconstructed ciphertexts passed. The original population pins authenticated when loading the experiment.
+
+### Reproduction
+
+Run from the repository root with the pinned inputs in their original locations and a fresh `outputs/iteration10-experiment` directory for development selection. After the freeze is created, resume an interrupted fold with its replay command. Saved cases must match the freeze digest. The experiment writes its summaries, matched-family volumes, group-level deltas, profiles, and logs to the ignored output directory.
+
+```powershell
+$python = '.\.venv\Scripts\python.exe'
+$git = 'C:\Program Files\Git\cmd\git.exe'
+& $python -m llm_memory_lab.iteration10 verify-seal
+& $python -m llm_memory_lab.iteration10_experiment develop
+& $python -m llm_memory_lab.iteration10_experiment dev
+& $python -m llm_memory_lab.iteration10_experiment validation
+& $python -m llm_memory_lab.iteration10_experiment profile
+& $python -m llm_memory_lab.iteration10_experiment_checks
+& $python -m llm_memory_lab.iteration10_experiment_report
+& $python -m pytest --basetemp outputs/iteration10-experiment/pytest-tmp
+& $python -m ruff check
+& $python -m ruff format --check
+& $python -m pip check
+& $git diff --check
+& $git diff --cached --name-only
+& $git ls-files --cached --ignored --exclude-standard
+& $git ls-files -- outputs/ datasets/ data/
+& $git check-ignore -v -- outputs/iteration10-experiment/freeze.json
+& $git status --short
+```
