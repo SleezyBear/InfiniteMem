@@ -27,6 +27,7 @@ def assemble_provenance(
     profile: dict | None = None,
     measure=None,
     retained: set[str] | None = None,
+    fallback_priority: list[tuple[str, str]] | None = None,
 ) -> Assembly:
     """On actual bundle omissions, pack seed exchanges before optional context."""
     start = perf_counter_ns() if profile is not None else 0
@@ -53,14 +54,16 @@ def assemble_provenance(
             replies[identity].append(parent)
             replies[parent].append(identity)
 
-    priority = [("seed_exchange", bundle.seed.message.id) for bundle in bundles]
-    for phase, graph in (("structural", False), ("graph", True)):
-        priority.extend(
-            (phase, link.source.message.id)
-            for bundle in bundles
-            for link in bundle.expansions
-            if bool(link.evidence) == graph
-        )
+    priority = fallback_priority
+    if priority is None:
+        priority = [("seed_exchange", bundle.seed.message.id) for bundle in bundles]
+        for phase, graph in (("structural", False), ("graph", True)):
+            priority.extend(
+                (phase, link.source.message.id)
+                for bundle in bundles
+                for link in bundle.expansions
+                if bool(link.evidence) == graph
+            )
     visited = set()
     accepted = {}
     evidence, payload = _serialize(question, accepted)
