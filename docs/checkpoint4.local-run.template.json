@@ -1,0 +1,17 @@
+﻿{
+  "schema": "checkpoint4-local-v1",
+  "run_id": "",
+  "custodian": "",
+  "custodian_sid": "",
+  "retrieval": "",
+  "retrieval_sid": "",
+  "development": "",
+  "control": "",
+  "source": "",
+  "runtime": "",
+  "scratch": "",
+  "vault": "",
+  "profile_sha256": "",
+  "datasets_manifest_sha256": "59a7f04f24719e1eaf3a11e3ee11427ba5384c57a8f6a05e8fa0ad35d74abdeb",
+  "adapter": {}
+}
