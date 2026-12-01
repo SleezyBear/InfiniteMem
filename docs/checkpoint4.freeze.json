@@ -1,0 +1,294 @@
+{
+  "phase": "preparation-only",
+  "policies": [
+    "production",
+    "control",
+    "compress",
+    "corrected"
+  ],
+  "budget_characters": 6000,
+  "production": {
+    "candidate_cap": 12,
+    "top_k": 2,
+    "adjacency_radius": 1,
+    "reply_limit": 2,
+    "max_context_chars": 6000,
+    "policy": "fts5-bm25-dialogue-v1"
+  },
+  "unified": {
+    "method": "calibrated-weighted",
+    "cutoff": 0.2
+  },
+  "compression": "Iteration 11 whole-tie duplicate-mass rule",
+  "rescue": "Iteration 12 appended weak-vote rescue in frozen fused score and sequence order",
+  "assembly": {
+    "production": "whole-bundle",
+    "control": "provenance-v1",
+    "compress": "provenance-v1",
+    "corrected": "tiered"
+  },
+  "historical_seal": "3a14f665bafe6af36636f2ea87ed871d8812a3e0d6da10a6fc074e1e884ccaad",
+  "reconstructed_seal": "c2994f81446d93da2c8ec93f6ab861f2599f5cdcc23f9d4cecbfc7d846f271d3",
+  "inventory_sha256": "0d6a76e95910469e8ad61e32da640e3c0f1735f2e27d15fcc9baac77bb5ed5c4",
+  "case_roster_sha256": "a871f4b2668c285c8fe817384d9ae0eb43ec51b5a7d1af81662441e5a3a699d9",
+  "population_pins": {
+    "checkpoint1/synthetic-plan.json": "289023e36445dadb750465a896c7d1790cdc1d4fca89bb4fa1e5b7e742f578c4",
+    "continuation/synthetic-amendment.json": "bde6c2b94337b6192398a6d7d87306cdbf353fda2e30085abd787768b811bfad",
+    "continuation/standalone-amendment.json": "4df9a915d40568ee8e2c5a1d731a1030142f8f1920bde3f15165ee44b4c01970",
+    "checkpoint1/conversational/external-plan.json": "24d8d997e4c41f1fc75b91d5a8fe99867a34fa25237850c70ec3d95849204f78",
+    "continuation/convomem-amendment.json": "ce391b870ea5df8ff22464757aad20967ba11a523055375726ce91e1eef338d1",
+    "checkpoint1/nolima-plan.json": "6b79c7448ff6d0b1eebaa070d468c6cd1ae55809a2524e1843ba4a8c35681f42"
+  },
+  "eligible_cases": {
+    "synthetic": 4715,
+    "rumba": 990,
+    "lufy": 136,
+    "convomem": 500,
+    "nolima": 116
+  },
+  "acceptance": {
+    "minimum_packed_gain_over_compression": 1,
+    "maximum_paired_group_loss": 0,
+    "maximum_new_broken_dependencies": 0,
+    "minimum_25000_direct_and_expanded_reduction": 0.8,
+    "maximum_median_paired_latency_ratio": 1.2,
+    "ram_target_bytes": 250000000,
+    "ram_hard_ceiling_bytes": 500000000
+  },
+  "implementation": {
+    "iteration14_manifest_sha256": "19105eea4a40ec7eef56e8bb846bd38afb684ce5fcb893cb6e794f74c42094ef",
+    "archive_pins": {
+      "freeze.json": "91ae6e30ddd928ff2bade391e8589599268bffbbd0a88fa833c7c8ea3c1cc1b6",
+      "protocol.json": "893f2de4a171dd8aadfc0dfd2e1e1620708012da01fedd074b550b48493852c5",
+      "summary.json": "b748fccf887c6a6004fe858ac2ddab5dbb816c02253975f28fd672960b89fe9e",
+      "no-memory.json": "b5acf43f516631cbd1a1623316bf6d64733278cf6407a6d673c2dd2c69b7d384",
+      "fresh.json": "74e592f1f108f18fec16a8c906f16ea3725961af5344eae7af94cb50c53bd033"
+    },
+    "calibration_sha256": "5ac0a5ec56e216e8a18c0985336820b3f499fe1296f84850dfc650098d42cc34",
+    "dependency_pins": {
+      "lock_sha256": {
+        "requirements.lock": "b5615e96e82b39f9c8fe1525d2ecb675a7d06c003d9307eaf59b275a9e182c4b",
+        "requirements-semantic.lock": "47ec373066362c4c9b726eac0e78a49797be3cb1d39c04e7b1df184ac4efa028"
+      },
+      "installed": {
+        "anyio": {
+          "version": "4.16.0",
+          "installed_record_sha256": "d6c613940db1d6ef141897e50dd4ee263136b8af8a3b6f5eb3d369ffb8e0659b"
+        },
+        "certifi": {
+          "version": "2026.11.20",
+          "installed_record_sha256": "e1864746af656b39c7ccfd466c2ee6ab2891908f9196c0e18b475baa5acda49e"
+        },
+        "colorama": {
+          "version": "0.4.6",
+          "installed_record_sha256": "b1e5530843f84c999abd1315d78c5ca92d0801991f1ea9b67f4faae44ad2c24d"
+        },
+        "h11": {
+          "version": "0.16.0",
+          "installed_record_sha256": "b28464054e85d391a1978112e72ce24d06194f188de7eba7e6652319aafffb02"
+        },
+        "httpcore": {
+          "version": "1.0.9",
+          "installed_record_sha256": "82d7bb78f0e26e8f875a09544b59a855833d52590add0b95be830b1f35ccb2b9"
+        },
+        "httpx": {
+          "version": "0.29.0",
+          "installed_record_sha256": "41d3891ca3f00dcb993c07cbb659c4145becd5a6b8308638497dadf153ed74f8"
+        },
+        "idna": {
+          "version": "3.20",
+          "installed_record_sha256": "4112294e2b5a8d2511a9434723b8bad5f5c07d4d3016f709a9c14b8d5f66a67f"
+        },
+        "iniconfig": {
+          "version": "2.3.1",
+          "installed_record_sha256": "27ac91b228cbc597bdf33df9fc64fecae8c8e49f28fb8f9c07bdef1abf7af623"
+        },
+        "packaging": {
+          "version": "26.4",
+          "installed_record_sha256": "c90aa74a1fb05371d11000432aa75ec9d1426517437ed9bcd0f0bb33f3e5ac20"
+        },
+        "pluggy": {
+          "version": "1.7.0",
+          "installed_record_sha256": "ef945115576066a376ae3debe2ca661d8234f5d370645a32ea7698ea31004ded"
+        },
+        "psutil": {
+          "version": "7.2.2",
+          "installed_record_sha256": "55fd2f55e72c18fd0017a0a033af4661d0227e339c5d772a40a29375e6f740d7"
+        },
+        "Pygments": {
+          "version": "2.21.0",
+          "installed_record_sha256": "5b1eebf83a9b7c7d846a9ed0f77ee4263ddd7ad78c0fe38e7d402c5fe1968ca0"
+        },
+        "pytest": {
+          "version": "9.2.0",
+          "installed_record_sha256": "2fc73319fe6bee6fe40350464da517073cfdd432f9b6af1ed299ebb9665daecf"
+        },
+        "python-dotenv": {
+          "version": "1.2.4",
+          "installed_record_sha256": "c84c6a146ef6837daa634057e15c791825cd326dc86cd2236981ce612c7d678e"
+        },
+        "ruff": {
+          "version": "0.17.6",
+          "installed_record_sha256": "0411fa4d365ff63872b8487da74ecca8c6f4b4a610052deefc15d102554e7adb"
+        },
+        "typing_extensions": {
+          "version": "4.16.0",
+          "installed_record_sha256": "9861cb1104df8ec0ce0e5de06999ed8540a156766893cf404a41e9adb275afff"
+        },
+        "click": {
+          "version": "8.5.1",
+          "installed_record_sha256": "60a698b6fffcfbeae93090aaf32390e808939105fa79eee7de6d872a5c5abab7"
+        },
+        "filelock": {
+          "version": "4.3.2",
+          "installed_record_sha256": "c366c45f8a03c218ca6780dbf2ab7c7480756cf7909a4f2fa4e9c217d9989840"
+        },
+        "flatbuffers": {
+          "version": "25.12.19",
+          "installed_record_sha256": "7ced0220c7592df5b72b146f346c83ab7a393f26fb8e32dac348d6f57a6a80aa"
+        },
+        "fsspec": {
+          "version": "2026.9.0",
+          "installed_record_sha256": "22f8addee02d2fc2e3004ec7a3062501b3b26bbb3e8f9314679a6a00f8cc2790"
+        },
+        "hf-xet": {
+          "version": "1.8.0",
+          "installed_record_sha256": "405b6917d070c53dd9d471177c1e9bebcdc8b20c6accc2c81e17d51df329fe98"
+        },
+        "httpcore2": {
+          "version": "2.16.2",
+          "installed_record_sha256": "eb2f38a04b9ba59b9969344130fb6ae20b32b90756104e9ca44f0b8b6abaa3ac"
+        },
+        "httpx2": {
+          "version": "2.16.2",
+          "installed_record_sha256": "5dee97bbeeab0ed5847ca14e0a06d3637d70fdd230ecbb4e5995977ecb256135"
+        },
+        "huggingface_hub": {
+          "version": "2.5.0",
+          "installed_record_sha256": "6dc2b802e964e1ed6483a9431e80e76fad469057fb68a0f567ee77e9b0705e71"
+        },
+        "numpy": {
+          "version": "2.5.5",
+          "installed_record_sha256": "b34216f0e810668d14637f115452681b65d768906532ad81aec8eb73f7b915b4"
+        },
+        "onnxruntime": {
+          "version": "1.32.0",
+          "installed_record_sha256": "d17e00837166695fa0e9eff360f96ed0ce70b37d79d92a6472e8db5676056d6a"
+        },
+        "protobuf": {
+          "version": "7.36.2",
+          "installed_record_sha256": "214307539bb83e7271913f5ca625d5a2ce9114fa2a1f508aa805521d508a2533"
+        },
+        "PyYAML": {
+          "version": "6.0.4",
+          "installed_record_sha256": "af8bb3dbd65ecc73880bc2baf852296ebdc6c1d114bf7bf5e62e13e35b7cafe7"
+        },
+        "tokenizers": {
+          "version": "0.23.3",
+          "installed_record_sha256": "a666e8b5a0fa05e280e5d23106a55a3772753e92fa6d6c7dc87ba039c3da07f3"
+        },
+        "tqdm": {
+          "version": "4.70.1",
+          "installed_record_sha256": "e087b2c319942be3fc228d0c28f9b94b978a4d82e259e5f6645ea0dce3ac0cec"
+        },
+        "truststore": {
+          "version": "0.10.5",
+          "installed_record_sha256": "10ea0cd76e67fd4743168527e7e83a5152bc55953cd73d28de4444dde423fcf2"
+        }
+      },
+      "native_onnx_dlls": {
+        "msvcp140.dll": "59d325227321d52b9a523ea401ce6787a5d59f78229a0ff3a6f124e5d3445685",
+        "msvcp140_1.dll": "1c6522f4d005539109aa040f063659704bfda94a224142f50942573cfbcf7ec9",
+        "onnxruntime.dll": "443c0065fcdba17618ddef05050308f4b471893c5c7da0337d6957c9073ad8a7",
+        "onnxruntime_providers_shared.dll": "b7ce00a1246473401b9b7fed2816852c1f9ecd70f2e68a136761c40d6523b712",
+        "vcruntime140.dll": "eb1ee979bf02324712346e5bdbfc59c785388bc50d18cc2688aae4b0734915a0",
+        "vcruntime140_1.dll": "a14b4a42a2c6df04d6d53a8340816023d953406f7f3d94996c7cab30c414ff63"
+      },
+      "python_version": "3.12.10",
+      "python_executable_sha256": "4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a",
+      "sqlite_version": "3.49.1",
+      "python_native": {
+        "python312.dll": "9a0e3435aaa680d868150f87ab3e388ad2eebc22f87e036155c7b4eda8cd2120",
+        "sqlite3.dll": "8daa45684bf6688fca28d956b2e8942f2fa98f656675ce68e6d61dd869848a7a"
+      }
+    },
+    "model_artifacts_sha256": {
+      "tokenizer.json": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037",
+      "sentence_bert_config.json": "fc1993fde0a95c24ec6c022539d41cf6e2f7c9721e5415d6fb6897472a9cd4b7",
+      "1_Pooling/config.json": "4be450dde3b0273bb9787637cfbd28fe04a7ba6ab9d36ac48e92b11e350ffc23",
+      "onnx/model_quint8_avx2.onnx": "b941bf19f1f1283680f449fa6a7336bb5600bdcd5f84d10ddc5cd72218a0fd21"
+    },
+    "implementation_sha256": {
+      "__init__.py": "c72b69c3b698f313e81b0a56b63330c5f8ac57ba9d37b6f5af3583948ff92f76",
+      "__main__.py": "aac82225f59af386b31e33a860842bb07d0668bf9f12f030d1dceb301b84026c",
+      "assembly.py": "2686b5a02b4c402a60ad60a5b72984c9a4f8654bb0d759f0f9b783479c0457e3",
+      "breadth.py": "378cd816f90eb21e293d3a89dfb780d321b88a1e18981603d9a30ba8d47bef4a",
+      "checkpoint4.py": "5995d295ce200d88a1388e366f937946a3976923bfdc2ad2773a44b9dd8d775f",
+      "checkpoint4_eval.py": "4114c5ca0d25b04af1937e4351ca9e44cac343712927fa25706c2e3afc416a2d",
+      "checkpoint4_inventory.py": "5f6a1e7f5a1d677e3fb1a3176105a3152c54ac416a945ee95fd9d180df17702f",
+      "config.py": "0b362565b2647d83500f7cf991a59e66633207770a38d31b50561c9e2f492f3f",
+      "derived.py": "2fd1e3126e2440eab1119e4295faacdcae3c98f0185c97e3a0e2f6cfd08783f6",
+      "experimental.py": "ce8e6970fd1e02db731961a8efc9400cc492083f30077db84977c4044b580524",
+      "external.py": "66abd95d0b0651f183f0276df91f18c04e0d3e72c16f4792509f56397f795352",
+      "external_data.py": "87cc4ec88b82d4eaa3e012a6355f1314e06eb1119867708050ce1a8a008f16b0",
+      "external_report.py": "6ecf1fd2060218755b57ccf0f302c3851f2f830656f82c91e4984d4b5b4884da",
+      "iteration10.py": "79ab03478686b6353724eac85c373f66953c153dffea0c67aa5a8a193b084174",
+      "iteration10_admission.py": "a21a6fd30cc86e96c3252f0f46458bc6032a867d969c26096324bbea3ddf870b",
+      "iteration10_experiment.py": "a8160c553ad5ffcfe866d62f388f9a0e28efda9acdc8c51718e7895a818cf7e1",
+      "iteration10_experiment_checks.py": "71bfb81e8261ccd508c1e325e36d32c786d61bf886274416528e4618edaafd0f",
+      "iteration10_experiment_report.py": "02c20085f6da232f5b8bb7b514b0b1ec49a1fc6ecdca91dd2a8da80722e6d627",
+      "iteration10_prefix.py": "ffcf86268d42d0ca96de75f5a81642a23c309a3dd8b0a25720a66710ee403ebd",
+      "iteration10_report.py": "0995ee6809999a2cfa1c83fbbd412133399742af123f632ceb2730653bfe9771",
+      "iteration11.py": "fed11f138fb77c9299045eab1bfd85237c92c25a827769d243af40f549a5bc17",
+      "iteration11_report.py": "1eac2785229ec8e2ef559fd510fe62eca5b9fdd2b7565e45b51a667b962d6d09",
+      "iteration11_rules.py": "f54304f3de001e46260bae58e440b89725f1b0cbf19d1f275949774b7e1c98ce",
+      "iteration12.py": "6aa8227c3882af6948bea68f1e24cd0897fcd528db060946a6374c27127612c8",
+      "iteration12_packing.py": "98172821c9efbf5d16bfa8a8f7d538505c9550787c5fbce27a9b43dc2399853c",
+      "iteration12_profile.py": "e0acd44bfffea19e86babb3db3c456ed9778811d578a5913aee8ff4574fbc633",
+      "iteration12_report.py": "db1c45d9447a3997021f353d76427b5b831c9843612f9617d44327645a8f2b08",
+      "iteration12_signals.py": "34fa4747c7b73698a2b7505134bcc5a4f0f31849417fe612d95a3f1a421a9981",
+      "iteration12_trace.py": "55f124d18b25efe6f07b99006604c01c21b2183a7da22a94fa712f8dbe0c7152",
+      "iteration13.py": "b1591a90519bdc8f35c261667aaba7fc7066dccb2946008d6e548b160344f6d7",
+      "iteration13_losses.py": "04ab0d03a73bd577e6cc82a300fe6f320e2d74c68050c687a9bea430fee236a8",
+      "iteration14.py": "88b865b6d15bf376d49b411d38306e6017fbffc2c08ecdac8349d7ad941683dd",
+      "iteration14_audit.py": "cd96814dc22201ddac3fd3dbdb49802cc63231da371421beb461462accdf8a7c",
+      "iteration14_priority.py": "288fed2217aa61ba18ef82e44880a042321a0348759281d736b9cf9b55512228",
+      "iteration14_profile.py": "f4561bf1f0c97cef6c92d68f7a1fdd119c60708c28ed110bc7f0afa039284c49",
+      "iteration14_report.py": "e83ffdc1f5bd3af6b61c1da885c5cd369a78c15077e05e10c5c26140adbe9be5",
+      "iteration3.py": "f246072ce2b98a84d2f7392c1982d0e10bb78a7c538409ead3233011acf0afad",
+      "iteration5.py": "4c9772cfe1666b06d4fe2b2245ef8a7cae4187ef5c5060d41fe3bf1a325ddcf4",
+      "iteration6.py": "94d839285f4351bd62f19163037fd4faa530a6e007b1c39a0cdc758ae52e8496",
+      "iteration7.py": "6da2ce3c7914c7b2d6157ac3e6a66568cb2c5ed7962e934b996573731bcbcf5e",
+      "iteration8.py": "fcb445ee55042588a31d7e1cbd1cee2113b93a2d438e2cb3dab3cfc26aa0b396",
+      "iteration8_checkpoint2.py": "6b549a412fc5fd850464dfd7c4d3c71438cda44eee21b8fb26549f066b53b6df",
+      "iteration8_checkpoint3.py": "8e63e47a0e499903e1c944fab46a1c6f7b0c1fa62b7e4cf3c377b1f9a5075849",
+      "iteration8_continue.py": "992100a37ca39ea98acc504a4f07f866023b492c995b87db2d83f1767c58cc22",
+      "iteration8_convomem.py": "6160f5c55066bea5dbf7390833e504ae0d6e140ed1ebd78001b160262ea738b0",
+      "iteration8_evidence_filter.py": "141cef28e3e678d4cbac74f4f3521bba8956e25f52f2f5ddc8fc5c230ce5b622",
+      "iteration8_evidence_report.py": "437f1091b07a2ab13ba4f5441ddcf8901796471f28b70da050c30b3724dbdc33",
+      "iteration8_existing.py": "b8170dcedd70f158a11f74494927169ebac354fc944ca0fe5c857c5aadf6e379",
+      "iteration8_external.py": "7db512cbc70eb567f9225eb3025207d49943efe35ba2971a27a92ab9195ceca1",
+      "iteration8_lexical_diagnostics.py": "2d07c149d3c5e9457d78dfecc8e5a642f4ea7717f5cbbb9fff42ce4a4f7b6e69",
+      "iteration8_nolima.py": "1f33710e97efdc351fb9aa64318d6912ac77e29966f7194316dbf1d4d184fe5e",
+      "iteration8_population.py": "a2c84d952ff27d548036ed3a3c652bbf03b0cf491623aa18f259be90451f9e95",
+      "iteration8_runner.py": "8420017aa2a370e1e11768e98c93638d38f6707a5dc555e5234071f4b7fa68c0",
+      "iteration8_standalone.py": "d18614e52c2535598490596532bbe5f134404914a4f3075b6c7af1c88faacaaa",
+      "iteration8_threshold_eval.py": "98c266e05008882ce2e6cabfcfcb256f83cb591ba1c3dc33a436bfd75cb7edce",
+      "iteration8_threshold_report.py": "8b6cee01e9571ab24ad85d16146383705c1104fcf37f58ffe3e7160898ae647c",
+      "iteration8_thresholds.py": "4db2ae148c3012d18cdffb844992cb749ccb84043c5b6fd676903e37a75de16d",
+      "iteration9.py": "b58270301a1f9b235be820f52d7ec47c6ee394abf82effc54629387f0a1a1d80",
+      "iteration9_context.py": "c0a5d8234b61bbc64e9e1625c915689bedcf021576800258217984729be30073",
+      "iteration9_eval.py": "d290b062004f57716fd0b06d5a7fecb7590a00548d3c5356667f399b5301b8e0",
+      "iteration9_report.py": "5f077cd53e375cf2cf709cfc3b9c7e21993a4c2d95c674b11247118323b49a00",
+      "iteration9_scoring.py": "1d0294c5d9568a52fcd16699d154c52816ec37421d925bb82c2983d5bf489a96",
+      "lifecycle.py": "84590e0caa6a0ae07b1c521257fef709c4e001b614c9cc95435dfe640db6b6ad",
+      "lm_studio.py": "5b0af72f1b3f6b57b4ddb51129f28b550f1ac1d2577c7bd98acb16587d2f917e",
+      "memory.py": "3b99762d66d1afa430790354c96922fdee4f5c2650e22a51a3a66b1eb33e3f48",
+      "replay.py": "5103479a32a9b151ed35e67771c5b6981974767f3f43ec31ee36115a69fb3753",
+      "resource_bench.py": "2ef5c0fc63fc64c542b6f03aca6b1933e197e0f9df7ad646f4581b10c8d71e84",
+      "retrieval_diagnostics.py": "3a647d789c4f56c62576a8fd0a0d9f98a3e439a084926eeaf3f8b056e778f3dd",
+      "semantic.py": "222f011fbcbb94aaa29986c31143a655f87a47b7e3b7de8fac2fdbaac8ebaf1b",
+      "store.py": "05cf2ee815ca7687bbbb29ef5da8826d7c3c5d4ff759a2eadb294908b64ba96e"
+    }
+  }
+}

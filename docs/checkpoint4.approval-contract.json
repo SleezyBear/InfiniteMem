@@ -1,0 +1,35 @@
+{
+  "schema": "checkpoint4-custody-proposal-v1",
+  "status": "proposed-unimplemented-unauthorized",
+  "freeze_sha256": "855c3851ce7249b73f56c1faeab432c607360adb4173baf6a41f1df4b40712db",
+  "calibration_selection_sha256": "5ac0a5ec56e216e8a18c0985336820b3f499fe1296f84850dfc650098d42cc34",
+  "inventory_sha256": "0d6a76e95910469e8ad61e32da640e3c0f1735f2e27d15fcc9baac77bb5ed5c4",
+  "case_roster_sha256": "a871f4b2668c285c8fe817384d9ae0eb43ec51b5a7d1af81662441e5a3a699d9",
+  "closure_sha256": "49f4b58ef97b9dec8146ca4436f6a2a2409dc5d892199f23a5d77a63256bc3a2",
+  "historical_seal_sha256": "3a14f665bafe6af36636f2ea87ed871d8812a3e0d6da10a6fc074e1e884ccaad",
+  "reconstructed_seal_sha256": "c2994f81446d93da2c8ec93f6ab861f2599f5cdcc23f9d4cecbfc7d846f271d3",
+  "cases": 6457,
+  "batches": 5406,
+  "policy_order": ["production", "control", "compress", "corrected"],
+  "reference_retention": ["control", "compress"],
+  "budget_characters": 6000,
+  "acceptance": {
+    "minimum_packed_gain_over_compression": 1,
+    "maximum_paired_group_loss": 0,
+    "maximum_new_broken_dependencies": 0,
+    "minimum_25000_direct_and_expanded_reduction": 0.8,
+    "maximum_median_paired_latency_ratio": 1.2,
+    "ram_target_bytes": 250000000,
+    "ram_hard_ceiling_bytes": 500000000
+  },
+  "profile_selection": {
+    "order": "ascending opaque keys by ordinal byte order",
+    "growth": {"family_count": 4, "history_messages": [250, 2500, 25000]},
+    "strict": {"eligible_family_count": 2, "case": "base"},
+    "conversational": {"sources": ["rumba", "lufy", "convomem"], "distinct_component_count_per_source": 2},
+    "documents": {"source": "nolima", "case_count": 2},
+    "expected_unique_cases": 22,
+    "profile_processes": 88
+  },
+  "states": ["preflight", "planned", "running", "profiled", "reconciled", "finalized"]
+}
