@@ -1,0 +1,461 @@
+[
+  {
+    "id": "vendor-choice",
+    "fold": "dev",
+    "kind": "person",
+    "question": "Which vendor did Nadia choose?",
+    "question_reply": null,
+    "messages": [
+      {
+        "id": "1",
+        "text": "Nadia chose the smaller supplier after their engineer called. We can put in the order when the quote arrives.",
+        "expected": "match"
+      },
+      {
+        "id": "2",
+        "text": "Miles chose the national supplier. He asked me to hold the invoice until Friday.",
+        "expected": "other"
+      },
+      {
+        "id": "3",
+        "text": "Nadia and Miles chose a vendor. I didn't catch which one each picked.",
+        "expected": "unknown"
+      }
+    ],
+    "support": []
+  },
+  {
+    "id": "garage-van",
+    "fold": "dev",
+    "kind": "object",
+    "question": "Where was the red van parked?",
+    "question_reply": null,
+    "messages": [
+      {
+        "id": "1",
+        "text": "The blue van was parked at the east gate. The red van was parked behind the workshop.",
+        "expected": "match"
+      },
+      {
+        "id": "2",
+        "text": "The blue van was parked under the ramp because a driver needed it later.",
+        "expected": "other"
+      },
+      {
+        "id": "3",
+        "text": "We checked the red van. The blue van was parked in the wash bay.",
+        "expected": "other"
+      }
+    ],
+    "support": []
+  },
+  {
+    "id": "night-drill",
+    "fold": "dev",
+    "kind": "event",
+    "question": "Why did the pump stop during the night drill?",
+    "question_reply": null,
+    "messages": [
+      {
+        "id": "1",
+        "text": "The pump stopped because the operator hit the isolation switch during the night drill.",
+        "expected": "match"
+      },
+      {
+        "id": "2",
+        "text": "The pump stopped because the filter clogged during the morning drill.",
+        "expected": "other"
+      },
+      {
+        "id": "3",
+        "text": "The pump stopped because the battery ran down. I don't remember which drill that was.",
+        "expected": "unknown"
+      }
+    ],
+    "support": []
+  },
+  {
+    "id": "calendar-walk",
+    "fold": "dev",
+    "kind": "time",
+    "question": "Where was the test kit kept on 2025-04-14?",
+    "question_reply": null,
+    "messages": [
+      {
+        "id": "1",
+        "text": "The test kit was kept in the service annex on 2025-04-14.",
+        "expected": "match"
+      },
+      {
+        "id": "2",
+        "text": "The test kit was kept in the archive basement on 2025-05-02.",
+        "expected": "other"
+      },
+      {
+        "id": "3",
+        "text": "The test kit was kept in the boiler room.",
+        "expected": "unknown",
+        "timestamp": "2025-04-14T19:20:00"
+      }
+    ],
+    "support": []
+  },
+  {
+    "id": "indirect-bag",
+    "fold": "dev",
+    "kind": "indirect",
+    "question": "Where was it kept?",
+    "question_reply": "1",
+    "messages": [
+      {
+        "id": "1",
+        "text": "We are talking about the canvas bag. I borrowed it for the site visit last week.",
+        "expected": "unknown"
+      },
+      {
+        "id": "2",
+        "text": "It was kept behind the front desk until closing.",
+        "expected": "match",
+        "reply_to": "1"
+      },
+      {
+        "id": "3",
+        "text": "The leather bag was kept in the locker under the stairs.",
+        "expected": "other"
+      },
+      {
+        "id": "4",
+        "text": "Behind the front desk is my best guess.",
+        "expected": "unknown"
+      }
+    ],
+    "support": [
+      "1"
+    ]
+  },
+  {
+    "id": "switch-explanation",
+    "fold": "dev",
+    "kind": "support",
+    "question": "Why did the power switch move?",
+    "question_reply": null,
+    "messages": [
+      {
+        "id": "1",
+        "text": "We are talking about the power switch.",
+        "expected": "unknown"
+      },
+      {
+        "id": "2",
+        "text": "Because the original panel gets wet when the awning leaks.",
+        "expected": "match",
+        "reply_to": "1"
+      },
+      {
+        "id": "3",
+        "text": "The light switch moved because the old bracket was in the way.",
+        "expected": "other"
+      }
+    ],
+    "support": [
+      "1"
+    ]
+  },
+  {
+    "id": "two-presenters",
+    "fold": "dev",
+    "kind": "ambiguity",
+    "question": "Which instrument did Jo choose?",
+    "question_reply": null,
+    "messages": [
+      {
+        "id": "1",
+        "text": "Jo told Sasha she chose the cello after rehearsal.",
+        "expected": "unknown"
+      },
+      {
+        "id": "2",
+        "text": "Jo or Sasha chose the clarinet. One of them sent me the note.",
+        "expected": "unknown"
+      },
+      {
+        "id": "3",
+        "text": "Jo chose the viola, then took the case to the cleaner.",
+        "expected": "match"
+      }
+    ],
+    "support": []
+  },
+  {
+    "id": "unlinked-it",
+    "fold": "dev",
+    "kind": "ambiguity",
+    "question": "Where was it left?",
+    "question_reply": null,
+    "messages": [
+      {
+        "id": "1",
+        "text": "It was left behind the counter after lunch.",
+        "expected": "unknown"
+      },
+      {
+        "id": "2",
+        "text": "The paint tin was left near the loading door.",
+        "expected": "unknown"
+      }
+    ],
+    "support": []
+  },
+  {
+    "id": "related-topic",
+    "fold": "dev",
+    "kind": "topical",
+    "question": "Which book did Amina choose?",
+    "question_reply": null,
+    "messages": [
+      {
+        "id": "1",
+        "text": "Amina recommended different books. Priya chose the short story collection after discussing Amina's list.",
+        "expected": "other"
+      },
+      {
+        "id": "2",
+        "text": "Amina chose the thin one from the second shelf.",
+        "expected": "match"
+      },
+      {
+        "id": "3",
+        "text": "Amina mentioned both books. I can't tell which she chose.",
+        "expected": "unknown"
+      }
+    ],
+    "support": []
+  },
+  {
+    "id": "two-favourites",
+    "fold": "validation",
+    "kind": "person",
+    "question": "Which coffee does Rafael prefer?",
+    "question_reply": null,
+    "messages": [
+      {
+        "id": "1",
+        "text": "Rafael prefers the dark roast. Carla prefers decaf, so pick up both if you pass the shop.",
+        "expected": "match"
+      },
+      {
+        "id": "2",
+        "text": "Carla prefers the dark roast with breakfast.",
+        "expected": "other"
+      },
+      {
+        "id": "3",
+        "text": "Rafael told Carla she prefers the house blend.",
+        "expected": "unknown"
+      }
+    ],
+    "support": []
+  },
+  {
+    "id": "bicycle-racks",
+    "fold": "validation",
+    "kind": "object",
+    "question": "Where was the folding bike parked?",
+    "question_reply": null,
+    "messages": [
+      {
+        "id": "1",
+        "text": "The touring bike was parked by the kiosk. We still had the folding bike with us.",
+        "expected": "other"
+      },
+      {
+        "id": "2",
+        "text": "The folding bike was parked under the ramp near the entrance.",
+        "expected": "match"
+      },
+      {
+        "id": "3",
+        "text": "The bike was parked outside. The receipt doesn't say which one.",
+        "expected": "unknown"
+      }
+    ],
+    "support": []
+  },
+  {
+    "id": "two-rehearsals",
+    "fold": "validation",
+    "kind": "event",
+    "question": "Why did the projector stop during the school rehearsal?",
+    "question_reply": null,
+    "messages": [
+      {
+        "id": "1",
+        "text": "The projector stopped because we unplugged the cart during the school rehearsal.",
+        "expected": "match"
+      },
+      {
+        "id": "2",
+        "text": "The projector stopped because it overheated during the company rehearsal.",
+        "expected": "other"
+      },
+      {
+        "id": "3",
+        "text": "The projector stopped because the connector loosened. There were two rehearsals on that trip.",
+        "expected": "unknown"
+      }
+    ],
+    "support": []
+  },
+  {
+    "id": "office-calendar",
+    "fold": "validation",
+    "kind": "time",
+    "question": "Where was the audio recorder placed on 2025-01-19?",
+    "question_reply": null,
+    "messages": [
+      {
+        "id": "1",
+        "text": "The audio recorder was placed in the port office on 2025-01-19.",
+        "expected": "match"
+      },
+      {
+        "id": "2",
+        "text": "The audio recorder was placed at the library on 2025-01-12.",
+        "expected": "other"
+      },
+      {
+        "id": "3",
+        "text": "The audio recorder was placed at the exhibition desk the last day.",
+        "expected": "unknown",
+        "timestamp": "2025-01-19T09:00:00"
+      }
+    ],
+    "support": []
+  },
+  {
+    "id": "parcel-reply",
+    "fold": "validation",
+    "kind": "indirect",
+    "question": "Where was it placed?",
+    "question_reply": "1",
+    "messages": [
+      {
+        "id": "1",
+        "text": "This is about the parcel for the studio.",
+        "expected": "unknown"
+      },
+      {
+        "id": "2",
+        "text": "It was placed by the caretaker's desk. Ask at reception if they have moved it since.",
+        "expected": "match",
+        "reply_to": "1"
+      },
+      {
+        "id": "3",
+        "text": "It was placed in the local sorting bin.",
+        "expected": "unknown"
+      }
+    ],
+    "support": [
+      "1"
+    ]
+  },
+  {
+    "id": "heater-incident",
+    "fold": "validation",
+    "kind": "support",
+    "question": "Why did the hallway heater stop?",
+    "question_reply": null,
+    "messages": [
+      {
+        "id": "1",
+        "text": "The subject is the hallway heater.",
+        "expected": "unknown"
+      },
+      {
+        "id": "2",
+        "text": "Because the timer switched itself off after the power cut.",
+        "expected": "match",
+        "reply_to": "1"
+      },
+      {
+        "id": "3",
+        "text": "The bathroom heater stopped because the radiator valve stuck.",
+        "expected": "other"
+      }
+    ],
+    "support": [
+      "1"
+    ]
+  },
+  {
+    "id": "unclear-approval",
+    "fold": "validation",
+    "kind": "ambiguity",
+    "question": "Which quote did Arun approve?",
+    "question_reply": null,
+    "messages": [
+      {
+        "id": "1",
+        "text": "Arun and Jo discussed the quotes. He approved the proposal that included fitting.",
+        "expected": "unknown"
+      },
+      {
+        "id": "2",
+        "text": "Arun said Jo approved the repair quote, but I missed the second half of his call.",
+        "expected": "unknown"
+      },
+      {
+        "id": "3",
+        "text": "Arun approved the service quote in the end.",
+        "expected": "match"
+      }
+    ],
+    "support": []
+  },
+  {
+    "id": "generic-she",
+    "fold": "validation",
+    "kind": "ambiguity",
+    "question": "Which option did she choose?",
+    "question_reply": null,
+    "messages": [
+      {
+        "id": "1",
+        "text": "Mina chose the longer course. She sent the form this morning.",
+        "expected": "unknown"
+      },
+      {
+        "id": "2",
+        "text": "Ana chose the evening course because she works afternoons.",
+        "expected": "unknown"
+      }
+    ],
+    "support": []
+  },
+  {
+    "id": "school-plans",
+    "fold": "validation",
+    "kind": "topical",
+    "question": "Which campus did Elise choose?",
+    "question_reply": null,
+    "messages": [
+      {
+        "id": "1",
+        "text": "Elise compared university locations for weeks. Her sister chose the arts campus near home.",
+        "expected": "other"
+      },
+      {
+        "id": "2",
+        "text": "Elise chose the one across town even though the bus is slow.",
+        "expected": "match"
+      },
+      {
+        "id": "3",
+        "text": "Elise mentioned the arts campus, but her sister is the one submitting paperwork.",
+        "expected": "unknown"
+      }
+    ],
+    "support": []
+  }
+]

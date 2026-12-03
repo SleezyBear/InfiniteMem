@@ -1,0 +1,596 @@
+[
+  {
+    "fold": "dev",
+    "corpus": "lufy",
+    "track": "conversational",
+    "family": "6af32f05b9b6987b8cb2a05a1b4d3b3d",
+    "variant": "f36dbe62d74fb9258b7dc0e01a3d17f7",
+    "history_count": 38,
+    "links": [
+      [
+        4,
+        6,
+        "reason",
+        "The user connects childhood Lego building to choosing mechanical engineering."
+      ],
+      [
+        10,
+        12,
+        "location",
+        "The following exchange names the hills in the hometown as a destination of the weekend flying."
+      ],
+      [
+        12,
+        10,
+        "explains",
+        "The occasional flights to the hills elaborate on the private-jet hobby."
+      ],
+      [
+        36,
+        38,
+        "preference",
+        "The follow-up specifies KFC for the fried chicken."
+      ],
+      [
+        38,
+        36,
+        "antecedent",
+        "KFC only names the favorite source when read in the fried-chicken exchange."
+      ]
+    ]
+  },
+  {
+    "fold": "validation",
+    "corpus": "lufy",
+    "track": "conversational",
+    "family": "6e1fb18f85dad094a15e378dccf7a655",
+    "variant": "f7c957cd6b6977768347bb1fba738d43",
+    "history_count": 46,
+    "links": [
+      [
+        2,
+        4,
+        "person_fact",
+        "Mia identifies her major at Doshisha after introducing herself."
+      ],
+      [
+        4,
+        12,
+        "distinct",
+        "The current Doshisha introduction and earlier London study are separate institutions and experiences."
+      ],
+      [
+        6,
+        8,
+        "consequence",
+        "The user says imposed systems leave colonized countries with almost no autonomy."
+      ],
+      [
+        42,
+        44,
+        "reason",
+        "The voices and style directly answer why she likes Love Song."
+      ],
+      [
+        44,
+        42,
+        "antecedent",
+        "The unqualified phrase the song refers to Love Song."
+      ]
+    ]
+  },
+  {
+    "fold": "validation",
+    "corpus": "lufy",
+    "track": "conversational",
+    "family": "597c9e6875e85e6480a0d00a253cdc47",
+    "variant": "d841e148efda1976b190c53b54c3da4a",
+    "history_count": 34,
+    "links": [
+      [
+        4,
+        6,
+        "preference",
+        "The next exchange identifies Education as the better-fit subject."
+      ],
+      [
+        4,
+        8,
+        "distinct",
+        "The university-course regret is separate from quitting the tutoring job."
+      ],
+      [
+        8,
+        10,
+        "distinct",
+        "Leaving in-person tutoring and concern about trying online tutoring are separate decisions."
+      ],
+      [
+        8,
+        9,
+        "explains",
+        "The next turn explicitly distinguishes the poor work environment from possible alternatives."
+      ],
+      [
+        9,
+        10,
+        "reason",
+        "He says he could not teach the way he wants online."
+      ],
+      [
+        10,
+        9,
+        "antecedent",
+        "The conditional if it is online refers to tutoring."
+      ],
+      [
+        11,
+        12,
+        "reason",
+        "The response links hesitation about writing educational material to lack of experience."
+      ]
+    ]
+  },
+  {
+    "fold": "dev",
+    "corpus": "lufy",
+    "track": "conversational",
+    "family": "5fb321c89ef6fc1f9d481837f473f405",
+    "variant": "e0eac1b1685c66de3d36b72d01269f22",
+    "history_count": 26,
+    "links": [
+      [
+        1,
+        2,
+        "consequence",
+        "The user reports progress by large corporations promoting sustainable projects."
+      ],
+      [
+        9,
+        10,
+        "explains",
+        "The user links language assistance to foreign workers in Japan."
+      ],
+      [
+        11,
+        12,
+        "reason",
+        "The user explains why translators do not remove the need for languages in real conversations."
+      ],
+      [
+        22,
+        23,
+        "same_experience",
+        "The answer names programming and robotics adoption in response to tech education."
+      ],
+      [
+        22,
+        24,
+        "distinct",
+        "The nearby elementary-school iPad adoption is separate from the call to promote tech education in high school."
+      ],
+      [
+        24,
+        25,
+        "explains",
+        "The response is about responsible use after the reported iPad rollout and bullying concern."
+      ]
+    ]
+  },
+  {
+    "fold": "dev",
+    "corpus": "rumba",
+    "track": "conversational",
+    "family": "e2c8ee49c5d176a49861084211fd12e1",
+    "variant": "67e17628360014899a7af21317947ca7",
+    "history_count": 430,
+    "links": [
+      [
+        1,
+        2,
+        "same_experience",
+        "The forecast answers the current Moscow rainfall question."
+      ],
+      [
+        1,
+        4,
+        "distinct",
+        "The forecast for when rain ends is separate from the later discussion of why streets flood."
+      ],
+      [
+        3,
+        4,
+        "reason",
+        "The answer lists possible causes of street flooding."
+      ],
+      [
+        5,
+        6,
+        "reason",
+        "The reply explains why rebuilding the city elsewhere is impractical."
+      ],
+      [
+        7,
+        9,
+        "explains",
+        "The speaker elaborates on the claimed holiday rest pattern."
+      ],
+      [
+        7,
+        11,
+        "person_fact",
+        "The user corrects the interpretation that they are a student."
+      ],
+      [
+        11,
+        15,
+        "explains",
+        "The user describes school paperwork and exhaustion in their teaching job."
+      ],
+      [
+        427,
+        429,
+        "distinct",
+        "The daughter reading a book is a different event from buying watercolor paints."
+      ]
+    ]
+  },
+  {
+    "fold": "validation",
+    "corpus": "rumba",
+    "track": "conversational",
+    "family": "1a51332d8846758372e67b2c33c50e1c",
+    "variant": "28155f1cd720f6c8303f10402f4b1635",
+    "history_count": 294,
+    "links": [
+      [
+        1,
+        8,
+        "same_experience",
+        "The later utterance gives the plot of the same novel, Demons."
+      ],
+      [
+        3,
+        5,
+        "explains",
+        "The user corrects the subject of the exam to literature after the helper called it language."
+      ],
+      [
+        3,
+        7,
+        "reason",
+        "The user explicitly points to not having read all of Dostoevsky."
+      ],
+      [
+        7,
+        10,
+        "consequence",
+        "The later answer continues the same plot into the ending."
+      ],
+      [
+        9,
+        10,
+        "explains",
+        "The unqualified ending means the ending of Demons."
+      ],
+      [
+        11,
+        12,
+        "reason",
+        "The next answer explains the assistant's account of the author's choice of themes."
+      ],
+      [
+        291,
+        292,
+        "explains",
+        "The additional advice is for organizing the proposal."
+      ]
+    ]
+  },
+  {
+    "fold": "dev",
+    "corpus": "rumba",
+    "track": "conversational",
+    "family": "758362c9b8c05d8df6684310d112077f",
+    "variant": "5c2aaf8f14a2365cd9b1d4a8f93ee223",
+    "history_count": 372,
+    "links": [
+      [
+        1,
+        5,
+        "person_fact",
+        "The parent mentions the son's interest in IT when discussing university choice."
+      ],
+      [
+        1,
+        11,
+        "decision",
+        "In a later conversation the parent reports that Maxim wants PhysTech."
+      ],
+      [
+        5,
+        11,
+        "decision",
+        "The later message names a university after the earlier broad direction of IT."
+      ],
+      [
+        11,
+        14,
+        "explains",
+        "Exam-preparation advice concerns PhysTech."
+      ],
+      [
+        11,
+        369,
+        "distinct",
+        "Maxim's university plan and the wife's new school job concern different people."
+      ],
+      [
+        13,
+        11,
+        "antecedent",
+        "These exams refers to PhysTech admissions."
+      ]
+    ]
+  },
+  {
+    "fold": "validation",
+    "corpus": "rumba",
+    "track": "conversational",
+    "family": "e40f88c743ba7aadc84031625f7a20c2",
+    "variant": "18d168997901c6949555328e07b73640",
+    "history_count": 578,
+    "links": [
+      [
+        1,
+        3,
+        "reason",
+        "The owner hypothesizes Anya has stopped letting the parrot out to fly."
+      ],
+      [
+        1,
+        5,
+        "decision",
+        "The owner says they will let him fly and watch him for a week."
+      ],
+      [
+        1,
+        7,
+        "explains",
+        "The owner notes it is still singing and eating and its cage is clean."
+      ],
+      [
+        5,
+        3,
+        "reason",
+        "The plan to let the parrot out follows that concern about no flight."
+      ],
+      [
+        11,
+        10,
+        "antecedent",
+        "That's the problem refers to the preceding explanation of cage time and outings."
+      ],
+      [
+        13,
+        15,
+        "consequence",
+        "The requested schoolchild poem draws a complaint about no rhyme."
+      ]
+    ]
+  },
+  {
+    "fold": "dev",
+    "corpus": "convomem",
+    "track": "convomem",
+    "family": "13457de5c5be5756211c0c9cb176e8a0",
+    "variant": "13457de5c5be5756211c0c9cb176e8a0",
+    "history_count": 182,
+    "links": [
+      [
+        1,
+        4,
+        "explains",
+        "The exact title and use of the report identify the missing template."
+      ],
+      [
+        1,
+        7,
+        "same_experience",
+        "The user describes a failed search for the same report after the upgrade."
+      ],
+      [
+        1,
+        8,
+        "location",
+        "The assistant tentatively proposes a legacy folder for the missing report."
+      ],
+      [
+        8,
+        10,
+        "consequence",
+        "The user checks and reports no such folder."
+      ],
+      [
+        11,
+        12,
+        "consequence",
+        "The user checks Analytics Studio and reports it did not show previously saved reports."
+      ],
+      [
+        13,
+        1,
+        "antecedent",
+        "That report refers to the post-update missing brand perception report."
+      ],
+      [
+        178,
+        179,
+        "decision",
+        "The suggestion for Fairfax Coffee Roastery is accepted as a calendar note."
+      ],
+      [
+        179,
+        180,
+        "consequence",
+        "The recording of the coffee note is confirmed."
+      ]
+    ]
+  },
+  {
+    "fold": "validation",
+    "corpus": "convomem",
+    "track": "convomem",
+    "family": "0181344fe2c4bb809ebe5d004a37856a",
+    "variant": "0181344fe2c4bb809ebe5d004a37856a",
+    "history_count": 206,
+    "links": [
+      [
+        5,
+        7,
+        "location",
+        "The user's following turn specifies the venue of Jessica's birthday dinner."
+      ],
+      [
+        7,
+        5,
+        "antecedent",
+        "The restaurant account refers to Jessica's dinner."
+      ],
+      [
+        5,
+        13,
+        "distinct",
+        "Last weekend's Jessica dinner and last month's friend's birthday gift have distinct times."
+      ],
+      [
+        11,
+        13,
+        "explains",
+        "The changes in gift philosophy are explained through a shift from objects to experience gifts."
+      ],
+      [
+        13,
+        15,
+        "reason",
+        "The recipient had wanted to learn to make fresh pasta."
+      ],
+      [
+        15,
+        13,
+        "antecedent",
+        "She and the pasta comments refer to the recipient of the class certificate."
+      ]
+    ]
+  },
+  {
+    "fold": "validation",
+    "corpus": "convomem",
+    "track": "convomem",
+    "family": "059d3e6b25a1c5e384c062f93f299a75",
+    "variant": "059d3e6b25a1c5e384c062f93f299a75",
+    "history_count": 192,
+    "links": [
+      [
+        3,
+        13,
+        "decision",
+        "The eventual weekend trip focus is Sedona."
+      ],
+      [
+        6,
+        10,
+        "location",
+        "The response gives three distinct drive times for the cities."
+      ],
+      [
+        11,
+        12,
+        "explains",
+        "The reply distinguishes forest hiking in Prescott from Sedona red rock hikes."
+      ],
+      [
+        13,
+        9,
+        "reason",
+        "The photographs of Sedona's red rocks explain the choice."
+      ],
+      [
+        13,
+        12,
+        "distinct",
+        "Prescott's trails describe a considered alternative rather than the chosen Sedona trip."
+      ],
+      [
+        13,
+        188,
+        "same_experience",
+        "The later hotel pet-policy check explicitly names Sedona."
+      ],
+      [
+        188,
+        189,
+        "decision",
+        "Despite the pet-friendly backup, the user says they'll likely leave the dog with a friend."
+      ]
+    ]
+  },
+  {
+    "fold": "dev",
+    "corpus": "convomem",
+    "track": "convomem",
+    "family": "3ba4cb06444ed70f1cd1e443bd318687",
+    "variant": "3ba4cb06444ed70f1cd1e443bd318687",
+    "history_count": 160,
+    "links": [
+      [
+        1,
+        15,
+        "distinct",
+        "The puppy chewed headphones and separately ran off with a staining rag."
+      ],
+      [
+        5,
+        6,
+        "explains",
+        "The thumbnail test addresses the safety of hard toys around puppy teeth."
+      ],
+      [
+        5,
+        7,
+        "consequence",
+        "The user decides to test rubber first after discussing hardness."
+      ],
+      [
+        7,
+        8,
+        "explains",
+        "The red Classic is differentiated from the black Extreme compound."
+      ],
+      [
+        10,
+        12,
+        "explains",
+        "The one-time replacement or refund applies specifically to West Paw."
+      ],
+      [
+        10,
+        12,
+        "person_fact",
+        "The message states the brand's guarantee terms, as well as a separate brand's design."
+      ],
+      [
+        13,
+        12,
+        "antecedent",
+        "The failure indicator refers to the GoughNuts red inner core."
+      ],
+      [
+        15,
+        1,
+        "distinct",
+        "The speaker explicitly distinguishes the staining rag episode from electronics."
+      ]
+    ]
+  }
+]

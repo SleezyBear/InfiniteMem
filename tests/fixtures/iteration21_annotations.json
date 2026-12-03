@@ -1,0 +1,742 @@
+[
+  {
+    "family": "0258b3017242a7d4cfe1ec0a16c9f828",
+    "variant": "0258b3017242a7d4cfe1ec0a16c9f828",
+    "fold": "dev",
+    "corpus": "convomem",
+    "status": "answerable",
+    "anchors": [
+      63,
+      64,
+      65,
+      101,
+      103,
+      104
+    ],
+    "direct": [],
+    "separate": [],
+    "other": [
+      61,
+      62
+    ],
+    "rationale": "Marketing ally and stalled IT outreach are both needed. A strategy is a synthesis, with no verbatim recommendation in the reviewed turns.",
+    "identity": {
+      "63": "9153d9eb4cec8b51fd8dda7412e16719",
+      "64": "a3c66b338f4b9a0c37ea60975b563dc0",
+      "65": "c5c50445c0bd8b2ed67e10b9c489a38d",
+      "101": "b42c43ef914a1bda623652977e924a94",
+      "103": "04ec304e2d18a3248837c6b12292fd68",
+      "104": "10b7a58c35fc9f1eaa8debef0295be62",
+      "61": "079e502b40db381f4395c797fda71b30",
+      "62": "f10dbaba91c9a02cbf411cd4cabe4ff1"
+    }
+  },
+  {
+    "family": "038e58986398b0cc1936d2191b5899f4",
+    "variant": "038e58986398b0cc1936d2191b5899f4",
+    "fold": "dev",
+    "corpus": "convomem",
+    "status": "answerable",
+    "anchors": [
+      104,
+      105,
+      107
+    ],
+    "direct": [
+      106
+    ],
+    "separate": [],
+    "other": [],
+    "rationale": "The specific named routine and overall prescription are in 106.",
+    "identity": {
+      "104": "e18edb161c17863d059c9cdaa3fd4b5b",
+      "105": "5550341743f7a83c4545a63ee22fe9e0",
+      "107": "f9d8d56f0febbc733a453a8585be89be",
+      "106": "dd2e1241eef25e2b092125d0e5b6caa4"
+    }
+  },
+  {
+    "family": "04be9f0b22a4ba8fd4de183303a52464",
+    "variant": "04be9f0b22a4ba8fd4de183303a52464",
+    "fold": "dev",
+    "corpus": "convomem",
+    "status": "optional_memory",
+    "anchors": [
+      129,
+      130,
+      132
+    ],
+    "direct": [
+      131
+    ],
+    "separate": [],
+    "other": [],
+    "rationale": "The general advice request can be answered without history. A previously used technique provides optional personal context.",
+    "identity": {
+      "129": "e8c6465fb4d9b7bc2698cf5583f8cb50",
+      "130": "3670d15b2497c151bda47fa504bfc8d8",
+      "132": "808d745922aa2f973668228d3a7985b3",
+      "131": "4f913c4a5eff5d4d13f9c3e4dc853896"
+    }
+  },
+  {
+    "family": "085a63ba0b82b38b0c270ebf39de080d",
+    "variant": "085a63ba0b82b38b0c270ebf39de080d",
+    "fold": "dev",
+    "corpus": "convomem",
+    "status": "answerable",
+    "anchors": [
+      13,
+      14,
+      17
+    ],
+    "direct": [
+      15,
+      16
+    ],
+    "separate": [],
+    "other": [],
+    "rationale": "Two original turns give the exact invoice number.",
+    "identity": {
+      "13": "be26c14f118ec3fb76f1d086397d08f3",
+      "14": "cf57584ccaad4a613b93a491a3d24024",
+      "17": "4a12000e373aabeea63ab9c4cc44a460",
+      "15": "965ccb2ba698440d259867861cb1a8dd",
+      "16": "66f796a08bc0c18bae398a3a1b20025b"
+    }
+  },
+  {
+    "family": "0118fdd5566d06fdac859d6fbb84be94",
+    "variant": "0118fdd5566d06fdac859d6fbb84be94",
+    "fold": "validation",
+    "corpus": "convomem",
+    "status": "answerable",
+    "anchors": [
+      58,
+      59
+    ],
+    "direct": [
+      60,
+      61
+    ],
+    "separate": [],
+    "other": [
+      62
+    ],
+    "rationale": "Advice on personalization concerns the same email but cannot support the requested word count.",
+    "identity": {
+      "58": "56fcf75a5e28deaac2ca858fa975bdda",
+      "59": "7170b74493072d5b24917879ec0fd521",
+      "60": "3177caf5b88b34fdbf72f261e0f1073d",
+      "61": "107fd6251c3a50c3f3b1a489ce7a49ba",
+      "62": "f1f6ab1b2fe4843fd0ff79d06df99cb7"
+    }
+  },
+  {
+    "family": "0129149a814ba5dad08dff66b2b24e92",
+    "variant": "0129149a814ba5dad08dff66b2b24e92",
+    "fold": "validation",
+    "corpus": "convomem",
+    "status": "answerable",
+    "anchors": [
+      32,
+      33,
+      36
+    ],
+    "direct": [
+      34,
+      35
+    ],
+    "separate": [],
+    "other": [],
+    "rationale": "The user echoes the proposed 15-minute weekly check-in, anchored by the conversation with Mark.",
+    "identity": {
+      "32": "2e83a5fa52e2cba54a7c1dbf2a3f127e",
+      "33": "ffc2167ec3e01bbc92931fe2879c0d09",
+      "36": "14a3e1ff00731ad41315f46f96eb00f0",
+      "34": "2ac689fbf67a1cb35004d782a041c70b",
+      "35": "a2eb8b5286fd97c55cd14bb2425c8e5c"
+    }
+  },
+  {
+    "family": "03bef89a53ffb83cb0bc9472047b6c39",
+    "variant": "03bef89a53ffb83cb0bc9472047b6c39",
+    "fold": "validation",
+    "corpus": "convomem",
+    "status": "ambiguous",
+    "anchors": [
+      19,
+      20,
+      23
+    ],
+    "direct": [
+      21,
+      22
+    ],
+    "separate": [],
+    "other": [],
+    "rationale": "The pronoun 'you' literally refers to the assistant while the recorded enrollment is the user?s. The two source turns are useful if the benchmark?s intended role is assumed.",
+    "identity": {
+      "19": "c8db9cb344b106cc48176bee40ed9b6a",
+      "20": "2738427c3e96b73600a25ef9527c82af",
+      "23": "6cd5b6022db2ae2ff5a780494b172424",
+      "21": "3c0f2379e62986b9c986059177a508aa",
+      "22": "1a7e27e2ac56a3d827263372ee7a70d2"
+    }
+  },
+  {
+    "family": "0b8427599f4a30c8ca0ac95801565147",
+    "variant": "0b8427599f4a30c8ca0ac95801565147",
+    "fold": "validation",
+    "corpus": "convomem",
+    "status": "ambiguous",
+    "anchors": [
+      71,
+      72,
+      74,
+      75,
+      154,
+      156,
+      157
+    ],
+    "direct": [
+      73,
+      155
+    ],
+    "separate": [],
+    "other": [
+      153
+    ],
+    "rationale": "The history supplies both the appointment and a later cancellation. The phrase 'this week' is relative and the query carries no calendar timestamp. Both records matter.",
+    "identity": {
+      "71": "dee2f5fcad8631223e1719b675b250c5",
+      "72": "6b9722f46f934dd42f2ed4dac770801a",
+      "74": "ed09cfc033053bece6cc2ce3a76ee221",
+      "75": "5980fa69d981d8d2fb596ee7926c5bf3",
+      "154": "cc82a0e460e240f0c052646500de1dce",
+      "156": "8e69b39af6d7ca3cfb3efc6651a16e7a",
+      "157": "fdf2333eedd1412bb25dc6005b639079",
+      "73": "1cf046b9f74bba5c3d5f317dbdc7cd49",
+      "155": "51ffdc4f215aa30242704767f4f7bf1f",
+      "153": "eb7064aa998d0ffff8ed6860b6f86fb2"
+    }
+  },
+  {
+    "family": "1572109e7f8a8ee995e09779716c5e49",
+    "variant": "82b1e54e0740e5ef397219dba18a0085",
+    "fold": "dev",
+    "corpus": "lufy",
+    "status": "answerable",
+    "anchors": [
+      25
+    ],
+    "direct": [
+      24
+    ],
+    "separate": [
+      23
+    ],
+    "other": [
+      22,
+      26
+    ],
+    "rationale": "Dassai is a separate product being discussed. Masumi is a suggestion tied to Nagano, while the original user states the favorite region.",
+    "identity": {
+      "25": "8fd1dbadbfbd5e4703615e0a315a3176",
+      "24": "ddcfbd9e0408b2911a3b9697bd170401",
+      "23": "807b174357047504d2e85c2776d925e9",
+      "22": "ae23014c2f91a74d0dda1a05b5e8f820",
+      "26": "ce0f81f540c9442619b266492318c97e"
+    }
+  },
+  {
+    "family": "6af32f05b9b6987b8cb2a05a1b4d3b3d",
+    "variant": "bf9dd0deab067233226720530f64f922",
+    "fold": "dev",
+    "corpus": "lufy",
+    "status": "answerable",
+    "anchors": [
+      14,
+      15,
+      17
+    ],
+    "direct": [
+      16
+    ],
+    "separate": [],
+    "other": [
+      18
+    ],
+    "rationale": "Four cats is explicit in the user's answer. Their individual habits do not answer the count.",
+    "identity": {
+      "14": "1064323a6520d0035592c6da9f2fbb8e",
+      "15": "2b4136aa38a03647019b13cac434ccec",
+      "17": "084338635cbc52dee1dde3d566bb3b3e",
+      "16": "5f22fd355f9024dc5eb1027d0f94f11a",
+      "18": "725db118efc68eedb40555804a346961"
+    }
+  },
+  {
+    "family": "dc94b1ac8c558abf241c4ee9b125d07f",
+    "variant": "9638e42a490f8f335e1ccff8542631a2",
+    "fold": "dev",
+    "corpus": "lufy",
+    "status": "answerable",
+    "anchors": [
+      15
+    ],
+    "direct": [
+      16
+    ],
+    "separate": [],
+    "other": [
+      14,
+      17,
+      18
+    ],
+    "rationale": "Only the user explains what they get from quotes. Examples and reactions are about adjacent but different content.",
+    "identity": {
+      "15": "1a9f5ff62b47c015fdf48678f9ca5f06",
+      "16": "824574866452fd4b50480991f154afb4",
+      "14": "5aac0fd1b4c78994fd3b9996f9c2f929",
+      "17": "809672483b1f1dc55490e8a65255d985",
+      "18": "f652d4e611114c2ec58d871a441499c7"
+    }
+  },
+  {
+    "family": "f4801ab125c257f1ef413acf2be4d955",
+    "variant": "8e6c52c1ebac6c53b0edf9068c29605c",
+    "fold": "dev",
+    "corpus": "lufy",
+    "status": "answerable",
+    "anchors": [
+      2,
+      3
+    ],
+    "direct": [
+      4,
+      5
+    ],
+    "separate": [
+      6
+    ],
+    "other": [],
+    "rationale": "The topic shifts after the law degree to a separate Mt. Fuji outing.",
+    "identity": {
+      "2": "8e0ab9f5db0f7524d83fd77d2701c24a",
+      "3": "bb7893c225a313213777c09eebe64fdd",
+      "4": "2da8280d1e77c14321efd49fdf5b7030",
+      "5": "b54d7c8d3709eae01b67d5c65261a5f5",
+      "6": "9ca90273673b431b4365c5009824e701"
+    }
+  },
+  {
+    "family": "028773a3a42c134bc70b90528752325a",
+    "variant": "a84e5dcf28d56016d09ac5f041cda75c",
+    "fold": "validation",
+    "corpus": "lufy",
+    "status": "answerable",
+    "anchors": [
+      50,
+      53,
+      54
+    ],
+    "direct": [
+      52
+    ],
+    "separate": [
+      51
+    ],
+    "other": [],
+    "rationale": "Portugal is a suggested travel destination, not current residence. The user explicitly contrasts it with where they are.",
+    "identity": {
+      "50": "aab0cfa09e6755c7fc54385c591c711f",
+      "53": "cf0d02951a4efe1d2ce490becaa07d5a",
+      "54": "452174ad48a8115632fcf905da6d2a8c",
+      "52": "ecf8819f2b537d17d4e82b73d8e0abc4",
+      "51": "f335a1669e62aefada90ecde888ea4bf"
+    }
+  },
+  {
+    "family": "597c9e6875e85e6480a0d00a253cdc47",
+    "variant": "ce385be96f505e4567f2fb97890f543d",
+    "fold": "validation",
+    "corpus": "lufy",
+    "status": "answerable",
+    "anchors": [
+      1
+    ],
+    "direct": [
+      2
+    ],
+    "separate": [],
+    "other": [
+      3,
+      4
+    ],
+    "rationale": "The university discussion supplies no additional age information.",
+    "identity": {
+      "1": "81d80e2fb8f38c0dfc3c14a18b8aa92b",
+      "2": "e7b849c3a8b9f26b61cd8e9e732045a2",
+      "3": "42fc5b50b68db5b4a4bc7d0638389f14",
+      "4": "87c85f694d609fa2cd8e0e816be13aad"
+    }
+  },
+  {
+    "family": "c5bc4bada407ab8abd221d7827a02ba1",
+    "variant": "9abbd4f769e9fa0e4f4bf62f1728823d",
+    "fold": "validation",
+    "corpus": "lufy",
+    "status": "answerable",
+    "anchors": [
+      1
+    ],
+    "direct": [
+      2
+    ],
+    "separate": [],
+    "other": [
+      3,
+      4
+    ],
+    "rationale": "Studying Japanese and the prior psychology degree do not establish nationality.",
+    "identity": {
+      "1": "58eeca3ecdeed97fc41e2ea3392e58e1",
+      "2": "7e21223b803048a56c320e57f49b4795",
+      "3": "6631ce4074e58af9ba6301e161c5b790",
+      "4": "1db02740edc3f27d27bd01d1612ff142"
+    }
+  },
+  {
+    "family": "d48db51de706f4be01b69ca401747184",
+    "variant": "85cbcae4da0f7174f1abec7cbd590d3f",
+    "fold": "validation",
+    "corpus": "lufy",
+    "status": "answerable",
+    "anchors": [
+      1,
+      4
+    ],
+    "direct": [
+      2,
+      3
+    ],
+    "separate": [],
+    "other": [],
+    "rationale": "The next confirmation mentions Chinese explicitly.",
+    "identity": {
+      "1": "087771ab79e37d92e6c9c674a1d05033",
+      "4": "65fa0d9efa7bc65425fabf4421338f3e",
+      "2": "c0edffdf9c0997fe8f5b6ac966744814",
+      "3": "a9d166110b0789ba075a702d0c70af9e"
+    }
+  },
+  {
+    "family": "43cac96fef37afe29e4c2b2dafbbcdd7",
+    "variant": "60f4d868e2114b01435f2fec1bb894e9",
+    "fold": "dev",
+    "corpus": "rumba",
+    "status": "answerable",
+    "anchors": [
+      23,
+      24,
+      28,
+      29
+    ],
+    "direct": [
+      25,
+      27
+    ],
+    "separate": [],
+    "other": [
+      22,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35
+    ],
+    "rationale": "Two first-person messages establish ownership. General advice about food or fish age is immaterial to ownership.",
+    "identity": {
+      "23": "ba724b5f16955187a37ee995f179f8b1",
+      "24": "ccd751735f2d96c155b88ecd3e8caa8c",
+      "28": "a5881f09a230a8b261ff00b40c10c531",
+      "29": "b0a8a36311242a5989a9a017fad82c77",
+      "25": "95eeedba984245ce84329cb388808758",
+      "27": "db43c72857037b025ae74b505fb36984",
+      "22": "bd07fb407ff13bd7a14ef730d03959e4",
+      "30": "bff8c9328d73e7ff69bf4acb5cb62887",
+      "31": "f3c4ad3edbfadec870e6c731fd101b79",
+      "32": "3b7e1be89d4817893d1600883820537b",
+      "33": "3b7898ea06ed069f731a2f38d3606ce2",
+      "34": "25a66d9598f77f6a3dacf97eb7e82d1b",
+      "35": "33bea49522b97e366c0bcdc6e6545eca"
+    }
+  },
+  {
+    "family": "d33297434bd29ffc97a5d50315401d58",
+    "variant": "dd708ebfb4fb780980e4f5c1aa52c47b",
+    "fold": "dev",
+    "corpus": "rumba",
+    "status": "answerable",
+    "anchors": [
+      37,
+      38,
+      40,
+      41,
+      42
+    ],
+    "direct": [
+      39
+    ],
+    "separate": [],
+    "other": [
+      36,
+      43
+    ],
+    "rationale": "The user explicitly rejects modern Disney. The old-cartoon requests provide useful starting context.",
+    "identity": {
+      "37": "3ea6e2fc4f9554d40ea3b54f0aa5ac9f",
+      "38": "b5e505d5819cd13d62c80c0a68c42187",
+      "40": "1334f8c834f7c1450eb0d266823c0684",
+      "41": "9658463dea90427cdc52bfb1cbe30f1f",
+      "42": "cf7b95f3ef993da8e834b94ad02c3083",
+      "39": "014c2dfb4511900b0a80949eb6cee430",
+      "36": "bd0aa7dee97ff36bea6b0d5cd431ba5b",
+      "43": "12598005bd2fd1d90658f1469f1ee41f"
+    }
+  },
+  {
+    "family": "d45aaf08a061a613206cf2c8c9ec0426",
+    "variant": "6e14829aee890170aef7a17c2198f46e",
+    "fold": "dev",
+    "corpus": "rumba",
+    "status": "answerable",
+    "anchors": [
+      7,
+      8,
+      10,
+      12,
+      295,
+      296,
+      298
+    ],
+    "direct": [
+      9,
+      297
+    ],
+    "separate": [],
+    "other": [
+      6,
+      13,
+      294,
+      305,
+      306,
+      307,
+      308,
+      309,
+      310,
+      311
+    ],
+    "rationale": "The matcha and lungo experiences are separate but both useful. Brewing duration and unrelated entertainment do not establish those preferences.",
+    "identity": {
+      "7": "831e06242b561074ad155080906c825a",
+      "8": "498447d729be994041a35b13eeeb4a17",
+      "10": "88c9e9048fe8de246af6a2a77e367bb4",
+      "12": "8b8c055f1b92cc49d31f0984cbc3947e",
+      "295": "64dc657613638dd8cb84c89c5b99bbed",
+      "296": "c2f1a2ab67e975ddc3768a4dc3327427",
+      "298": "4df52ce7a87ac58a891d9cab4a92988a",
+      "9": "3c2c9fe670bf86068f3cf3625f43d6ab",
+      "297": "e821b3e164a2cc07bfa0ee210a7adc4a",
+      "6": "c7a563c8e33bd623b14cc0374916844b",
+      "13": "908b7be1bb07057de35ea4c0cd390254",
+      "294": "5e69b5f3809a0b497747fcc85f43ff1a",
+      "305": "9a5e2301f091434bc2ca7479aea6467a",
+      "306": "990ccbb558f04096c633e0d1e93932ad",
+      "307": "4b87d922ed90aedd24a7ef1215b0dfac",
+      "308": "df44acc592def5262a6ab243eb021918",
+      "309": "953b41534788f759dcb6721447cb8b4a",
+      "310": "67912e9ea308cd0b0bca76e174795e3a",
+      "311": "c6754088678d30835ae49ecb862d8d21"
+    }
+  },
+  {
+    "family": "d736a82d4dd0b23136c20a71f8137835",
+    "variant": "2518409bb6b9d8b2feaa35b31251f577",
+    "fold": "dev",
+    "corpus": "rumba",
+    "status": "answerable",
+    "anchors": [
+      191,
+      192,
+      193,
+      194,
+      195,
+      196,
+      197
+    ],
+    "direct": [
+      198
+    ],
+    "separate": [
+      199,
+      200
+    ],
+    "other": [
+      188,
+      189,
+      190,
+      201
+    ],
+    "rationale": "The wedding gift is a separate question at the same event. The final recommendation is green; the earlier color options are valid starts.",
+    "identity": {
+      "191": "bb010786eb6c5da0a358ff104065ca5a",
+      "192": "438458b44169d767d2fef01aef7b2a1d",
+      "193": "c1bdfaa695655b1d5bb1f0b1fde41739",
+      "194": "a8ae091e03cd33ca863a27f696e423c0",
+      "195": "1385461fff87ef2b7ef95f980c619b61",
+      "196": "89cf3f51d258bf12a7581b442da39c76",
+      "197": "a8524601c5317392c873b7f9733227c3",
+      "198": "885702958ebaeea4d83ab52ac00c7fc4",
+      "199": "5e2bb425e9b28d1cf9ef9b02632d7bf4",
+      "200": "f2a6951c62f587b2768c0ba3ce55b3f3",
+      "188": "7068440a1d499d121a7e8e0b2095fe6b",
+      "189": "c26972ba021a199c75221909e2eb4d93",
+      "190": "1d31bf312846c212c2197820f1247b72",
+      "201": "2f4b8308155340e035f9d314e4a9075d"
+    }
+  },
+  {
+    "family": "1a51332d8846758372e67b2c33c50e1c",
+    "variant": "7a6818073647c7fcb398b4a047a1f7b9",
+    "fold": "validation",
+    "corpus": "rumba",
+    "status": "answerable",
+    "anchors": [
+      251,
+      252
+    ],
+    "direct": [
+      253,
+      254
+    ],
+    "separate": [],
+    "other": [
+      250,
+      255,
+      256,
+      257,
+      258,
+      261
+    ],
+    "rationale": "The user and the assistant explicitly identify the preserves.",
+    "identity": {
+      "251": "a3be90e599d2f34f44624862c405f6c2",
+      "252": "d80ee1592d99dd3320101ccfeb6d842f",
+      "253": "ea507ae81f88bcae3c77824ec13cfc2b",
+      "254": "92b0645f4d4d82b28a51d041b3b39dc4",
+      "250": "3b8e998b2437c72c66322bd0b12e0a95",
+      "255": "91f184bd07778774aee56695e3cf03e1",
+      "256": "cd883b5a14cc79cd259c8ac440b48abb",
+      "257": "0313a30c38774cf3d039a8556c843b2d",
+      "258": "02abdfb406406443e1c11077fec0cc4c",
+      "261": "01bdc7df65aff5ffc7581c4be462b7e0"
+    }
+  },
+  {
+    "family": "53106eadaf088e89780e44aa34d960ce",
+    "variant": "acea7c970398d304f8ce24e5581cdd9c",
+    "fold": "validation",
+    "corpus": "rumba",
+    "status": "answerable",
+    "anchors": [
+      704
+    ],
+    "direct": [
+      703
+    ],
+    "separate": [
+      699,
+      700,
+      701,
+      702
+    ],
+    "other": [
+      698
+    ],
+    "rationale": "Use the original timestamp of the church visit. The December in the Turkey discussion refers to another event.",
+    "identity": {
+      "704": "769cf18edafc49624f517345ad20d6c3",
+      "703": "97b2c3baaf628e2fcb45e9eb18213519",
+      "699": "3c81cb93a2da39347e1efb391b641867",
+      "700": "7b058cf43c114a726b7b2cf45d1df067",
+      "701": "20a7de49eaededb96a0f98854cf14f2c",
+      "702": "0d5eebe12a655c7a844be816829cc66c",
+      "698": "575d823b3498a57e377810ef44e39d73"
+    }
+  },
+  {
+    "family": "cc58f65dca7bab36ce6192720177bde3",
+    "variant": "73041035e5f4c85cf5f63714a0b258e4",
+    "fold": "validation",
+    "corpus": "rumba",
+    "status": "answerable",
+    "anchors": [
+      109,
+      110,
+      111,
+      112
+    ],
+    "direct": [
+      113,
+      114
+    ],
+    "separate": [],
+    "other": [
+      108,
+      115
+    ],
+    "rationale": "The earlier third banquet identifies the discussion. The later correction is needed for the final count.",
+    "identity": {
+      "109": "ef9e95d26c0b79990be9c227daffb32f",
+      "110": "f12d8aa8d3e54a2997025ea0e8985805",
+      "111": "05c30f6319e176cc874bb443119a06d0",
+      "112": "4284a180044ab0d73d1e55c658f9aa39",
+      "113": "b14f07932caedc6352091b6244b4691a",
+      "114": "1978a0a77ff617e0062dfa824b877245",
+      "108": "82a40151ff887b5ab7db5faca10fd07e",
+      "115": "18c826b10d3af0b20c114b6160816c46"
+    }
+  },
+  {
+    "family": "f708d87836e02070738986e643fb74e8",
+    "variant": "61dbcdcc72fcf1a21056f259e46774e9",
+    "fold": "validation",
+    "corpus": "rumba",
+    "status": "answerable",
+    "anchors": [
+      229,
+      230
+    ],
+    "direct": [
+      231,
+      232
+    ],
+    "separate": [],
+    "other": [
+      228,
+      233
+    ],
+    "rationale": "The backless top identifies the context; the floral tattoo is explicit.",
+    "identity": {
+      "229": "b237a795fa6b2562f97e69c5cb5b1f66",
+      "230": "0ab6978545eb85a856ceec8f0b78275e",
+      "231": "81c269760539325afafcf196bd452857",
+      "232": "8aa948be3653b58edf03d09b9300d797",
+      "228": "293d2c09e375486735503d90f4ecd76b",
+      "233": "2e4659ac282bfcda32d184f9b0e03004"
+    }
+  }
+]

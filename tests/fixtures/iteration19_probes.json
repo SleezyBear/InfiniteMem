@@ -1,0 +1,235 @@
+[
+  {
+    "id": "relay",
+    "question": "Why did the relay drill stop?",
+    "reply": null,
+    "groups": [
+      [
+        "b"
+      ]
+    ],
+    "irrelevant": [
+      "p",
+      "x"
+    ],
+    "support": [],
+    "dependencies": [],
+    "kind": "reason",
+    "strict": false
+  },
+  {
+    "id": "notice",
+    "question": "What happened after the reservoir notice?",
+    "reply": null,
+    "groups": [
+      [
+        "b"
+      ]
+    ],
+    "irrelevant": [
+      "p",
+      "x"
+    ],
+    "support": [],
+    "dependencies": [],
+    "kind": "consequence",
+    "strict": false
+  },
+  {
+    "id": "shorthand",
+    "question": "What did the message mean?",
+    "reply": "a",
+    "groups": [
+      [
+        "a"
+      ],
+      [
+        "b"
+      ]
+    ],
+    "irrelevant": [
+      "p",
+      "x"
+    ],
+    "support": [
+      "a",
+      "b"
+    ],
+    "dependencies": [
+      [
+        "b",
+        "a"
+      ]
+    ],
+    "kind": "explains",
+    "strict": false
+  },
+  {
+    "id": "second-show",
+    "question": "Which experience involved the blue tent?",
+    "reply": null,
+    "groups": [
+      [
+        "b"
+      ]
+    ],
+    "irrelevant": [
+      "p",
+      "x"
+    ],
+    "support": [],
+    "dependencies": [],
+    "kind": "same_experience",
+    "strict": false
+  },
+  {
+    "id": "commons",
+    "question": "Why did the commons booking move?",
+    "reply": null,
+    "groups": [
+      [
+        "b"
+      ]
+    ],
+    "irrelevant": [
+      "p",
+      "x"
+    ],
+    "support": [],
+    "dependencies": [],
+    "kind": "reason",
+    "strict": false
+  },
+  {
+    "id": "unclear",
+    "question": "Why did the lantern trial end?",
+    "reply": null,
+    "groups": [],
+    "irrelevant": [
+      "p",
+      "x"
+    ],
+    "support": [],
+    "dependencies": [],
+    "kind": "ambiguous",
+    "strict": false
+  },
+  {
+    "id": "shutdown",
+    "question": "Why did the kiln workshop stop?",
+    "reply": null,
+    "groups": [
+      [
+        "b"
+      ]
+    ],
+    "irrelevant": [
+      "p",
+      "x"
+    ],
+    "support": [],
+    "dependencies": [],
+    "kind": "reason",
+    "strict": false
+  },
+  {
+    "id": "switch",
+    "question": "What happened after the canal switch?",
+    "reply": null,
+    "groups": [
+      [
+        "b"
+      ]
+    ],
+    "irrelevant": [
+      "p",
+      "x"
+    ],
+    "support": [],
+    "dependencies": [],
+    "kind": "consequence",
+    "strict": false
+  },
+  {
+    "id": "facts",
+    "question": "What did we know about Mika?",
+    "reply": null,
+    "groups": [
+      [
+        "b"
+      ]
+    ],
+    "irrelevant": [
+      "p",
+      "x"
+    ],
+    "support": [],
+    "dependencies": [],
+    "kind": "person_fact",
+    "strict": false
+  },
+  {
+    "id": "note",
+    "question": "What does the note mean?",
+    "reply": "a",
+    "groups": [
+      [
+        "a"
+      ],
+      [
+        "b"
+      ]
+    ],
+    "irrelevant": [
+      "p",
+      "x"
+    ],
+    "support": [
+      "a",
+      "b"
+    ],
+    "dependencies": [
+      [
+        "b",
+        "a"
+      ]
+    ],
+    "kind": "explains",
+    "strict": false
+  },
+  {
+    "id": "two-boxes",
+    "question": "Where was the survey box kept?",
+    "reply": null,
+    "groups": [
+      [
+        "a"
+      ]
+    ],
+    "irrelevant": [
+      "p",
+      "b",
+      "x"
+    ],
+    "support": [],
+    "dependencies": [],
+    "kind": "location",
+    "strict": false
+  },
+  {
+    "id": "provided",
+    "question": "Why did the lift inspection move? It moved because the engineer was ill. Use the reason in this question.",
+    "reply": null,
+    "groups": [],
+    "irrelevant": [
+      "p",
+      "a",
+      "b",
+      "x"
+    ],
+    "support": [],
+    "dependencies": [],
+    "kind": "self_contained",
+    "strict": true
+  }
+]

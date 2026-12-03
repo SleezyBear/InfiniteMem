@@ -1,5 +1,8 @@
 # InfiniteMem Checkpoint 4 — Independent validation preparation
 
+> **Historical record.** The provisioning and custody instructions below are superseded by
+> [the simple local evaluator](CHECKPOINT4_EVALUATION.md). The frozen scientific protocol still applies.
+
 **Preparation complete. Independent execution is blocked pending explicit authorization and approval of a custodian-controlled Set B adapter.** The frozen candidate is Iteration 12 Compression with weak-vote rescue and Tiered fallback. This checkpoint adds a four-policy comparison kernel and a separate complete-inventory reducer. Set B stayed sealed. The existing retrieval and assembly implementations are unchanged.
 
 The [machine-readable freeze](checkpoint4.freeze.json) has SHA-256 `855c3851ce7249b73f56c1faeab432c607360adb4173baf6a41f1df4b40712db`. The gates carry forward the [Iteration 14 plan](ITERATION14.md). [Iteration 8](ITERATION8.md), [Iteration 9](ITERATION9.md), [Iteration 10](ITERATION10.md), [Iteration 11](ITERATION11.md), [Iteration 12](ITERATION12.md), and [Iteration 13](ITERATION13.md) document registration, calibration, and candidate lineage.

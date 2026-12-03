@@ -1,0 +1,19 @@
+{
+  "corrected_adapter": {
+    "checkpoint4_local/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checkpoint4_local/engine.py": "d059eed5005c195cfdb5c8b137c5c4b59ff403e362c58e08a614eef13e83fbff",
+    "checkpoint4_local/evaluate.py": "6f4da50264926d1c619f518a2ce606e84564c7773777de3bf9463da9ae4c7d2e",
+    "checkpoint4_local/localio.py": "24850eb18d010c952951399df0d2c45a6f59ee2ed338060cd5bbc43d360f06a9",
+    "checkpoint4_local/population.py": "4868b1cfc89914061336be8e1dd30a14c0d604b884fd0fba129ed04dd41fc8b1",
+    "checkpoint4_run.py": "3f7e516c2af16c0571f6bda1916a12dd41e3a8d71f8b548038df9031d5dcb3a7"
+  },
+  "original_adapter": {
+    "checkpoint4_local/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checkpoint4_local/engine.py": "c83233a50fa0afb58353aae2c1ada8787647653d19f30e6b710ede2026e6a2f9",
+    "checkpoint4_local/evaluate.py": "9d7fb8b85f725e935b8e8634a002a4cbb55541e4f131d3f9f58f1f7d596e21fc",
+    "checkpoint4_local/localio.py": "24850eb18d010c952951399df0d2c45a6f59ee2ed338060cd5bbc43d360f06a9",
+    "checkpoint4_local/population.py": "5f24d52415016eb5abddf10c56950376c78a0acbf9180a2c645f7abe36381fd9",
+    "checkpoint4_run.py": "9bc446f9b65c8e8c8415ca96e0c16d05a30828aa8a6a9056e262663188ec6342"
+  },
+  "original_run_sha256": "5ae8414446b59dd52cbce225dbe676dbee012af9ad08bc5bc7e3562b3fa27e31"
+}

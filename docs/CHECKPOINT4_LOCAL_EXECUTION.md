@@ -1,5 +1,8 @@
 # Checkpoint 4 local execution contract
 
+> **Historical record.** The provisioning and custody instructions below are superseded by
+> [the simple local evaluator](CHECKPOINT4_EVALUATION.md). The frozen scientific protocol still applies.
+
 This contract implements the local custody amendment. The approved scientific protocol remains in
 [the frozen manifest](checkpoint4.freeze.json), [the preparation report](CHECKPOINT4.md),
 [the historical approval package](CHECKPOINT4_APPROVAL.md), and

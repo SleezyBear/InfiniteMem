@@ -1,0 +1,594 @@
+[
+  {
+    "fold": "dev",
+    "id": "relay",
+    "messages": [
+      {
+        "id": "p",
+        "episode": "housekeeping",
+        "role": "assistant",
+        "text_file": "iteration19_handover.txt"
+      },
+      {
+        "id": "a",
+        "episode": "main",
+        "role": "user",
+        "text": "The relay drill stopped before the second group could start. I've marked it paused in the shift log."
+      },
+      {
+        "id": "x",
+        "episode": "main",
+        "role": "assistant",
+        "text": "Because we'd already used the gym booking for the after-school class."
+      },
+      {
+        "id": "b",
+        "episode": "main",
+        "role": "user",
+        "text": "Because Luis found a crack through the bracket that holds the timing gate. It would not have survived another pass."
+      }
+    ],
+    "seeds": [
+      "p",
+      "a",
+      "x",
+      "b"
+    ],
+    "links": [
+      [
+        "a",
+        "b",
+        "reason",
+        "The original discussion names the relationship or resolves it by its conversational referent."
+      ],
+      [
+        "a",
+        "x",
+        "distinct",
+        "This turn describes a separate occurrence or interpretation."
+      ]
+    ]
+  },
+  {
+    "fold": "dev",
+    "id": "notice",
+    "messages": [
+      {
+        "id": "p",
+        "episode": "housekeeping",
+        "role": "assistant",
+        "text_file": "iteration19_handover.txt"
+      },
+      {
+        "id": "a",
+        "episode": "main",
+        "role": "user",
+        "text": "The reservoir notice went out to everyone on the east feeder. We kept the text short to avoid confusion."
+      },
+      {
+        "id": "x",
+        "episode": "main",
+        "role": "assistant",
+        "text": "They brought thermoses instead of water bottles on the trail walk."
+      },
+      {
+        "id": "b",
+        "episode": "main",
+        "role": "user",
+        "text": "The nursery moved its watering round to Friday and borrowed two filled tanks from the fire station."
+      }
+    ],
+    "seeds": [
+      "p",
+      "a",
+      "x",
+      "b"
+    ],
+    "links": [
+      [
+        "a",
+        "b",
+        "consequence",
+        "The original discussion names the relationship or resolves it by its conversational referent."
+      ],
+      [
+        "a",
+        "x",
+        "distinct",
+        "This turn describes a separate occurrence or interpretation."
+      ]
+    ]
+  },
+  {
+    "fold": "dev",
+    "id": "shorthand",
+    "messages": [
+      {
+        "id": "p",
+        "episode": "housekeeping",
+        "role": "assistant",
+        "text_file": "iteration19_handover.txt"
+      },
+      {
+        "id": "a",
+        "episode": "main",
+        "role": "user",
+        "text": "Leave it under glass for the weekend, and don't chase me on Saturday."
+      },
+      {
+        "id": "x",
+        "episode": "main",
+        "role": "assistant",
+        "text": "That would be my way of asking people to wait before checking the picture frames."
+      },
+      {
+        "id": "b",
+        "episode": "main",
+        "role": "user",
+        "text": "The cabinet alarm is intermittent. When I say under glass, I mean switch it to the display-only case with its own lock."
+      }
+    ],
+    "seeds": [
+      "p",
+      "a",
+      "x",
+      "b"
+    ],
+    "links": [
+      [
+        "a",
+        "b",
+        "explains",
+        "The original discussion names the relationship or resolves it by its conversational referent."
+      ],
+      [
+        "b",
+        "a",
+        "explains",
+        "The clarification refers to the original wording."
+      ],
+      [
+        "a",
+        "x",
+        "distinct",
+        "This turn describes a separate occurrence or interpretation."
+      ]
+    ]
+  },
+  {
+    "fold": "dev",
+    "id": "second-show",
+    "messages": [
+      {
+        "id": "p",
+        "episode": "housekeeping",
+        "role": "assistant",
+        "text_file": "iteration19_handover.txt"
+      },
+      {
+        "id": "a",
+        "episode": "main",
+        "role": "user",
+        "text": "The blue tent at the spring fair is the story I told you when we were sorting the photos."
+      },
+      {
+        "id": "x",
+        "episode": "main",
+        "role": "assistant",
+        "text": "That was the autumn food fair, long after the spring event. We spent that one wrestling with a coffee urn."
+      },
+      {
+        "id": "b",
+        "episode": "main",
+        "role": "user",
+        "text": "The rain came sideways and Nessa held the canopy up while I shifted the book boxes out of the growing puddle."
+      }
+    ],
+    "seeds": [
+      "p",
+      "a",
+      "x",
+      "b"
+    ],
+    "links": [
+      [
+        "a",
+        "b",
+        "same_experience",
+        "The original discussion names the relationship or resolves it by its conversational referent."
+      ],
+      [
+        "a",
+        "x",
+        "distinct",
+        "This turn describes a separate occurrence or interpretation."
+      ]
+    ]
+  },
+  {
+    "fold": "dev",
+    "id": "commons",
+    "messages": [
+      {
+        "id": "p",
+        "episode": "housekeeping",
+        "role": "assistant",
+        "text_file": "iteration19_handover.txt"
+      },
+      {
+        "id": "a",
+        "episode": "main",
+        "role": "user",
+        "text": "The commons booking moved to Thursday. The new slot is on the shared calendar."
+      },
+      {
+        "id": "x",
+        "episode": "main",
+        "role": "assistant",
+        "text": "Because the caf? is short staffed on Mondays."
+      },
+      {
+        "id": "b",
+        "episode": "later",
+        "role": "user",
+        "text": "We finally heard back from building control: Wednesday's fire-door inspection would take the whole downstairs corridor."
+      }
+    ],
+    "seeds": [
+      "p",
+      "a",
+      "x"
+    ],
+    "links": [
+      [
+        "a",
+        "b",
+        "reason",
+        "The original discussion names the relationship or resolves it by its conversational referent."
+      ],
+      [
+        "a",
+        "x",
+        "distinct",
+        "This turn describes a separate occurrence or interpretation."
+      ]
+    ]
+  },
+  {
+    "fold": "dev",
+    "id": "unclear",
+    "messages": [
+      {
+        "id": "p",
+        "episode": "housekeeping",
+        "role": "assistant",
+        "text_file": "iteration19_handover.txt"
+      },
+      {
+        "id": "a",
+        "episode": "main",
+        "role": "user",
+        "text": "The lantern trial ended with ten minutes left. I didn't hear who called it."
+      },
+      {
+        "id": "x",
+        "episode": "main",
+        "role": "assistant",
+        "text": "The lantern trial ended before anyone got to the loading bay. Nobody told us what happened."
+      },
+      {
+        "id": "b",
+        "episode": "main",
+        "role": "user",
+        "text": "Our spare battery tray started smoking. We'd have shut it down even if the room had been empty."
+      }
+    ],
+    "seeds": [
+      "p",
+      "a",
+      "x",
+      "b"
+    ],
+    "links": []
+  },
+  {
+    "fold": "validation",
+    "id": "shutdown",
+    "messages": [
+      {
+        "id": "p",
+        "episode": "housekeeping",
+        "role": "assistant",
+        "text_file": "iteration19_handover.txt"
+      },
+      {
+        "id": "a",
+        "episode": "main",
+        "role": "user",
+        "text": "The kiln workshop stopped halfway through the first firing. Students were already on their way out when I got there."
+      },
+      {
+        "id": "x",
+        "episode": "main",
+        "role": "assistant",
+        "text": "Because the kids from last week's pottery demo had to meet their bus early."
+      },
+      {
+        "id": "b",
+        "episode": "main",
+        "role": "user",
+        "text": "Because the exhaust fan relay stuck open. The electrician took a photo before he pulled the fuse."
+      }
+    ],
+    "seeds": [
+      "p",
+      "a",
+      "x",
+      "b"
+    ],
+    "links": [
+      [
+        "a",
+        "b",
+        "reason",
+        "The original discussion names the relationship or resolves it by its conversational referent."
+      ],
+      [
+        "a",
+        "x",
+        "distinct",
+        "This turn describes a separate occurrence or interpretation."
+      ]
+    ]
+  },
+  {
+    "fold": "validation",
+    "id": "switch",
+    "messages": [
+      {
+        "id": "p",
+        "episode": "housekeeping",
+        "role": "assistant",
+        "text_file": "iteration19_handover.txt"
+      },
+      {
+        "id": "a",
+        "episode": "main",
+        "role": "user",
+        "text": "At dawn we finally made the canal switch. The night crew had held it open until I got there."
+      },
+      {
+        "id": "x",
+        "episode": "main",
+        "role": "assistant",
+        "text": "They borrowed the council trailer for the footbridge inspection."
+      },
+      {
+        "id": "b",
+        "episode": "later",
+        "role": "user",
+        "text": "By lunch the allotment ditch was flowing again; Jo called to say they could reach the little beds without a hose."
+      }
+    ],
+    "seeds": [
+      "p",
+      "a",
+      "x"
+    ],
+    "links": [
+      [
+        "a",
+        "b",
+        "consequence",
+        "The original discussion names the relationship or resolves it by its conversational referent."
+      ],
+      [
+        "a",
+        "x",
+        "distinct",
+        "This turn describes a separate occurrence or interpretation."
+      ]
+    ]
+  },
+  {
+    "fold": "validation",
+    "id": "facts",
+    "messages": [
+      {
+        "id": "p",
+        "episode": "housekeeping",
+        "role": "assistant",
+        "text_file": "iteration19_handover.txt"
+      },
+      {
+        "id": "a",
+        "episode": "main",
+        "role": "user",
+        "text": "Mika came with Robin to look at the storefront. I promised we'd talk again once the keys were sorted."
+      },
+      {
+        "id": "x",
+        "episode": "main",
+        "role": "assistant",
+        "text": "They offered to cover the expenses. That was Robin talking, before Mika came inside."
+      },
+      {
+        "id": "b",
+        "episode": "main",
+        "role": "user",
+        "text": "She can open early most days; the exception is Friday, when she takes her dad to dialysis."
+      }
+    ],
+    "seeds": [
+      "p",
+      "a",
+      "x",
+      "b"
+    ],
+    "links": [
+      [
+        "a",
+        "b",
+        "person_fact",
+        "The original discussion names the relationship or resolves it by its conversational referent."
+      ],
+      [
+        "a",
+        "x",
+        "distinct",
+        "This turn describes a separate occurrence or interpretation."
+      ]
+    ]
+  },
+  {
+    "fold": "validation",
+    "id": "note",
+    "messages": [
+      {
+        "id": "p",
+        "episode": "housekeeping",
+        "role": "assistant",
+        "text_file": "iteration19_handover.txt"
+      },
+      {
+        "id": "a",
+        "episode": "main",
+        "role": "user",
+        "text": "Leave the second chair out, even if it looks silly from the aisle."
+      },
+      {
+        "id": "x",
+        "episode": "main",
+        "role": "assistant",
+        "text": "That would be handy for the photographer; he usually puts his bag by the aisle."
+      },
+      {
+        "id": "b",
+        "episode": "main",
+        "role": "user",
+        "text": "Eli comes through the side door with a walker. The empty place keeps the route clear all the way to his seat.",
+        "reply_to": "a"
+      }
+    ],
+    "seeds": [
+      "p",
+      "a",
+      "x",
+      "b"
+    ],
+    "links": [
+      [
+        "a",
+        "b",
+        "explains",
+        "The original discussion names the relationship or resolves it by its conversational referent."
+      ],
+      [
+        "b",
+        "a",
+        "explains",
+        "The clarification refers to the original wording."
+      ],
+      [
+        "a",
+        "x",
+        "distinct",
+        "This turn describes a separate occurrence or interpretation."
+      ]
+    ]
+  },
+  {
+    "fold": "validation",
+    "id": "two-boxes",
+    "messages": [
+      {
+        "id": "p",
+        "episode": "housekeeping",
+        "role": "assistant",
+        "text_file": "iteration19_handover.txt"
+      },
+      {
+        "id": "a",
+        "episode": "main",
+        "role": "user",
+        "text": "There are two boxes and I keep mixing them up. The survey box stayed under the bench in the treasurer's office."
+      },
+      {
+        "id": "x",
+        "episode": "main",
+        "role": "assistant",
+        "text": "They kept the old cash box under the bench last winter, before the upstairs leak."
+      },
+      {
+        "id": "b",
+        "episode": "main",
+        "role": "assistant",
+        "text": "That one with the blue handle is for Saturday donations. It's sitting in the caf? by the till."
+      }
+    ],
+    "seeds": [
+      "p",
+      "a",
+      "x",
+      "b"
+    ],
+    "links": [
+      [
+        "a",
+        "b",
+        "distinct",
+        "The message explicitly assigns the blue-handled box to donations."
+      ]
+    ]
+  },
+  {
+    "fold": "validation",
+    "id": "provided",
+    "messages": [
+      {
+        "id": "p",
+        "episode": "housekeeping",
+        "role": "assistant",
+        "text_file": "iteration19_handover.txt"
+      },
+      {
+        "id": "a",
+        "episode": "main",
+        "role": "user",
+        "text": "The lift inspection moved from Tuesday to Wednesday. We told reception to take down the sign."
+      },
+      {
+        "id": "x",
+        "episode": "main",
+        "role": "assistant",
+        "text": "Because the delivery driver got stuck behind a broken down van on Tuesday."
+      },
+      {
+        "id": "b",
+        "episode": "main",
+        "role": "user",
+        "text": "Because the engineer was ill and the next available person couldn't get here on Tuesday."
+      }
+    ],
+    "seeds": [
+      "p",
+      "a",
+      "x",
+      "b"
+    ],
+    "links": [
+      [
+        "a",
+        "b",
+        "reason",
+        "The original discussion names the relationship or resolves it by its conversational referent."
+      ],
+      [
+        "a",
+        "x",
+        "distinct",
+        "This turn describes a separate occurrence or interpretation."
+      ]
+    ]
+  }
+]

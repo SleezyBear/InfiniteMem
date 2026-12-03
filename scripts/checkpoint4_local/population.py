@@ -258,6 +258,11 @@ class Population:
         for scope, cases in self.batches(
             {scope for scope, (_, members) in self.expected.items() if keys.intersection(members)}
         ):
+            cases = list(cases)
+            ends = []
             for case in cases:
+                count = len(case.messages)
+                if count and (not ends or count != ends[-1]):
+                    ends.append(count)
                 if case.key in keys:
-                    yield case
+                    yield case, tuple(ends), len(cases[-1].messages)

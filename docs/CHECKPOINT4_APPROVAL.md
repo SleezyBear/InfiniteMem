@@ -1,5 +1,8 @@
 # Checkpoint 4 independent validation — approval package
 
+> **Historical record.** The provisioning and custody instructions below are superseded by
+> [the simple local evaluator](CHECKPOINT4_EVALUATION.md). The frozen scientific protocol still applies.
+
 **Disposition: ready for design review. Live execution remains blocked.** The four-policy retrieval kernel, label join, roster reducer and reconstructed opaque verifier already exist. The custodian launcher, sanitized exports, signed approvals, isolated worker and private checkpoint transport described below are proposed. The command lines in the live runbook specify their interface. They cannot run from the current checkout. This package authorizes no execution.
 
 - [Frozen Checkpoint 4 manifest](checkpoint4.freeze.json)

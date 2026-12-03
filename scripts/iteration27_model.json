@@ -1,0 +1,10 @@
+{
+  "repository": "cross-encoder/qnli-distilroberta-base",
+  "revision": "f4467c3f7f5405af6d168026c71da5c12c4a3bc1",
+  "artifacts": {
+    "onnx/model_quint8_avx2.onnx": "7037afc2d93bfabb15637a98f0a183eab8c3064dfd2b62d286d6f38a149cefe1",
+    "tokenizer.json": "727009a8214ddfa5af1deedf1006d4d06e8e51e54aa5f03566263d4e19bfcdce",
+    "tokenizer_config.json": "253e231e9ae9fd6e64762375b14c8f7f266c711b75d2b74a17170e6f3defe729",
+    "config.json": "b04d6ecae8262ef631ee236b029e14515db4a9d2389aacc73d42856d028f4264"
+  }
+}

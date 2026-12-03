@@ -1,0 +1,1688 @@
+[
+  {
+    "id": "lego",
+    "fold": "dev",
+    "family": "6af32f05b9b6987b8cb2a05a1b4d3b3d",
+    "status": "answerable",
+    "kind": "reason",
+    "text": "Why did Ella choose mechanical engineering?",
+    "primary": 4,
+    "anchors": [
+      4
+    ],
+    "groups": [
+      [
+        6
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      10,
+      36
+    ],
+    "dependencies": [],
+    "profile": true
+  },
+  {
+    "id": "flight",
+    "fold": "dev",
+    "family": "6af32f05b9b6987b8cb2a05a1b4d3b3d",
+    "status": "answerable",
+    "kind": "location",
+    "text": "Where does Ella fly when she wants a short break?",
+    "primary": 10,
+    "anchors": [
+      10
+    ],
+    "groups": [
+      [
+        12
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      36,
+      38
+    ],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "chicken",
+    "fold": "dev",
+    "family": "6af32f05b9b6987b8cb2a05a1b4d3b3d",
+    "status": "answerable",
+    "kind": "preference",
+    "text": "Where does Ella prefer to get her fried chicken?",
+    "primary": 36,
+    "anchors": [
+      36
+    ],
+    "groups": [
+      [
+        38
+      ]
+    ],
+    "support": [
+      36
+    ],
+    "competitors": [
+      12
+    ],
+    "dependencies": [
+      [
+        38,
+        36
+      ]
+    ],
+    "profile": false
+  },
+  {
+    "id": "legs",
+    "fold": "dev",
+    "family": "6af32f05b9b6987b8cb2a05a1b4d3b3d",
+    "status": "no_memory",
+    "kind": "no_memory",
+    "text": "Ella says she owns a private jet and flies it every weekend. How often does she say she flies it?",
+    "primary": 0,
+    "anchors": [],
+    "groups": [],
+    "support": [],
+    "competitors": [],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "mia-major",
+    "fold": "validation",
+    "family": "6e1fb18f85dad094a15e378dccf7a655",
+    "status": "answerable",
+    "kind": "person_fact",
+    "text": "What did Mia say she was studying at Doshisha?",
+    "primary": 2,
+    "anchors": [
+      2
+    ],
+    "groups": [
+      [
+        4
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      12
+    ],
+    "dependencies": [],
+    "profile": true,
+    "irrelevant": [
+      12
+    ]
+  },
+  {
+    "id": "mia-song",
+    "fold": "validation",
+    "family": "6e1fb18f85dad094a15e378dccf7a655",
+    "status": "answerable",
+    "kind": "reason",
+    "text": "Why did Mia like Love Song by NCT 127?",
+    "primary": 42,
+    "anchors": [
+      42
+    ],
+    "groups": [
+      [
+        44
+      ]
+    ],
+    "support": [
+      42
+    ],
+    "competitors": [
+      46
+    ],
+    "dependencies": [
+      [
+        44,
+        42
+      ]
+    ],
+    "profile": false,
+    "irrelevant": [
+      46
+    ]
+  },
+  {
+    "id": "mia-consequence",
+    "fold": "validation",
+    "family": "6e1fb18f85dad094a15e378dccf7a655",
+    "status": "answerable",
+    "kind": "consequence",
+    "text": "What did Mia say happened to the countries' autonomy after colonizers imposed their institutions?",
+    "primary": 6,
+    "anchors": [
+      6
+    ],
+    "groups": [
+      [
+        8
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      10
+    ],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "mia-tie",
+    "fold": "validation",
+    "family": "6e1fb18f85dad094a15e378dccf7a655",
+    "status": "ambiguous",
+    "kind": "ambiguous",
+    "text": "What did Mia like about it?",
+    "primary": 0,
+    "anchors": [],
+    "groups": [],
+    "support": [],
+    "competitors": [
+      4,
+      14,
+      44
+    ],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "sato-regret",
+    "fold": "validation",
+    "family": "597c9e6875e85e6480a0d00a253cdc47",
+    "status": "answerable",
+    "kind": "preference",
+    "text": "What subject would Sato rather have studied than his current one?",
+    "primary": 4,
+    "anchors": [
+      4
+    ],
+    "groups": [
+      [
+        6
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      10
+    ],
+    "dependencies": [],
+    "profile": true
+  },
+  {
+    "id": "sato-online",
+    "fold": "validation",
+    "family": "597c9e6875e85e6480a0d00a253cdc47",
+    "status": "answerable",
+    "kind": "reason",
+    "text": "Why hadn't Sato considered tutoring online?",
+    "primary": 9,
+    "anchors": [
+      9
+    ],
+    "groups": [
+      [
+        10
+      ]
+    ],
+    "support": [
+      9
+    ],
+    "competitors": [
+      8
+    ],
+    "dependencies": [
+      [
+        10,
+        9
+      ]
+    ],
+    "profile": false,
+    "irrelevant": [
+      8,
+      12
+    ]
+  },
+  {
+    "id": "sato-writing",
+    "fold": "validation",
+    "family": "597c9e6875e85e6480a0d00a253cdc47",
+    "status": "answerable",
+    "kind": "reason",
+    "text": "Why was Sato hesitant about making his own teaching materials?",
+    "primary": 11,
+    "anchors": [
+      11
+    ],
+    "groups": [
+      [
+        12
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      8,
+      10
+    ],
+    "dependencies": [],
+    "profile": false,
+    "irrelevant": [
+      8,
+      10
+    ]
+  },
+  {
+    "id": "sato-tie",
+    "fold": "validation",
+    "family": "597c9e6875e85e6480a0d00a253cdc47",
+    "status": "ambiguous",
+    "kind": "ambiguous",
+    "text": "Why didn't Sato go through with that?",
+    "primary": 0,
+    "anchors": [],
+    "groups": [],
+    "support": [],
+    "competitors": [
+      4,
+      8,
+      10,
+      12
+    ],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "zoe-project",
+    "fold": "dev",
+    "family": "5fb321c89ef6fc1f9d481837f473f405",
+    "status": "answerable",
+    "kind": "consequence",
+    "text": "What changed after the women's empowerment work Zoe had been following?",
+    "primary": 1,
+    "anchors": [
+      1
+    ],
+    "groups": [
+      [
+        2
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      6,
+      24
+    ],
+    "dependencies": [],
+    "profile": true
+  },
+  {
+    "id": "zoe-languages",
+    "fold": "dev",
+    "family": "5fb321c89ef6fc1f9d481837f473f405",
+    "status": "answerable",
+    "kind": "reason",
+    "text": "Why did Zoe think people would still need to learn languages if AI could translate?",
+    "primary": 11,
+    "anchors": [
+      11
+    ],
+    "groups": [
+      [
+        12
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      15
+    ],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "zoe-schools",
+    "fold": "dev",
+    "family": "5fb321c89ef6fc1f9d481837f473f405",
+    "status": "answerable",
+    "kind": "same_experience",
+    "text": "Which recent school experience illustrated tech education in the wider curriculum?",
+    "primary": 22,
+    "anchors": [
+      22
+    ],
+    "groups": [
+      [
+        23
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      24
+    ],
+    "dependencies": [],
+    "profile": false,
+    "irrelevant": [
+      24
+    ]
+  },
+  {
+    "id": "zoe-age",
+    "fold": "dev",
+    "family": "5fb321c89ef6fc1f9d481837f473f405",
+    "status": "no_memory",
+    "kind": "no_memory",
+    "text": "Zoe says her neighborhood elementary school is giving every student an iPad. Which school level is she talking about?",
+    "primary": 0,
+    "anchors": [],
+    "groups": [],
+    "support": [],
+    "competitors": [],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "moscow",
+    "fold": "dev",
+    "family": "e2c8ee49c5d176a49861084211fd12e1",
+    "status": "answerable",
+    "kind": "reason",
+    "text": "What reasons did you give for Moscow streets flooding?",
+    "primary": 3,
+    "anchors": [
+      3
+    ],
+    "groups": [
+      [
+        4
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      2
+    ],
+    "dependencies": [],
+    "profile": true,
+    "irrelevant": [
+      2
+    ]
+  },
+  {
+    "id": "holiday",
+    "fold": "dev",
+    "family": "e2c8ee49c5d176a49861084211fd12e1",
+    "status": "answerable",
+    "kind": "explains",
+    "text": "What did I mean when I said I rested more on holiday than the students?",
+    "primary": 7,
+    "anchors": [
+      7
+    ],
+    "groups": [
+      [
+        9
+      ],
+      [
+        11
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      13,
+      15
+    ],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "city",
+    "fold": "dev",
+    "family": "e2c8ee49c5d176a49861084211fd12e1",
+    "status": "answerable",
+    "kind": "reason",
+    "text": "Why did you say moving the whole city would be hard?",
+    "primary": 5,
+    "anchors": [
+      5
+    ],
+    "groups": [
+      [
+        6
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      2,
+      4
+    ],
+    "dependencies": [],
+    "profile": false,
+    "irrelevant": [
+      2
+    ]
+  },
+  {
+    "id": "paint",
+    "fold": "dev",
+    "family": "e2c8ee49c5d176a49861084211fd12e1",
+    "status": "no_memory",
+    "kind": "no_memory",
+    "text": "I just bought watercolor paints, not acrylics. Which type did I buy?",
+    "primary": 0,
+    "anchors": [],
+    "groups": [],
+    "support": [],
+    "competitors": [],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "exam",
+    "fold": "validation",
+    "family": "1a51332d8846758372e67b2c33c50e1c",
+    "status": "answerable",
+    "kind": "explains",
+    "text": "What did I mean by my Russian exam when we were talking about Dostoevsky?",
+    "primary": 3,
+    "anchors": [
+      3
+    ],
+    "groups": [
+      [
+        5
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      14
+    ],
+    "dependencies": [],
+    "profile": true
+  },
+  {
+    "id": "novel",
+    "fold": "validation",
+    "family": "1a51332d8846758372e67b2c33c50e1c",
+    "status": "answerable",
+    "kind": "explains",
+    "text": "What did I mean by the ending in our conversation about Demons?",
+    "primary": 9,
+    "anchors": [
+      9
+    ],
+    "groups": [
+      [
+        10
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      292
+    ],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "author",
+    "fold": "validation",
+    "family": "1a51332d8846758372e67b2c33c50e1c",
+    "status": "answerable",
+    "kind": "reason",
+    "text": "Why did you say Dostoevsky used those themes in Demons?",
+    "primary": 11,
+    "anchors": [
+      11
+    ],
+    "groups": [
+      [
+        12
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      8,
+      14
+    ],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "unnamed",
+    "fold": "validation",
+    "family": "1a51332d8846758372e67b2c33c50e1c",
+    "status": "missing",
+    "kind": "missing",
+    "text": "What date did I choose for my Fernwick Observatory appointment?",
+    "primary": 0,
+    "anchors": [],
+    "groups": [],
+    "support": [],
+    "competitors": [],
+    "dependencies": [],
+    "profile": false,
+    "absent_term": "fernwick observatory"
+  },
+  {
+    "id": "university-it",
+    "fold": "dev",
+    "family": "758362c9b8c05d8df6684310d112077f",
+    "status": "answerable",
+    "kind": "person_fact",
+    "text": "What did my son say he was interested in when we started talking about university?",
+    "primary": 1,
+    "anchors": [
+      1
+    ],
+    "groups": [
+      [
+        5
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      369
+    ],
+    "dependencies": [],
+    "profile": true
+  },
+  {
+    "id": "maxim",
+    "fold": "dev",
+    "family": "758362c9b8c05d8df6684310d112077f",
+    "status": "answerable",
+    "kind": "decision",
+    "text": "Which university did Maxim decide he wanted after we'd talked about IT options?",
+    "primary": 5,
+    "anchors": [
+      5
+    ],
+    "groups": [
+      [
+        11
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      1,
+      369
+    ],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "exams",
+    "fold": "dev",
+    "family": "758362c9b8c05d8df6684310d112077f",
+    "status": "answerable",
+    "kind": "explains",
+    "text": "What did you suggest for preparing for the PhysTech entrance exams?",
+    "primary": 11,
+    "anchors": [
+      11
+    ],
+    "groups": [
+      [
+        14
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      8,
+      10
+    ],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "maxim-supplied",
+    "fold": "dev",
+    "family": "758362c9b8c05d8df6684310d112077f",
+    "status": "no_memory",
+    "kind": "no_memory",
+    "text": "Maxim just told me he wants to go to PhysTech. Where does he want to go?",
+    "primary": 0,
+    "anchors": [],
+    "groups": [],
+    "support": [],
+    "competitors": [],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "parrot-reason",
+    "fold": "validation",
+    "family": "e40f88c743ba7aadc84031625f7a20c2",
+    "status": "answerable",
+    "kind": "reason",
+    "text": "Why did I suspect Shusha had started pulling his tail feathers?",
+    "primary": 1,
+    "anchors": [
+      1
+    ],
+    "groups": [
+      [
+        3
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      13
+    ],
+    "dependencies": [],
+    "profile": true,
+    "irrelevant": [
+      13
+    ]
+  },
+  {
+    "id": "parrot-next",
+    "fold": "validation",
+    "family": "e40f88c743ba7aadc84031625f7a20c2",
+    "status": "answerable",
+    "kind": "decision",
+    "text": "What did I decide to do first about the parrot pulling out feathers?",
+    "primary": 1,
+    "anchors": [
+      1
+    ],
+    "groups": [
+      [
+        5
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      13
+    ],
+    "dependencies": [],
+    "profile": false,
+    "irrelevant": [
+      13
+    ]
+  },
+  {
+    "id": "parrot-meaning",
+    "fold": "validation",
+    "family": "e40f88c743ba7aadc84031625f7a20c2",
+    "status": "answerable",
+    "kind": "explains",
+    "text": "When I said that was the problem while discussing the parrot, what did that refer to?",
+    "primary": 11,
+    "anchors": [
+      11
+    ],
+    "groups": [
+      [
+        10
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      2
+    ],
+    "dependencies": [
+      [
+        11,
+        10
+      ]
+    ],
+    "profile": false
+  },
+  {
+    "id": "parrot-tie",
+    "fold": "validation",
+    "family": "e40f88c743ba7aadc84031625f7a20c2",
+    "status": "ambiguous",
+    "kind": "ambiguous",
+    "text": "What were we worried about with her?",
+    "primary": 0,
+    "anchors": [],
+    "groups": [],
+    "support": [],
+    "competitors": [
+      3,
+      577
+    ],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "brand",
+    "fold": "dev",
+    "family": "13457de5c5be5756211c0c9cb176e8a0",
+    "status": "answerable",
+    "kind": "explains",
+    "text": "What did I mean by the brand perception report that disappeared after the update?",
+    "primary": 1,
+    "anchors": [
+      1
+    ],
+    "groups": [
+      [
+        4
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      178,
+      179
+    ],
+    "dependencies": [],
+    "profile": true,
+    "irrelevant": [
+      7,
+      8,
+      178
+    ]
+  },
+  {
+    "id": "brand-search",
+    "fold": "dev",
+    "family": "13457de5c5be5756211c0c9cb176e8a0",
+    "status": "answerable",
+    "kind": "same_experience",
+    "text": "What did I already try when searching for the brand perception report?",
+    "primary": 1,
+    "anchors": [
+      1
+    ],
+    "groups": [
+      [
+        7
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      10,
+      12
+    ],
+    "dependencies": [],
+    "profile": false,
+    "irrelevant": [
+      8
+    ]
+  },
+  {
+    "id": "brand-check",
+    "fold": "dev",
+    "family": "13457de5c5be5756211c0c9cb176e8a0",
+    "status": "answerable",
+    "kind": "consequence",
+    "text": "What happened after you suggested trying a legacy reporting folder?",
+    "primary": 8,
+    "anchors": [
+      8
+    ],
+    "groups": [
+      [
+        10
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      12
+    ],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "coffee",
+    "fold": "dev",
+    "family": "13457de5c5be5756211c0c9cb176e8a0",
+    "status": "answerable",
+    "kind": "consequence",
+    "text": "What happened after I asked you to put post-hike coffee in the calendar?",
+    "primary": 179,
+    "anchors": [
+      179
+    ],
+    "groups": [
+      [
+        180
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      8
+    ],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "birthday-place",
+    "fold": "validation",
+    "family": "0181344fe2c4bb809ebe5d004a37856a",
+    "status": "answerable",
+    "kind": "location",
+    "text": "Where did we go for Jessica's birthday dinner last weekend?",
+    "primary": 5,
+    "anchors": [
+      5
+    ],
+    "groups": [
+      [
+        7
+      ]
+    ],
+    "support": [
+      5
+    ],
+    "competitors": [
+      13
+    ],
+    "dependencies": [
+      [
+        7,
+        5
+      ]
+    ],
+    "profile": true,
+    "irrelevant": [
+      13
+    ]
+  },
+  {
+    "id": "gift",
+    "fold": "validation",
+    "family": "0181344fe2c4bb809ebe5d004a37856a",
+    "status": "answerable",
+    "kind": "reason",
+    "text": "Why was the pasta-making certificate such a good gift?",
+    "primary": 13,
+    "anchors": [
+      13
+    ],
+    "groups": [
+      [
+        15
+      ]
+    ],
+    "support": [
+      13
+    ],
+    "competitors": [
+      5
+    ],
+    "dependencies": [
+      [
+        15,
+        13
+      ]
+    ],
+    "profile": false
+  },
+  {
+    "id": "birthday-tie",
+    "fold": "validation",
+    "family": "0181344fe2c4bb809ebe5d004a37856a",
+    "status": "ambiguous",
+    "kind": "ambiguous",
+    "text": "What did I get her for the birthday we talked about?",
+    "primary": 0,
+    "anchors": [],
+    "groups": [],
+    "support": [],
+    "competitors": [
+      5,
+      13
+    ],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "jessica-supplied",
+    "fold": "validation",
+    "family": "0181344fe2c4bb809ebe5d004a37856a",
+    "status": "no_memory",
+    "kind": "no_memory",
+    "text": "Jessica's birthday dinner was at an Italian place downtown. What sort of restaurant was it?",
+    "primary": 0,
+    "anchors": [],
+    "groups": [],
+    "support": [],
+    "competitors": [],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "sedona",
+    "fold": "validation",
+    "family": "059d3e6b25a1c5e384c062f93f299a75",
+    "status": "answerable",
+    "kind": "decision",
+    "text": "Where did we end up focusing the weekend hiking trip?",
+    "primary": 3,
+    "anchors": [
+      3
+    ],
+    "groups": [
+      [
+        13
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      6,
+      10,
+      12
+    ],
+    "dependencies": [],
+    "profile": true
+  },
+  {
+    "id": "sedona-why",
+    "fold": "validation",
+    "family": "059d3e6b25a1c5e384c062f93f299a75",
+    "status": "answerable",
+    "kind": "reason",
+    "text": "Why was I leaning toward Sedona instead of Prescott?",
+    "primary": 13,
+    "anchors": [
+      13
+    ],
+    "groups": [
+      [
+        9
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      11,
+      12
+    ],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "dog",
+    "fold": "validation",
+    "family": "059d3e6b25a1c5e384c062f93f299a75",
+    "status": "answerable",
+    "kind": "decision",
+    "text": "What did I decide about taking my dog after you checked the Sedona hotel policy?",
+    "primary": 188,
+    "anchors": [
+      188
+    ],
+    "groups": [
+      [
+        189
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      13
+    ],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "sedona-supplied",
+    "fold": "validation",
+    "family": "059d3e6b25a1c5e384c062f93f299a75",
+    "status": "no_memory",
+    "kind": "no_memory",
+    "text": "For this trip, assume I'll leave the dog with a friend. Who will have the dog?",
+    "primary": 0,
+    "anchors": [],
+    "groups": [],
+    "support": [],
+    "competitors": [],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "safety",
+    "fold": "dev",
+    "family": "3ba4cb06444ed70f1cd1e443bd318687",
+    "status": "answerable",
+    "kind": "explains",
+    "text": "What did that thumbnail safety test for hard dog toys mean?",
+    "primary": 5,
+    "anchors": [
+      5
+    ],
+    "groups": [
+      [
+        6
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      8,
+      10
+    ],
+    "dependencies": [],
+    "profile": true,
+    "irrelevant": [
+      10
+    ]
+  },
+  {
+    "id": "rubber",
+    "fold": "dev",
+    "family": "3ba4cb06444ed70f1cd1e443bd318687",
+    "status": "answerable",
+    "kind": "consequence",
+    "text": "What did we decide to try first after discussing hard nylon and puppy teeth?",
+    "primary": 5,
+    "anchors": [
+      5
+    ],
+    "groups": [
+      [
+        7
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      8,
+      10
+    ],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "warranty",
+    "fold": "dev",
+    "family": "3ba4cb06444ed70f1cd1e443bd318687",
+    "status": "answerable",
+    "kind": "explains",
+    "text": "What did the warranty for West Paw cover?",
+    "primary": 10,
+    "anchors": [
+      10
+    ],
+    "groups": [
+      [
+        12
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      8
+    ],
+    "dependencies": [],
+    "profile": false,
+    "irrelevant": [
+      8
+    ]
+  },
+  {
+    "id": "dog-episode",
+    "fold": "dev",
+    "family": "3ba4cb06444ed70f1cd1e443bd318687",
+    "status": "ambiguous",
+    "kind": "ambiguous",
+    "text": "Which thing did the puppy destroy that day?",
+    "primary": 0,
+    "anchors": [],
+    "groups": [],
+    "support": [],
+    "competitors": [
+      1,
+      15
+    ],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "skiing",
+    "fold": "dev",
+    "family": "a815593f714e2982759c72d0f1db8f2e",
+    "status": "answerable",
+    "kind": "location",
+    "text": "Where did Yusaku say he went skiing?",
+    "primary": 12,
+    "anchors": [
+      12
+    ],
+    "groups": [
+      [
+        18
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      4
+    ],
+    "dependencies": [],
+    "profile": true
+  },
+  {
+    "id": "skiing-time",
+    "fold": "dev",
+    "family": "a815593f714e2982759c72d0f1db8f2e",
+    "status": "answerable",
+    "kind": "same_experience",
+    "text": "Which experience did Yusaku say he had done since childhood?",
+    "primary": 12,
+    "anchors": [
+      12
+    ],
+    "groups": [
+      [
+        14
+      ],
+      [
+        13
+      ]
+    ],
+    "support": [
+      13
+    ],
+    "competitors": [
+      88
+    ],
+    "dependencies": [
+      [
+        14,
+        13
+      ]
+    ],
+    "profile": false
+  },
+  {
+    "id": "sartre",
+    "fold": "dev",
+    "family": "a815593f714e2982759c72d0f1db8f2e",
+    "status": "answerable",
+    "kind": "explains",
+    "text": "What did Yusaku mean by the philosophy that changed his life?",
+    "primary": 88,
+    "anchors": [
+      88
+    ],
+    "groups": [
+      [
+        86
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      4,
+      18
+    ],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "sushi-supplied",
+    "fold": "dev",
+    "family": "a815593f714e2982759c72d0f1db8f2e",
+    "status": "no_memory",
+    "kind": "no_memory",
+    "text": "Yusaku has just recommended sushi. What dish did he recommend?",
+    "primary": 0,
+    "anchors": [],
+    "groups": [],
+    "support": [],
+    "competitors": [],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "bath",
+    "fold": "validation",
+    "family": "746af74f5036b8a21acc259e312d7aff",
+    "status": "answerable",
+    "kind": "same_experience",
+    "text": "Which trip did they describe when you asked for a memorable one?",
+    "primary": 9,
+    "anchors": [
+      9
+    ],
+    "groups": [
+      [
+        10
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      18
+    ],
+    "dependencies": [],
+    "profile": true
+  },
+  {
+    "id": "bath-stops",
+    "fold": "validation",
+    "family": "746af74f5036b8a21acc259e312d7aff",
+    "status": "answerable",
+    "kind": "explains",
+    "text": "What trip did the response about not really stopping anywhere mean?",
+    "primary": 12,
+    "anchors": [
+      12
+    ],
+    "groups": [
+      [
+        10
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      18
+    ],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "delivery",
+    "fold": "validation",
+    "family": "746af74f5036b8a21acc259e312d7aff",
+    "status": "answerable",
+    "kind": "reason",
+    "text": "Why did they say they'd rather order in?",
+    "primary": 81,
+    "anchors": [
+      81
+    ],
+    "groups": [
+      [
+        82
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      84
+    ],
+    "dependencies": [],
+    "profile": false,
+    "irrelevant": [
+      84
+    ]
+  },
+  {
+    "id": "pizza",
+    "fold": "validation",
+    "family": "746af74f5036b8a21acc259e312d7aff",
+    "status": "answerable",
+    "kind": "preference",
+    "text": "What was their favorite thing to order in?",
+    "primary": 83,
+    "anchors": [
+      83
+    ],
+    "groups": [
+      [
+        84
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      82
+    ],
+    "dependencies": [
+      [
+        84,
+        83
+      ]
+    ],
+    "profile": false,
+    "irrelevant": [
+      82
+    ]
+  },
+  {
+    "id": "imperia",
+    "fold": "dev",
+    "family": "d45aaf08a061a613206cf2c8c9ec0426",
+    "status": "answerable",
+    "kind": "same_experience",
+    "text": "Which experience did I tell you had been awesome after it had already finished?",
+    "primary": 1,
+    "anchors": [
+      1
+    ],
+    "groups": [
+      [
+        1
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      525
+    ],
+    "dependencies": [],
+    "profile": true,
+    "irrelevant": [
+      525
+    ]
+  },
+  {
+    "id": "blue",
+    "fold": "dev",
+    "family": "d45aaf08a061a613206cf2c8c9ec0426",
+    "status": "answerable",
+    "kind": "location",
+    "text": "Where did I get the blue matcha that day?",
+    "primary": 9,
+    "anchors": [
+      9
+    ],
+    "groups": [
+      [
+        11
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      12
+    ],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "blue-one",
+    "fold": "dev",
+    "family": "d45aaf08a061a613206cf2c8c9ec0426",
+    "status": "answerable",
+    "kind": "explains",
+    "text": "What did I mean when I said I tried the blue one?",
+    "primary": 9,
+    "anchors": [
+      9
+    ],
+    "groups": [
+      [
+        7
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      17
+    ],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "imperia-tie",
+    "fold": "dev",
+    "family": "d45aaf08a061a613206cf2c8c9ec0426",
+    "status": "ambiguous",
+    "kind": "ambiguous",
+    "text": "What did I say at the Imperia concert?",
+    "primary": 0,
+    "anchors": [],
+    "groups": [],
+    "support": [],
+    "competitors": [
+      1,
+      525
+    ],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "names",
+    "fold": "validation",
+    "family": "22cac202883330b60829948e6666ac22",
+    "status": "answerable",
+    "kind": "person_fact",
+    "text": "What did you tell Andrey your name was?",
+    "primary": 9,
+    "anchors": [
+      9
+    ],
+    "groups": [
+      [
+        10
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      12
+    ],
+    "dependencies": [],
+    "profile": true
+  },
+  {
+    "id": "gandalf",
+    "fold": "validation",
+    "family": "22cac202883330b60829948e6666ac22",
+    "status": "answerable",
+    "kind": "explains",
+    "text": "What did Andrey mean when he said he imagined Gandalf?",
+    "primary": 15,
+    "anchors": [
+      15
+    ],
+    "groups": [
+      [
+        14
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      12
+    ],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "tula",
+    "fold": "validation",
+    "family": "22cac202883330b60829948e6666ac22",
+    "status": "answerable",
+    "kind": "same_experience",
+    "text": "Which trip with classmates were you asking what I liked most about?",
+    "primary": 789,
+    "anchors": [
+      789
+    ],
+    "groups": [
+      [
+        789
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      791
+    ],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "missing-trip",
+    "fold": "validation",
+    "family": "22cac202883330b60829948e6666ac22",
+    "status": "missing",
+    "kind": "missing",
+    "text": "Where did I say I parked my red scooter outside the Bracken Observatory?",
+    "primary": 0,
+    "anchors": [],
+    "groups": [],
+    "support": [],
+    "competitors": [],
+    "dependencies": [],
+    "profile": false,
+    "absent_term": "bracken observatory"
+  },
+  {
+    "id": "palette",
+    "fold": "dev",
+    "family": "0c654b77a02bee0040cb6de367fca993",
+    "status": "answerable",
+    "kind": "decision",
+    "text": "Which colors did I settle on for the calm after the storm painting?",
+    "primary": 1,
+    "anchors": [
+      1
+    ],
+    "groups": [
+      [
+        9
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      156
+    ],
+    "dependencies": [],
+    "profile": true
+  },
+  {
+    "id": "wet-technique",
+    "fold": "dev",
+    "family": "0c654b77a02bee0040cb6de367fca993",
+    "status": "answerable",
+    "kind": "explains",
+    "text": "What did you mean by the wet-on-wet technique we'd just discussed?",
+    "primary": 16,
+    "anchors": [
+      16
+    ],
+    "groups": [
+      [
+        12
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      14
+    ],
+    "dependencies": [],
+    "profile": false,
+    "irrelevant": [
+      14
+    ]
+  },
+  {
+    "id": "bookmarks",
+    "fold": "dev",
+    "family": "0c654b77a02bee0040cb6de367fca993",
+    "status": "answerable",
+    "kind": "consequence",
+    "text": "What happened after the OneDrive move was posted?",
+    "primary": 156,
+    "anchors": [
+      156
+    ],
+    "groups": [
+      [
+        157
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      160
+    ],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "onedrive",
+    "fold": "dev",
+    "family": "0c654b77a02bee0040cb6de367fca993",
+    "status": "answerable",
+    "kind": "location",
+    "text": "Where did you say I could find the Training Materials folder?",
+    "primary": 158,
+    "anchors": [
+      158
+    ],
+    "groups": [
+      [
+        160
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      156
+    ],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "webinar",
+    "fold": "validation",
+    "family": "07ad9c454baa1bd441e14cd6afaa3daf",
+    "status": "answerable",
+    "kind": "reason",
+    "text": "Why did the webinar leads need a different scoring model?",
+    "primary": 1,
+    "anchors": [
+      1
+    ],
+    "groups": [
+      [
+        7
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      184
+    ],
+    "dependencies": [],
+    "profile": true
+  },
+  {
+    "id": "points",
+    "fold": "validation",
+    "family": "07ad9c454baa1bd441e14cd6afaa3daf",
+    "status": "answerable",
+    "kind": "explains",
+    "text": "What did I mean by going with twenty points for the most engaged viewers?",
+    "primary": 13,
+    "anchors": [
+      13
+    ],
+    "groups": [
+      [
+        12
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      10,
+      17
+    ],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "crm",
+    "fold": "validation",
+    "family": "07ad9c454baa1bd441e14cd6afaa3daf",
+    "status": "answerable",
+    "kind": "consequence",
+    "text": "What did I do after asking IT for help with the slow CRM?",
+    "primary": 184,
+    "anchors": [
+      184
+    ],
+    "groups": [
+      [
+        187
+      ]
+    ],
+    "support": [],
+    "competitors": [
+      1,
+      17
+    ],
+    "dependencies": [],
+    "profile": false
+  },
+  {
+    "id": "webinar-supplied",
+    "fold": "validation",
+    "family": "07ad9c454baa1bd441e14cd6afaa3daf",
+    "status": "no_memory",
+    "kind": "no_memory",
+    "text": "For this example the live attendance score is 15 and the on-demand score is 5. What's the difference?",
+    "primary": 0,
+    "anchors": [],
+    "groups": [],
+    "support": [],
+    "competitors": [],
+    "dependencies": [],
+    "profile": false
+  }
+]

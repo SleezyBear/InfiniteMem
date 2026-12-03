@@ -1,0 +1,296 @@
+[
+  {
+    "fold": "dev",
+    "track": "conversational",
+    "family": "a815593f714e2982759c72d0f1db8f2e",
+    "variant": "cb95e5e3a574dc3f6a2412b3b59e5700",
+    "links": [
+      [
+        3,
+        4,
+        "person_fact",
+        "Yusaku answers the questions about his studies and Japan."
+      ],
+      [
+        12,
+        14,
+        "same_experience",
+        "Childhood timing belongs to Yusaku's skiing."
+      ],
+      [
+        14,
+        13,
+        "explains",
+        "Since childhood answers the duration follow-up."
+      ],
+      [
+        12,
+        18,
+        "location",
+        "Niseko is his named skiing spot."
+      ],
+      [
+        17,
+        18,
+        "preference",
+        "The location is given as his favorite."
+      ],
+      [
+        88,
+        86,
+        "explains",
+        "The reported effect concerns Sartre's existentialism."
+      ]
+    ]
+  },
+  {
+    "fold": "validation",
+    "track": "conversational",
+    "family": "746af74f5036b8a21acc259e312d7aff",
+    "variant": "294b0ab2b462d53fad52225050c3d573",
+    "links": [
+      [
+        9,
+        10,
+        "same_experience",
+        "The requested remembered trip is London to Bath."
+      ],
+      [
+        12,
+        10,
+        "explains",
+        "The stops follow-up refers to the Bath trip."
+      ],
+      [
+        13,
+        14,
+        "person_fact",
+        "The speaker identifies the traveling friends."
+      ],
+      [
+        16,
+        15,
+        "explains",
+        "The later statement about visiting places answers the group-theme follow-up."
+      ],
+      [
+        81,
+        82,
+        "reason",
+        "Ease is given as the reason for ordering in."
+      ],
+      [
+        83,
+        84,
+        "preference",
+        "Pizza answers the order-in meal question."
+      ],
+      [
+        84,
+        83,
+        "explains",
+        "The standalone word pizza gets its meaning from the meal question."
+      ]
+    ]
+  },
+  {
+    "fold": "dev",
+    "track": "conversational",
+    "family": "d45aaf08a061a613206cf2c8c9ec0426",
+    "variant": "0bda135e0f2d1cdee119270341c06083",
+    "links": [
+      [
+        1,
+        2,
+        "same_experience",
+        "The response asks about the just-attended concert."
+      ],
+      [
+        1,
+        525,
+        "distinct",
+        "The later message says again and describes a concert that has yet to start."
+      ],
+      [
+        525,
+        1,
+        "distinct",
+        "The first concert was already attended."
+      ],
+      [
+        9,
+        7,
+        "explains",
+        "The blue one means blue matcha."
+      ],
+      [
+        9,
+        11,
+        "location",
+        "The correction names a coffee shop for the blue matcha."
+      ],
+      [
+        11,
+        9,
+        "explains",
+        "The coffee-shop correction concerns the blue matcha."
+      ],
+      [
+        17,
+        18,
+        "same_experience",
+        "The follow-up is about the dress picked that day."
+      ],
+      [
+        523,
+        521,
+        "explains",
+        "Similar brands refers to Undercover."
+      ]
+    ]
+  },
+  {
+    "fold": "validation",
+    "track": "conversational",
+    "family": "22cac202883330b60829948e6666ac22",
+    "variant": "748a2fb9bfe88ed58023fdae036d36b0",
+    "links": [
+      [
+        9,
+        10,
+        "person_fact",
+        "The two speakers exchange their names."
+      ],
+      [
+        10,
+        12,
+        "distinct",
+        "Giga is the stated name, Artem and Alexey are imagined names."
+      ],
+      [
+        15,
+        14,
+        "explains",
+        "Gandalf refers to the imagined old man."
+      ],
+      [
+        16,
+        17,
+        "person_fact",
+        "The next original conversation supplies the user's hobbies."
+      ],
+      [
+        789,
+        790,
+        "same_experience",
+        "The follow-up is about Tula with classmates."
+      ],
+      [
+        789,
+        791,
+        "distinct",
+        "The next vocabulary question does not mention the Tula trip."
+      ]
+    ]
+  },
+  {
+    "fold": "dev",
+    "track": "convomem",
+    "family": "0c654b77a02bee0040cb6de367fca993",
+    "variant": "0c654b77a02bee0040cb6de367fca993",
+    "links": [
+      [
+        1,
+        9,
+        "decision",
+        "The selected palette is for the calm-after-a-storm painting."
+      ],
+      [
+        9,
+        7,
+        "explains",
+        "The earlier response explains the appeal of its light colors."
+      ],
+      [
+        12,
+        11,
+        "explains",
+        "Wet-on-wet is offered to avoid a sharp division."
+      ],
+      [
+        16,
+        12,
+        "explains",
+        "The final technique refers back to the named wet-on-wet method."
+      ],
+      [
+        17,
+        9,
+        "explains",
+        "The texture analogy refers to the painting under discussion."
+      ],
+      [
+        156,
+        157,
+        "consequence",
+        "Bookmark updates follow the move to OneDrive."
+      ],
+      [
+        158,
+        160,
+        "location",
+        "The answer places Training Materials under Sales Enablement."
+      ]
+    ]
+  },
+  {
+    "fold": "validation",
+    "track": "convomem",
+    "family": "07ad9c454baa1bd441e14cd6afaa3daf",
+    "variant": "07ad9c454baa1bd441e14cd6afaa3daf",
+    "links": [
+      [
+        1,
+        7,
+        "reason",
+        "The old scoring model overlooked the webinar engagement signals."
+      ],
+      [
+        11,
+        10,
+        "explains",
+        "The accepted points follow the live attendance proposal."
+      ],
+      [
+        13,
+        12,
+        "explains",
+        "The agreement refers to the proposed watch-time thresholds."
+      ],
+      [
+        1,
+        17,
+        "decision",
+        "The poll weights are an explicit choice in that scoring project."
+      ],
+      [
+        1,
+        184,
+        "distinct",
+        "The CRM outage is separate from the webinar scoring work."
+      ],
+      [
+        184,
+        187,
+        "consequence",
+        "The user switches work while the CRM is slow."
+      ],
+      [
+        185,
+        184,
+        "explains",
+        "The approval refers to the CRM help email."
+      ]
+    ]
+  }
+]

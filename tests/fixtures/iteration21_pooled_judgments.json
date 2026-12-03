@@ -1,0 +1,200 @@
+[
+  {
+    "case": [
+      "038e58986398b0cc1936d2191b5899f4",
+      "038e58986398b0cc1936d2191b5899f4"
+    ],
+    "judgments": [
+      {
+        "sequence": 51,
+        "identity": "c6b2b2f19675ba600008e30493d7d79c",
+        "label": "other"
+      },
+      {
+        "sequence": 74,
+        "identity": "6b312f4a7b6a3bc3f1938cfa51869ff6",
+        "label": "separate"
+      },
+      {
+        "sequence": 103,
+        "identity": "e2ef0714e52fb680f41ab918f27c9244",
+        "label": "anchors"
+      }
+    ]
+  },
+  {
+    "case": [
+      "04be9f0b22a4ba8fd4de183303a52464",
+      "04be9f0b22a4ba8fd4de183303a52464"
+    ],
+    "judgments": [
+      {
+        "sequence": 118,
+        "identity": "8dbbc2817d3210a17a7361ac1d5c2a99",
+        "label": "other"
+      },
+      {
+        "sequence": 119,
+        "identity": "420bb0abbc2a8b221ce1023441dd76b6",
+        "label": "other"
+      }
+    ]
+  },
+  {
+    "case": [
+      "085a63ba0b82b38b0c270ebf39de080d",
+      "085a63ba0b82b38b0c270ebf39de080d"
+    ],
+    "judgments": [
+      {
+        "sequence": 52,
+        "identity": "dea14d0ecb4123c504ec16e85e2a6b41",
+        "label": "direct"
+      }
+    ]
+  },
+  {
+    "case": [
+      "0129149a814ba5dad08dff66b2b24e92",
+      "0129149a814ba5dad08dff66b2b24e92"
+    ],
+    "judgments": [
+      {
+        "sequence": 3,
+        "identity": "0b1a2a271f658273afdfa4770afb8218",
+        "label": "unjudged"
+      }
+    ]
+  },
+  {
+    "case": [
+      "0b8427599f4a30c8ca0ac95801565147",
+      "0b8427599f4a30c8ca0ac95801565147"
+    ],
+    "judgments": [
+      {
+        "sequence": 160,
+        "identity": "26a4a17bc6a710b63188e61b945d9d41",
+        "label": "anchors"
+      }
+    ]
+  },
+  {
+    "case": [
+      "1572109e7f8a8ee995e09779716c5e49",
+      "82b1e54e0740e5ef397219dba18a0085"
+    ],
+    "judgments": [
+      {
+        "sequence": 15,
+        "identity": "aa8a35869bd11ae4d708f46a5077e0f4",
+        "label": "other"
+      },
+      {
+        "sequence": 39,
+        "identity": "efd3ddb0d1f06df8afb52428ffdda43a",
+        "label": "other"
+      }
+    ]
+  },
+  {
+    "case": [
+      "f4801ab125c257f1ef413acf2be4d955",
+      "8e6c52c1ebac6c53b0edf9068c29605c"
+    ],
+    "judgments": [
+      {
+        "sequence": 19,
+        "identity": "d2074b9a8e7f9892a4903e6d6c022e58",
+        "label": "separate"
+      }
+    ]
+  },
+  {
+    "case": [
+      "028773a3a42c134bc70b90528752325a",
+      "a84e5dcf28d56016d09ac5f041cda75c"
+    ],
+    "judgments": [
+      {
+        "sequence": 55,
+        "identity": "8863d6a2505f4d91833ac93f7a1ebf9a",
+        "label": "separate"
+      },
+      {
+        "sequence": 57,
+        "identity": "dd9757969bbf76b6b79c7458c26f93de",
+        "label": "separate"
+      },
+      {
+        "sequence": 88,
+        "identity": "ae3ddbda729c95a598ba75fa979ed313",
+        "label": "unjudged"
+      }
+    ]
+  },
+  {
+    "case": [
+      "d48db51de706f4be01b69ca401747184",
+      "85cbcae4da0f7174f1abec7cbd590d3f"
+    ],
+    "judgments": [
+      {
+        "sequence": 9,
+        "identity": "aa4ae2fb98237aa80f1d3426b73eb104",
+        "label": "separate"
+      },
+      {
+        "sequence": 27,
+        "identity": "26e9a8e9fc524bf5d33daca2a90470f0",
+        "label": "separate"
+      },
+      {
+        "sequence": 28,
+        "identity": "0131df8c2d39af76c730c54bb6659f0f",
+        "label": "separate"
+      },
+      {
+        "sequence": 29,
+        "identity": "41d28f310caa8eed65044df82136d0a6",
+        "label": "separate"
+      }
+    ]
+  },
+  {
+    "case": [
+      "d45aaf08a061a613206cf2c8c9ec0426",
+      "6e14829aee890170aef7a17c2198f46e"
+    ],
+    "judgments": [
+      {
+        "sequence": 157,
+        "identity": "b41ac0fc6cfde1f51e4ee0a1884dd765",
+        "label": "separate"
+      },
+      {
+        "sequence": 158,
+        "identity": "67f8564699be6bdfebfe5ee76b27daed",
+        "label": "separate"
+      },
+      {
+        "sequence": 377,
+        "identity": "b214b0f18d732bc45a55c800c9a209ab",
+        "label": "separate"
+      }
+    ]
+  },
+  {
+    "case": [
+      "d736a82d4dd0b23136c20a71f8137835",
+      "2518409bb6b9d8b2feaa35b31251f577"
+    ],
+    "judgments": [
+      {
+        "sequence": 414,
+        "identity": "5f9872bda8c0e5ed6f7fbf0b470f064c",
+        "label": "unjudged"
+      }
+    ]
+  }
+]

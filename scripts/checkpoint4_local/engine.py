@@ -130,16 +130,31 @@ def wire(messages, question):
 
 
 def cold(payload, calibration, path, encoder_factory=CachedModelBatches):
-    if payload.keys() != {"document", "request", "policy"} or payload["policy"] not in POLICIES:
+    if (
+        payload.keys() != {"document", "request", "policy", "ingest_ends", "store_size"}
+        or payload["policy"] not in POLICIES
+    ):
         raise ValueError("Invalid resource request")
     if type(payload["document"]) is not bool:
         raise ValueError("Invalid source mode")
     messages, question = request(payload["request"])
+    ends, size = payload["ingest_ends"], payload["store_size"]
+    if (
+        not isinstance(ends, (list, tuple))
+        or not ends
+        or any(type(end) is not int for end in ends)
+        or any(end <= start for start, end in zip((0, *ends[:-1]), ends, strict=True))
+        or ends[-1] != len(messages)
+        or type(size) is not int
+        or size < len(messages)
+    ):
+        raise ValueError("Invalid registered profiling prefix boundaries")
     started = perf_counter()
     name = payload["policy"]
     encoder = None if name == "production" else BatchEncoder(encoder_factory(), capacity=96)
-    with store_for(path, payload["document"], encoder, len(messages)) as store:
-        store.ingest(messages)
+    with store_for(path, payload["document"], encoder, size) as store:
+        for start, end in zip((0, *ends[:-1]), ends, strict=True):
+            store.ingest(messages[start:end])
         result = single(store, question, calibration, name)
         elapsed = (perf_counter() - started) * 1000
     return dict(evidence=asdict(result), milliseconds=elapsed, peak_bytes=guard_peak(peak()))
