@@ -1,0 +1,28 @@
+# Iteration 47 — Representation comparison and joint memory selection
+
+Both comparisons completed on all 6,050 permitted cases. Contextual exact ties gained 70 required groups and lost 33 versus standalone exact ties. On LUFY human–assistant conversations that comparison gained one and lost one. Joint coverage gained 132 groups and lost 313 versus Compression. The joint selector failed the preservation requirement and was rejected. The [consolidated analysis](../outputs/iteration47/final-analysis.md) includes paired attribution, examples and computational measurements.
+
+## Frozen comparison
+
+The two experiments share the 6,050 completed cases from Iteration 46. Forty cases from the protected Set A components remain outside the roster. This is an exposed Set A replay. The LUFY stratum contains human–assistant conversations. ConvoMem and RUMBA are generated conversational benchmarks, and RUMBA registers evidence at the session level. Authored cases are reported independently. No Set B data, model inference, or new embeddings are needed.
+
+**Representation comparison.** The two exact-tie arms use the same candidate sources, original fused ranks, expansion links, fallback phases, and 6,000-character allowance. Only the score used to break an exact tie differs. The direct paired contrast uses archived message-context results and saved standalone pilot results. For an archived case with no fallback, the unchanged initial whole-bundle result proves both arms are identical. The rest use the archived raw standalone cosine values and exact-tie fallback. The run reconstructs the Compression pool once per question and shares it with joint selection. The replay verifies the direct-seed and pool counts, registered groups and exact delivered originals. The archive lacks the full source ID list needed for an independent pool identity check.
+
+**Joint selection.** This experiment evaluates the union of what a group of originals contributes. Each literal query term or unique archived anchor is credited once at its strongest observed support. An admitted seed can contribute an experience-scoped feature. Original conversation identity and timestamps scope those features, and anchored literal numbers or quoted values can represent distinct observations. This can preserve multiple states without inferring which one is current. A documented reply component is an intact unit. An existing same-conversation adjacency may be considered as a joint offer, earning support credit only if both endpoints fit. The selector does not infer links from similarity. Unseen fact distinctions and implicit support remain limitations.
+
+The selector uses the archived fused, lexical, anchor and semantic signals. It compares marginal coverage per added serialized character, recomputing what each offer adds after other units are selected. It stops when no positive marginal offer fits. The final proposal competes with unchanged Compression on collective coverage, with shorter serialization breaking equality. No evaluator annotations enter these computations. Only whole originals from the unchanged pool are delivered, in original sequence. There is no candidate-count cutoff, post hoc coverage threshold, or new acceptance limit. The full evidence gate checks paired loss of required groups, reviewed direct originals, essential support and new dependency breaks. No policy is adopted automatically.
+
+### Difference from earlier experiments
+
+- Iteration 28 subtracted a passage model's background score from independent candidate scores. A fixed background subtraction did not change the two candidates' relative order. This experiment recomputes which facets are still uncovered after additions to a set.
+- Iteration 39 deprioritized narrowly verified near-verbatim repeats and acknowledgements after assembly. Here an unchanged literal facet can saturate without treating any original as redundant or deleting it.
+- Iteration 32 supplied independently verified relationships to measure their value. The selector here is limited to links already available to Compression. Evaluator-side support is only a measurement.
+- Iterations 43–44 generated replacements for an assembled context and scored the choices with trained models. The joint selector constructs a context from intact units against an explicit set objective. It uses neither replacement training nor reviewed labels.
+
+## Reproduction and artifacts
+
+The isolated replay uses `scripts/iteration47.py` and `scripts/iteration47_selection.py`. Run or resume it from the repository root with `python -sB scripts/iteration47.py` in the existing Python environment. After replay, `python -X utf8 -sB scripts/iteration47_report.py` checks all receipt digests and writes the consolidated Markdown analysis and structured attribution.
+
+The run writes its input-pinned protocol, atomic per-case receipts, aggregate metrics and attribution under `outputs/iteration47/`. The frozen question labels and reviewed relationships score the delivered originals after selection. Timings separate archived pool reconstruction from assembly and omit prior embedding and LLM costs. Working set measurements include the whole replay process and benchmark data.
+
+Verification rechecked all 6,050 receipt digests, recomputed the summary and confirmed both experiments stayed within the 6,000-character ceiling. The offline selector passed an isolated exact-fit fixture for whole reply components and chronology. Ruff and the dependency check passed. Pytest passed 163 tests. The two real-inference fixture cases were deselected to respect the experiment's no-inference scope.
