@@ -1,0 +1,644 @@
+{
+  "captured_utc": "2026-12-06T16:54:38.083971+00:00",
+  "root": "C:\\Users\\apple\\Desktop\\Projects\\InfiniteMem",
+  "totals": {
+    "directory": 10261,
+    "file": 174509
+  },
+  "logical_bytes": 12335517235,
+  "areas": {
+    "$hist": {
+      "directory": 2,
+      "bytes": 0
+    },
+    ".env": {
+      "file": 1,
+      "bytes": 175
+    },
+    ".env.example": {
+      "file": 1,
+      "bytes": 175
+    },
+    ".git": {
+      "directory": 265,
+      "bytes": 2580995,
+      "file": 801
+    },
+    ".gitignore": {
+      "file": 1,
+      "bytes": 357
+    },
+    ".model-cache": {
+      "directory": 1,
+      "bytes": 0
+    },
+    ".model-cache/convmemory-v2": {
+      "directory": 3683,
+      "bytes": 265184012,
+      "file": 8928
+    },
+    ".model-cache/minilm": {
+      "directory": 3,
+      "bytes": 23513279,
+      "file": 4
+    },
+    ".model-cache/mobilebert-squad-v2": {
+      "directory": 1,
+      "bytes": 27615584,
+      "file": 3
+    },
+    ".model-cache/ms-marco-minilm-l2-v2": {
+      "directory": 2,
+      "bytes": 16507969,
+      "file": 4
+    },
+    ".model-cache/mxbai-edge-colbert-17m": {
+      "directory": 1,
+      "bytes": 94977692,
+      "file": 5
+    },
+    ".model-cache/qnli-distilroberta-base": {
+      "directory": 2,
+      "bytes": 86382145,
+      "file": 4
+    },
+    ".pytest_cache": {
+      "directory": 96,
+      "bytes": 2527736,
+      "file": 94
+    },
+    ".ruff_cache": {
+      "directory": 2,
+      "bytes": 24238,
+      "file": 18
+    },
+    ".venv": {
+      "directory": 575,
+      "bytes": 204563826,
+      "file": 5453
+    },
+    "Microsoft": {
+      "directory": 3,
+      "bytes": 56038,
+      "file": 1
+    },
+    "README.md": {
+      "file": 1,
+      "bytes": 19738
+    },
+    "datasets": {
+      "directory": 1,
+      "bytes": 0
+    },
+    "datasets/convomem": {
+      "directory": 22,
+      "bytes": 518478182,
+      "file": 329
+    },
+    "datasets/halumem": {
+      "directory": 1,
+      "bytes": 140059335,
+      "file": 3
+    },
+    "datasets/lmeb": {
+      "directory": 192,
+      "bytes": 966919097,
+      "file": 429
+    },
+    "datasets/locomo": {
+      "directory": 1,
+      "bytes": 2831730,
+      "file": 3
+    },
+    "datasets/locomo-conv": {
+      "directory": 2,
+      "bytes": 16794745,
+      "file": 6
+    },
+    "datasets/locomo-plus": {
+      "directory": 2,
+      "bytes": 311618,
+      "file": 3
+    },
+    "datasets/longmemeval": {
+      "directory": 1,
+      "bytes": 3029873710,
+      "file": 5
+    },
+    "datasets/lufy": {
+      "directory": 1,
+      "bytes": 1316861,
+      "file": 3
+    },
+    "datasets/memuse": {
+      "directory": 3,
+      "bytes": 20336541,
+      "file": 7
+    },
+    "datasets/nolima": {
+      "directory": 5,
+      "bytes": 18384758,
+      "file": 21
+    },
+    "datasets/personamem": {
+      "directory": 1,
+      "bytes": 251916328,
+      "file": 7
+    },
+    "datasets/realtalk": {
+      "directory": 1,
+      "bytes": 18231,
+      "file": 2
+    },
+    "datasets/rumba": {
+      "directory": 1,
+      "bytes": 538831278,
+      "file": 2
+    },
+    "docs": {
+      "directory": 1,
+      "bytes": 1678531,
+      "file": 85
+    },
+    "outputs": {
+      "directory": 1,
+      "bytes": 0
+    },
+    "outputs/anchor-experiment": {
+      "directory": 10,
+      "bytes": 1147317,
+      "file": 18
+    },
+    "outputs/checkpoint4": {
+      "directory": 5,
+      "bytes": 12631978,
+      "file": 5504
+    },
+    "outputs/checkpoint4-fixture-88d6de9c70554bb8afdfb92e49e97fd7": {
+      "directory": 2,
+      "bytes": 311,
+      "file": 1
+    },
+    "outputs/checkpoint4-resume-fixture-63448798b3af427191850fc22895ceca": {
+      "directory": 1,
+      "bytes": 263,
+      "file": 2
+    },
+    "outputs/context-selection": {
+      "directory": 2,
+      "bytes": 33556414,
+      "file": 23
+    },
+    "outputs/context-selection-development": {
+      "directory": 35,
+      "bytes": 2629503139,
+      "file": 13845
+    },
+    "outputs/context-selection-evidence-set": {
+      "directory": 3,
+      "bytes": 78027304,
+      "file": 40
+    },
+    "outputs/context-selection-interaction": {
+      "directory": 1,
+      "bytes": 208480540,
+      "file": 28
+    },
+    "outputs/context-selection-phase2": {
+      "directory": 4,
+      "bytes": 133283748,
+      "file": 38
+    },
+    "outputs/context-selection-repair": {
+      "directory": 2,
+      "bytes": 42778199,
+      "file": 30
+    },
+    "outputs/context-selection-representation": {
+      "directory": 3688,
+      "bytes": 494726129,
+      "file": 9062
+    },
+    "outputs/context-selection-selector": {
+      "directory": 6,
+      "bytes": 238634158,
+      "file": 114
+    },
+    "outputs/iteration10": {
+      "directory": 7,
+      "bytes": 19050789,
+      "file": 6100
+    },
+    "outputs/iteration10-experiment": {
+      "directory": 6,
+      "bytes": 22839831,
+      "file": 6107
+    },
+    "outputs/iteration11": {
+      "directory": 6,
+      "bytes": 61905577,
+      "file": 6105
+    },
+    "outputs/iteration12": {
+      "directory": 6,
+      "bytes": 11847790,
+      "file": 6106
+    },
+    "outputs/iteration13": {
+      "directory": 2,
+      "bytes": 77824,
+      "file": 11
+    },
+    "outputs/iteration14": {
+      "directory": 6,
+      "bytes": 4322988,
+      "file": 6106
+    },
+    "outputs/iteration17": {
+      "directory": 5,
+      "bytes": 3833974,
+      "file": 6094
+    },
+    "outputs/iteration18": {
+      "directory": 1,
+      "bytes": 882544,
+      "file": 5
+    },
+    "outputs/iteration19": {
+      "directory": 1,
+      "bytes": 3405009,
+      "file": 3
+    },
+    "outputs/iteration20": {
+      "directory": 1,
+      "bytes": 1208001,
+      "file": 5
+    },
+    "outputs/iteration21": {
+      "directory": 1,
+      "bytes": 7176000,
+      "file": 7
+    },
+    "outputs/iteration22": {
+      "directory": 3,
+      "bytes": 12854618,
+      "file": 210
+    },
+    "outputs/iteration23": {
+      "directory": 1,
+      "bytes": 1570896,
+      "file": 5
+    },
+    "outputs/iteration24": {
+      "directory": 5,
+      "bytes": 454152,
+      "file": 23
+    },
+    "outputs/iteration27": {
+      "directory": 2,
+      "bytes": 13767033,
+      "file": 7
+    },
+    "outputs/iteration28": {
+      "directory": 2,
+      "bytes": 310092,
+      "file": 2
+    },
+    "outputs/iteration29": {
+      "directory": 2,
+      "bytes": 946628,
+      "file": 314
+    },
+    "outputs/iteration30": {
+      "directory": 1,
+      "bytes": 12996964,
+      "file": 5
+    },
+    "outputs/iteration31": {
+      "directory": 2,
+      "bytes": 1003289,
+      "file": 35
+    },
+    "outputs/iteration32": {
+      "directory": 1,
+      "bytes": 286426,
+      "file": 3
+    },
+    "outputs/iteration33": {
+      "directory": 7,
+      "bytes": 6823237,
+      "file": 177
+    },
+    "outputs/iteration34": {
+      "directory": 1,
+      "bytes": 204074,
+      "file": 5
+    },
+    "outputs/iteration35": {
+      "directory": 3,
+      "bytes": 4808423,
+      "file": 139
+    },
+    "outputs/iteration36": {
+      "directory": 1,
+      "bytes": 1201681,
+      "file": 1
+    },
+    "outputs/iteration37": {
+      "directory": 1,
+      "bytes": 159557,
+      "file": 5
+    },
+    "outputs/iteration38": {
+      "directory": 2,
+      "bytes": 3198188,
+      "file": 73
+    },
+    "outputs/iteration39": {
+      "directory": 1,
+      "bytes": 119874,
+      "file": 3
+    },
+    "outputs/iteration40": {
+      "directory": 1,
+      "bytes": 40436,
+      "file": 1
+    },
+    "outputs/iteration41": {
+      "directory": 4,
+      "bytes": 119912165,
+      "file": 40
+    },
+    "outputs/iteration42": {
+      "directory": 1,
+      "bytes": 6142876,
+      "file": 12
+    },
+    "outputs/iteration43": {
+      "directory": 1,
+      "bytes": 6042880,
+      "file": 8
+    },
+    "outputs/iteration44": {
+      "directory": 1,
+      "bytes": 49821886,
+      "file": 37
+    },
+    "outputs/iteration45": {
+      "directory": 3,
+      "bytes": 17036387,
+      "file": 1327
+    },
+    "outputs/iteration46": {
+      "directory": 3,
+      "bytes": 34549009,
+      "file": 6103
+    },
+    "outputs/iteration47": {
+      "directory": 2,
+      "bytes": 25953826,
+      "file": 6054
+    },
+    "outputs/iteration48": {
+      "directory": 3,
+      "bytes": 993074,
+      "file": 108
+    },
+    "outputs/iteration49": {
+      "directory": 3,
+      "bytes": 331007431,
+      "file": 205
+    },
+    "outputs/iteration50": {
+      "directory": 1,
+      "bytes": 2536359,
+      "file": 5
+    },
+    "outputs/iteration51": {
+      "directory": 966,
+      "bytes": 305678133,
+      "file": 7478
+    },
+    "outputs/iteration52": {
+      "directory": 2,
+      "bytes": 5510248,
+      "file": 491
+    },
+    "outputs/iteration53": {
+      "directory": 2,
+      "bytes": 38859502,
+      "file": 4928
+    },
+    "outputs/iteration54": {
+      "directory": 3,
+      "bytes": 13565501,
+      "file": 1016
+    },
+    "outputs/iteration55": {
+      "directory": 5,
+      "bytes": 28699516,
+      "file": 4988
+    },
+    "outputs/iteration56": {
+      "directory": 1,
+      "bytes": 13998251,
+      "file": 3
+    },
+    "outputs/iteration57": {
+      "directory": 2,
+      "bytes": 2615459,
+      "file": 130
+    },
+    "outputs/iteration58": {
+      "directory": 3,
+      "bytes": 2379402,
+      "file": 147
+    },
+    "outputs/iteration59": {
+      "directory": 1,
+      "bytes": 3901137,
+      "file": 5
+    },
+    "outputs/iteration60": {
+      "directory": 2,
+      "bytes": 839404,
+      "file": 13
+    },
+    "outputs/iteration61": {
+      "directory": 3,
+      "bytes": 1673462,
+      "file": 130
+    },
+    "outputs/iteration62": {
+      "directory": 2,
+      "bytes": 401012,
+      "file": 7
+    },
+    "outputs/iteration63": {
+      "directory": 2,
+      "bytes": 1151191,
+      "file": 12
+    },
+    "outputs/iteration64": {
+      "directory": 4,
+      "bytes": 6821460,
+      "file": 124
+    },
+    "outputs/iteration65": {
+      "directory": 1,
+      "bytes": 806609,
+      "file": 2
+    },
+    "outputs/iteration8": {
+      "directory": 182,
+      "bytes": 535092236,
+      "file": 41510
+    },
+    "outputs/iteration9": {
+      "directory": 9,
+      "bytes": 217898015,
+      "file": 12196
+    },
+    "outputs/replay": {
+      "directory": 1,
+      "bytes": 127567,
+      "file": 2
+    },
+    "outputs/setup": {
+      "directory": 307,
+      "bytes": 253919637,
+      "file": 4291
+    },
+    "pyproject.toml": {
+      "file": 1,
+      "bytes": 691
+    },
+    "requirements-semantic.lock": {
+      "file": 1,
+      "bytes": 323
+    },
+    "requirements.lock": {
+      "file": 1,
+      "bytes": 271
+    },
+    "research": {
+      "directory": 1,
+      "bytes": 0
+    },
+    "research/context_development": {
+      "directory": 2,
+      "bytes": 461596,
+      "file": 48
+    },
+    "research/context_evidence_set": {
+      "directory": 1,
+      "bytes": 60025,
+      "file": 9
+    },
+    "research/context_interaction": {
+      "directory": 3,
+      "bytes": 103546,
+      "file": 15
+    },
+    "research/context_repair": {
+      "directory": 2,
+      "bytes": 49756,
+      "file": 10
+    },
+    "research/context_representation": {
+      "directory": 2,
+      "bytes": 88110,
+      "file": 15
+    },
+    "research/context_selection": {
+      "directory": 1,
+      "bytes": 91501,
+      "file": 8
+    },
+    "research/context_selection_phase2": {
+      "directory": 1,
+      "bytes": 83049,
+      "file": 8
+    },
+    "research/context_selector": {
+      "directory": 1,
+      "bytes": 89335,
+      "file": 10
+    },
+    "scripts": {
+      "directory": 4,
+      "bytes": 2059744,
+      "file": 184
+    },
+    "src": {
+      "directory": 4,
+      "bytes": 1834337,
+      "file": 142
+    },
+    "tests": {
+      "directory": 10,
+      "bytes": 891017,
+      "file": 99
+    }
+  },
+  "inaccessible": [
+    {
+      "path": ".pytest_cache/iteration29-7b6d0e3127df4eb0b41386cec0679570",
+      "error": "[WinError 5] Access is denied: 'C:\\\\Users\\\\apple\\\\Desktop\\\\Projects\\\\InfiniteMem\\\\.pytest_cache\\\\iteration29-7b6d0e3127df4eb0b41386cec0679570'"
+    },
+    {
+      "path": ".pytest_cache/iteration30-9add9a0ac84f4f3c862c971f88479c00",
+      "error": "[WinError 5] Access is denied: 'C:\\\\Users\\\\apple\\\\Desktop\\\\Projects\\\\InfiniteMem\\\\.pytest_cache\\\\iteration30-9add9a0ac84f4f3c862c971f88479c00'"
+    },
+    {
+      "path": ".pytest_cache/iteration31-99723c0e22be47d69c2a92a7bb461232",
+      "error": "[WinError 5] Access is denied: 'C:\\\\Users\\\\apple\\\\Desktop\\\\Projects\\\\InfiniteMem\\\\.pytest_cache\\\\iteration31-99723c0e22be47d69c2a92a7bb461232'"
+    },
+    {
+      "path": "outputs/checkpoint4/pytest-tmp",
+      "error": "[WinError 5] Access is denied: 'C:\\\\Users\\\\apple\\\\Desktop\\\\Projects\\\\InfiniteMem\\\\outputs\\\\checkpoint4\\\\pytest-tmp'"
+    },
+    {
+      "path": "outputs/iteration10/verification/pytest-tmp",
+      "error": "[WinError 5] Access is denied: 'C:\\\\Users\\\\apple\\\\Desktop\\\\Projects\\\\InfiniteMem\\\\outputs\\\\iteration10\\\\verification\\\\pytest-tmp'"
+    },
+    {
+      "path": "outputs/iteration10-experiment/pytest-tmp",
+      "error": "[WinError 5] Access is denied: 'C:\\\\Users\\\\apple\\\\Desktop\\\\Projects\\\\InfiniteMem\\\\outputs\\\\iteration10-experiment\\\\pytest-tmp'"
+    },
+    {
+      "path": "outputs/iteration11/pytest-tmp",
+      "error": "[WinError 5] Access is denied: 'C:\\\\Users\\\\apple\\\\Desktop\\\\Projects\\\\InfiniteMem\\\\outputs\\\\iteration11\\\\pytest-tmp'"
+    },
+    {
+      "path": "outputs/iteration12/pytest-tmp",
+      "error": "[WinError 5] Access is denied: 'C:\\\\Users\\\\apple\\\\Desktop\\\\Projects\\\\InfiniteMem\\\\outputs\\\\iteration12\\\\pytest-tmp'"
+    },
+    {
+      "path": "outputs/iteration13/pytest-tmp",
+      "error": "[WinError 5] Access is denied: 'C:\\\\Users\\\\apple\\\\Desktop\\\\Projects\\\\InfiniteMem\\\\outputs\\\\iteration13\\\\pytest-tmp'"
+    },
+    {
+      "path": "outputs/iteration14/pytest-tmp",
+      "error": "[WinError 5] Access is denied: 'C:\\\\Users\\\\apple\\\\Desktop\\\\Projects\\\\InfiniteMem\\\\outputs\\\\iteration14\\\\pytest-tmp'"
+    },
+    {
+      "path": "outputs/iteration27/pytest-0ed4a1a968254c76b4c5f823752ab2a4",
+      "error": "[WinError 5] Access is denied: 'C:\\\\Users\\\\apple\\\\Desktop\\\\Projects\\\\InfiniteMem\\\\outputs\\\\iteration27\\\\pytest-0ed4a1a968254c76b4c5f823752ab2a4'"
+    },
+    {
+      "path": "outputs/iteration28/pytest-a6b8e5dae0244e91b7015caf1c95dff0",
+      "error": "[WinError 5] Access is denied: 'C:\\\\Users\\\\apple\\\\Desktop\\\\Projects\\\\InfiniteMem\\\\outputs\\\\iteration28\\\\pytest-a6b8e5dae0244e91b7015caf1c95dff0'"
+    },
+    {
+      "path": "outputs/setup/sandbox-pytest-cache",
+      "error": "[WinError 5] Access is denied: 'C:\\\\Users\\\\apple\\\\Desktop\\\\Projects\\\\InfiniteMem\\\\outputs\\\\setup\\\\sandbox-pytest-cache'"
+    }
+  ],
+  "excluded_generated": [
+    "TRANSFER.md",
+    "transfer/"
+  ],
+  "untracked_and_ignored_are_included": true,
+  "protected_payloads_opened": 0
+}

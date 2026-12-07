@@ -1,0 +1,23 @@
+49c4017c29bdd0cd0f59e44a22885a0799e2e91a 2026-12-05T06:39:02-08:00 Add Iterations 33–55 experiments, reports, and tests for Set A memory linking, learned selection, graph retrieval, provenance, compact packing, and Qwen answer verification
+3c4eb7dc3d8de77863b0f760b95c0001f207c80a 2026-12-03T04:24:54-08:00 Simplify Checkpoint 4 validation, fix resumable profiling, and add Set A retrieval studies through Iteration 32
+b7b3053b591fc765eafd886b852ea85354f68180 2026-12-01T03:28:42-08:00 implement standalone independent validation runner with isolated retrieval and authenticated checkpoints
+84699f2525f217036e5b486b0df1efc9eadda1de 2026-12-01T02:27:33-08:00 freeze independent validation candidate and verify reconstructed benchmark integrity
+2d0a69b1b9e3fda6596de4ea3a7ec791f7649465 2026-12-01T01:49:36-08:00 evaluate evidence prioritization and prepare independent validation
+88fc39eb47567cd9fef498ea60e49b770ec7996f 2026-12-01T01:16:36-08:00 audit memory necessity and remaining evidence delivery failures
+f3154f49f27a885fc884cc126ace065ef5128a82 2026-12-01T00:00:04-08:00 preserve rescued evidence through tiered fallback assembly
+b04cdd4cf7fecd3dc00da735af71ba586f687e69 2026-11-30T23:35:10-08:00 evaluate admission compression and priority-preserving evidence rescue
+7744e6b143f5b07d92d4f5e927bc320487657165 2026-11-30T11:48:59-08:00 evaluate adaptive admission and weak-vote fusion against frozen retrieval controls
+cac60de0844b75ac842e8cb3021ed5dd3a219c2e 2026-11-30T10:41:42-08:00 diagnose unified retrieval admission, ranking ceilings and evidence losses
+e53d398404c65487a75281e80e9a76fcd21f0446 2026-11-30T00:38:56+04:00 feat: evaluate contextual indexing and unified retrieval scoring for candidate selectivity
+f3d800f38e2ba5cc60f1e4bf097bf58466f4d663 2026-11-29T19:14:53+04:00 evaluate final evidence filtering and document recall-first rejection through large-scale experiments
+7a1207424f5403030cae4f8b15487cea932e4605 2026-11-29T17:51:43+04:00 evaluate independent threshold-based retrieval and establish context crowding at scale
+a81f50638bcaa14c8ef10d0df2c6f784f01056ea 2026-11-29T16:18:31+04:00 complete large-scale threshold benchmark populations and seal independent validation baselines
+e2002279bfc11870a91aca3f8bd7783a2c309743 2026-11-29T15:30:39+04:00 expand threshold stress-test populations and integrate ConvoMem with sealed validation benchmarks
+31690da7d2ce738daeb7abdf3b667a5b7d05a06f 2026-11-29T13:51:12+04:00 acquire NoLiMa and establish isolated discovery and validation benchmark populations
+7a103eebe100c94d4622edcc4d34400df1665b4a 2026-11-29T13:01:16+04:00 add provenance-aware context assembly and evaluate evidence retention on external benchmarks
+a313ad808bc7ef7209d5d087c1547c9597e6c4d1 2026-11-29T11:14:43+04:00 evaluate BM25-protected hybrid retrieval and extend external benchmark coverage
+e649de8095dfe7229a2d18cf46b0a06781780662 2026-11-29T10:24:13+04:00 integrate external memory benchmarks with isolated evidence evaluation and resumable retrieval comparisons
+0fde84f8189735e53f588e52d9715e04e625f728 2026-11-29T09:28:30+04:00 acquire and validate external memory benchmarks with reproducible dataset manifests and Git exclusions
+f9f0923139ace8e62a47d9275ae01fe52de89ab1 2026-11-28T22:08:50+04:00 feat: add persistent memory associations and CPU-based semantic retrieval with comparative resource benchmarks
+0fb30de0b2ed15bf2c54b8d63f19483d7f0c08d9 2026-11-28T21:45:08+04:00 feat: add anchor-based retrieval experiment, failure diagnostics, and comparative recall benchmarks
+d5bc63e5fe85c68be4f1ad0f55a8884f18353d5b 2026-11-28T20:38:37+04:00 feat: initialize InfiniteMem with SQLite memory storage, BM25 retrieval, offline evaluation, and LM Studio integration

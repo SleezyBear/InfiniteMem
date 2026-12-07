@@ -1,0 +1,96 @@
+{
+  "feature_directories": {
+    "joint-parts": {
+      "crc_passed": {
+        "development": 126,
+        "fit": 169
+      },
+      "errors": {},
+      "staged": []
+    },
+    "joint-native-parts": {
+      "crc_passed": {
+        "development": 126,
+        "fit": 217
+      },
+      "errors": {},
+      "staged": []
+    },
+    "compact-parts": {
+      "crc_passed": {
+        "development": 126,
+        "fit": 217
+      },
+      "errors": {},
+      "staged": []
+    },
+    "focused-parts": {
+      "crc_passed": {
+        "fit": 518
+      },
+      "errors": {},
+      "staged": [
+        "outputs/context-selection-development/focused-parts/fit-extra-8445465c0d80b26eed01b63b83245c5ff2178e79b8858c78fb7878d1e3564501.next.npz"
+      ]
+    },
+    "focused-checked-parts": {
+      "crc_passed": {
+        "development": 278,
+        "fit": 1363
+      },
+      "errors": {},
+      "staged": []
+    },
+    "token-grounding-parts": {
+      "crc_passed": {
+        "development": 386,
+        "fit": 1685
+      },
+      "errors": {},
+      "staged": []
+    }
+  },
+  "model_outputs": {
+    "outputs/context-selection-development/focused-progress.npz": {
+      "present": true,
+      "bytes": 122264
+    },
+    "outputs/context-selection-development/focused-stride2-progress.npz": {
+      "present": false
+    },
+    "outputs/context-selection-development/focused-stride4-progress.npz": {
+      "present": false
+    },
+    "outputs/context-selection-development/focused-context-verifier.npz": {
+      "present": true,
+      "bytes": 121794
+    },
+    "outputs/context-selection-development/focused-receipt.json": {
+      "present": true,
+      "bytes": 598
+    },
+    "outputs/context-selection-development/query-role.npz": {
+      "present": true,
+      "bytes": 4793
+    },
+    "outputs/context-selection-development/token-grounding-progress.npz": {
+      "present": true,
+      "bytes": 11844
+    },
+    "outputs/context-selection-development/token-grounding.npz": {
+      "present": true,
+      "bytes": 11373
+    },
+    "outputs/context-selection-development/token-grounding-receipt.json": {
+      "present": true,
+      "bytes": 636
+    },
+    "outputs/context-selection-development/compact-tokens.sqlite3-journal": {
+      "present": false
+    },
+    "outputs/context-selection-development/token-grounding.sqlite3-journal": {
+      "present": false
+    }
+  },
+  "checks": "read-only ZIP integrity and filename/status; journals not replayed."
+}

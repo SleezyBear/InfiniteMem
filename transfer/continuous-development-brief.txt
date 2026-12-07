@@ -1,0 +1,152 @@
+# Context Selection Model — Continuous development until acceptance
+
+## PRIMARY DIRECTIVE
+
+Develop, train, refine and validate the dedicated context selection model until it satisfies InfiniteMem's requirements.
+
+This is not another numbered iteration or bounded feasibility experiment.
+
+Do not stop after an unsuccessful training run, architecture, dataset or evaluation. Diagnose the failure, implement the necessary improvements, retrain and evaluate again.
+
+You are authorized to conduct this entire development cycle without requesting approval between ordinary training runs and architectural refinements within the established scope.
+
+## 1. Learn from every previous failure
+
+Review all InfiniteMem experiments and context-selection development phases.
+
+Preserve successful components, particularly the evidence constructor and efficient CPU runtime.
+
+Address the demonstrated failures:
+
+- Individual evidence recognition failing to translate into complete context selection.
+- Insufficient contexts receiving higher scores than sufficient contexts.
+- Learned representations having negligible influence on final decisions.
+- Confusing separate conversations about the same subject.
+- Failing to recognize missing facts, corrections and supporting information.
+- Displacing necessary information.
+- Adding irrelevant memories instead of necessary ones.
+- Failing to deliver newly indexed information.
+
+Do not repeat failed architectures or training methodologies without substantively addressing their demonstrated weaknesses.
+
+## 2. Develop the strongest viable model
+
+Investigate existing purpose-trained conversational memory models and their training methodologies, particularly those identified in the consolidated feasibility report.
+
+Reuse suitable pretrained components where justified. Do not restrict development to the existing ineffective MiniLM adapter or scoring heads.
+
+Develop a model capable of jointly understanding the question, existing context and candidate memories.
+
+The model must learn actual informational contribution, relationships, dependencies and collective sufficiency rather than superficial semantic similarity.
+
+You may redesign ineffective components, learning objectives, representations, context-selection mechanisms and training strategies within the established resource and functional constraints.
+
+## 3. Build sufficient training data
+
+Expand the training dataset as necessary to overcome demonstrated generalization failures.
+
+Include source-verified natural conversations and difficult controlled examples covering every known failure category.
+
+Train on realistic competing contexts, missing necessary information, alternative sufficient contexts, incorrect relationships, separate experiences, corrections, attribution and essential supporting information.
+
+Use hard-negative mining, targeted supervision, counterfactual examples, learning curves and systematic error analysis.
+
+Do not mistake strong training accuracy or individual pairwise discrimination for successful context selection.
+
+Maintain genuinely independent evaluation populations. Previously examined failure cases are regression tests, not evidence of independent generalization.
+
+## 4. Continuous development cycle
+
+Repeatedly perform the following:
+
+1. Train the model.
+2. Evaluate the actual context selected.
+3. Identify the fundamental causes of every failure.
+4. Improve the training data, architecture or learning objective accordingly.
+5. Retrain and reevaluate.
+6. Measure computational costs.
+7. Repeat until the acceptance gates pass.
+
+Do not return control merely because another experiment failed.
+
+Do not spend repeated cycles adjusting thresholds, margins or scoring weights when the underlying representation or learning mechanism is demonstrably inadequate.
+
+Maintain resumable training checkpoints, experiment records and the strongest verified model artifacts throughout development.
+
+There is no predetermined limit on training runs or development cycles. Continue productive development rather than conducting endless equivalent experiments.
+
+## 5. Mandatory functional acceptance gates
+
+The completed model must:
+
+- Recover all 12 known omissions.
+- Preserve all 34 previously sufficient contexts.
+- Resolve all eight known wrong-conversation failures.
+- Recover all four previously unused natural-conversation repairs.
+- Resolve the remaining fresh-conversation omissions.
+- Preserve necessary supporting information, reasons, relationships and attribution.
+- Correctly handle historical information, corrections and cancellations.
+- Distinguish separate experiences involving similar subjects.
+- Retrieve multiple complementary memories.
+- Recognize equivalent sufficient evidence.
+- Handle implicit memory requirements.
+- Deliver newly stored information without retraining.
+- Demonstrate substantial improvements on genuinely independent natural conversations without newly losing necessary information.
+
+Expand regression coverage to include every documented InfiniteMem failure category, not merely the cases listed above.
+
+Compare against Compression using identical context capacity. Improvements caused solely by increasing the context allowance do not count as model improvements.
+
+Do not sacrifice necessary information to eliminate minor irrelevant context.
+
+## 6. Mandatory computational requirements
+
+- CPU-only deployment.
+- Total memory-subsystem peak RAM target of 250 MB.
+- Absolute RAM ceiling of 500 MB.
+- Minimal retrieval and update latency.
+- Test realistic histories containing at least 25,000 distinct messages, including unique-text and difficult conversational histories.
+- No generative LLM inside the memory system.
+- No dependence on the answering LLM.
+- No retraining required when memories are added.
+- No memory processing during answering-model inference.
+- Original messages preserved intact.
+- No summarization or lossy compaction.
+
+Optimize the complete runtime without sacrificing functional performance.
+
+## 7. Evaluation integrity
+
+ZERO answering-model inference calls.
+
+Evaluate the sufficiency and appropriateness of the delivered context exclusively.
+
+Use source-verified evidence requirements and recognize multiple valid sufficient contexts.
+
+Keep final independent evaluation data separate from training and model selection. If a final test fails and informs further development, obtain another independent test population before claiming generalization.
+
+Preserve all existing protected evaluation boundaries.
+
+## 8. Completion conditions
+
+Do not declare completion until all mandatory functional and computational acceptance gates are satisfied.
+
+Deliver:
+
+- The final trained model and exact parameter count.
+- Model weights and storage requirements.
+- Complete implementation and reproducible training pipeline.
+- Training-data inventory.
+- Comprehensive context-only regression and independent evaluation results.
+- CPU, RAM, retrieval and update measurements.
+- Integration instructions for InfiniteMem.
+
+Do not integrate into production yet.
+
+Only interrupt development for a genuine blocker that cannot be resolved within the authorized scope, such as unavailable necessary data, insufficient hardware or a required external resource. Explain the exact blocker and preserve resumable progress.
+
+No unauthorized paid resources, system modifications, security changes, account creation, network configuration changes or Git operations.
+
+Do not lower acceptance requirements to declare success.
+
+The deliverable is a working, validated context selection model suitable for InfiniteMem—not another unsuccessful experimental report.

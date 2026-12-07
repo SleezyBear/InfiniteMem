@@ -1,0 +1,1061 @@
+[
+  {
+    "iteration": 1,
+    "reports": [],
+    "references": [
+      "README.md"
+    ],
+    "code": [],
+    "local_artifact_roots": []
+  },
+  {
+    "iteration": 2,
+    "reports": [],
+    "references": [
+      "README.md"
+    ],
+    "code": [],
+    "local_artifact_roots": []
+  },
+  {
+    "iteration": 3,
+    "reports": [],
+    "references": [
+      "README.md"
+    ],
+    "code": [
+      "src/llm_memory_lab/iteration3.py"
+    ],
+    "local_artifact_roots": []
+  },
+  {
+    "iteration": 4,
+    "reports": [],
+    "references": [
+      "docs/EXTERNAL_EVALUATION.md"
+    ],
+    "code": [],
+    "local_artifact_roots": []
+  },
+  {
+    "iteration": 5,
+    "reports": [
+      "docs/ITERATION5.md"
+    ],
+    "references": [
+      "docs/ITERATION5.md"
+    ],
+    "code": [
+      "src/llm_memory_lab/iteration5.py"
+    ],
+    "local_artifact_roots": []
+  },
+  {
+    "iteration": 6,
+    "reports": [
+      "docs/ITERATION6.md"
+    ],
+    "references": [
+      "docs/ITERATION6.md"
+    ],
+    "code": [
+      "src/llm_memory_lab/iteration6.py"
+    ],
+    "local_artifact_roots": []
+  },
+  {
+    "iteration": 7,
+    "reports": [
+      "docs/ITERATION7.md"
+    ],
+    "references": [
+      "docs/ITERATION7.md"
+    ],
+    "code": [
+      "src/llm_memory_lab/iteration7.py"
+    ],
+    "local_artifact_roots": []
+  },
+  {
+    "iteration": 8,
+    "reports": [
+      "docs/ITERATION8.md"
+    ],
+    "references": [
+      "docs/ITERATION8.md"
+    ],
+    "code": [
+      "src/llm_memory_lab/iteration8.py",
+      "src/llm_memory_lab/iteration8_checkpoint2.py",
+      "src/llm_memory_lab/iteration8_checkpoint3.py",
+      "src/llm_memory_lab/iteration8_continue.py",
+      "src/llm_memory_lab/iteration8_convomem.py",
+      "src/llm_memory_lab/iteration8_evidence_filter.py",
+      "src/llm_memory_lab/iteration8_evidence_report.py",
+      "src/llm_memory_lab/iteration8_existing.py",
+      "src/llm_memory_lab/iteration8_external.py",
+      "src/llm_memory_lab/iteration8_lexical_diagnostics.py",
+      "src/llm_memory_lab/iteration8_nolima.py",
+      "src/llm_memory_lab/iteration8_population.py",
+      "src/llm_memory_lab/iteration8_runner.py",
+      "src/llm_memory_lab/iteration8_standalone.py",
+      "src/llm_memory_lab/iteration8_threshold_eval.py",
+      "src/llm_memory_lab/iteration8_threshold_report.py",
+      "src/llm_memory_lab/iteration8_thresholds.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration8"
+    ]
+  },
+  {
+    "iteration": 9,
+    "reports": [
+      "docs/ITERATION9.md"
+    ],
+    "references": [
+      "docs/ITERATION9.md"
+    ],
+    "code": [
+      "src/llm_memory_lab/iteration9.py",
+      "src/llm_memory_lab/iteration9_context.py",
+      "src/llm_memory_lab/iteration9_eval.py",
+      "src/llm_memory_lab/iteration9_report.py",
+      "src/llm_memory_lab/iteration9_scoring.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration9"
+    ]
+  },
+  {
+    "iteration": 10,
+    "reports": [
+      "docs/ITERATION10.md"
+    ],
+    "references": [
+      "docs/ITERATION10.md"
+    ],
+    "code": [
+      "src/llm_memory_lab/iteration10.py",
+      "src/llm_memory_lab/iteration10_admission.py",
+      "src/llm_memory_lab/iteration10_experiment.py",
+      "src/llm_memory_lab/iteration10_experiment_checks.py",
+      "src/llm_memory_lab/iteration10_experiment_report.py",
+      "src/llm_memory_lab/iteration10_prefix.py",
+      "src/llm_memory_lab/iteration10_report.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration10",
+      "outputs/iteration10-experiment"
+    ]
+  },
+  {
+    "iteration": 11,
+    "reports": [
+      "docs/ITERATION11.md"
+    ],
+    "references": [
+      "docs/ITERATION11.md"
+    ],
+    "code": [
+      "src/llm_memory_lab/iteration11.py",
+      "src/llm_memory_lab/iteration11_report.py",
+      "src/llm_memory_lab/iteration11_rules.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration11"
+    ]
+  },
+  {
+    "iteration": 12,
+    "reports": [
+      "docs/ITERATION12.md"
+    ],
+    "references": [
+      "docs/ITERATION12.md"
+    ],
+    "code": [
+      "src/llm_memory_lab/iteration12.py",
+      "src/llm_memory_lab/iteration12_packing.py",
+      "src/llm_memory_lab/iteration12_profile.py",
+      "src/llm_memory_lab/iteration12_report.py",
+      "src/llm_memory_lab/iteration12_signals.py",
+      "src/llm_memory_lab/iteration12_trace.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration12"
+    ]
+  },
+  {
+    "iteration": 13,
+    "reports": [
+      "docs/ITERATION13.md"
+    ],
+    "references": [
+      "docs/ITERATION13.md"
+    ],
+    "code": [
+      "src/llm_memory_lab/iteration13.py",
+      "src/llm_memory_lab/iteration13_losses.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration13"
+    ]
+  },
+  {
+    "iteration": 14,
+    "reports": [
+      "docs/ITERATION14.md"
+    ],
+    "references": [
+      "docs/ITERATION14.md"
+    ],
+    "code": [
+      "src/llm_memory_lab/iteration14.py",
+      "src/llm_memory_lab/iteration14_audit.py",
+      "src/llm_memory_lab/iteration14_priority.py",
+      "src/llm_memory_lab/iteration14_profile.py",
+      "src/llm_memory_lab/iteration14_report.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration14"
+    ]
+  },
+  {
+    "iteration": 15,
+    "reports": [],
+    "references": [
+      "docs/CONTEXT_SELECTION_FEASIBILITY.md"
+    ],
+    "code": [],
+    "local_artifact_roots": []
+  },
+  {
+    "iteration": 16,
+    "reports": [],
+    "references": [
+      "docs/CONTEXT_SELECTION_FEASIBILITY.md"
+    ],
+    "code": [],
+    "local_artifact_roots": []
+  },
+  {
+    "iteration": 17,
+    "reports": [
+      "docs/ITERATION17.md"
+    ],
+    "references": [
+      "docs/ITERATION17.md"
+    ],
+    "code": [
+      "scripts/iteration17.py",
+      "scripts/iteration17_priority.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration17"
+    ]
+  },
+  {
+    "iteration": 18,
+    "reports": [
+      "docs/ITERATION18.md"
+    ],
+    "references": [
+      "docs/ITERATION18.md"
+    ],
+    "code": [
+      "scripts/iteration18.py",
+      "scripts/iteration18_subject.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration18"
+    ]
+  },
+  {
+    "iteration": 19,
+    "reports": [
+      "docs/ITERATION19.md"
+    ],
+    "references": [
+      "docs/ITERATION19.md"
+    ],
+    "code": [
+      "scripts/iteration19.py",
+      "scripts/iteration19_links.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration19"
+    ]
+  },
+  {
+    "iteration": 20,
+    "reports": [
+      "docs/ITERATION20.md"
+    ],
+    "references": [
+      "docs/ITERATION20.md"
+    ],
+    "code": [
+      "scripts/iteration20.py",
+      "scripts/iteration20_report.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration20"
+    ]
+  },
+  {
+    "iteration": 21,
+    "reports": [
+      "docs/ITERATION21.md"
+    ],
+    "references": [
+      "docs/ITERATION21.md"
+    ],
+    "code": [
+      "scripts/iteration21.py",
+      "scripts/iteration21_report.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration21"
+    ]
+  },
+  {
+    "iteration": 22,
+    "reports": [
+      "docs/ITERATION22.md"
+    ],
+    "references": [
+      "docs/ITERATION22.md"
+    ],
+    "code": [
+      "scripts/iteration22.py",
+      "scripts/iteration22_cohort.py",
+      "scripts/iteration22_cross.py",
+      "scripts/iteration22_indexed.py",
+      "scripts/iteration22_perf.py",
+      "scripts/iteration22_report.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration22"
+    ]
+  },
+  {
+    "iteration": 23,
+    "reports": [
+      "docs/ITERATION23.md"
+    ],
+    "references": [
+      "docs/ITERATION23.md"
+    ],
+    "code": [
+      "scripts/iteration23.py",
+      "scripts/iteration23_report.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration23"
+    ]
+  },
+  {
+    "iteration": 24,
+    "reports": [
+      "docs/ITERATION24.md"
+    ],
+    "references": [
+      "docs/ITERATION24.md"
+    ],
+    "code": [
+      "scripts/iteration24.py",
+      "scripts/iteration24_activation.py",
+      "scripts/iteration24_cohort.py",
+      "scripts/iteration24_direct.py",
+      "scripts/iteration24_report.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration24"
+    ]
+  },
+  {
+    "iteration": 25,
+    "reports": [],
+    "references": [
+      "docs/ITERATION24.md"
+    ],
+    "code": [],
+    "local_artifact_roots": []
+  },
+  {
+    "iteration": 26,
+    "reports": [],
+    "references": [
+      "docs/ITERATION27.md"
+    ],
+    "code": [],
+    "local_artifact_roots": []
+  },
+  {
+    "iteration": 27,
+    "reports": [
+      "docs/ITERATION27.md"
+    ],
+    "references": [
+      "docs/ITERATION27.md"
+    ],
+    "code": [
+      "scripts/iteration27.py",
+      "scripts/iteration27_model.py",
+      "scripts/iteration27_report.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration27"
+    ]
+  },
+  {
+    "iteration": 28,
+    "reports": [
+      "docs/ITERATION28.md"
+    ],
+    "references": [
+      "docs/ITERATION28.md"
+    ],
+    "code": [
+      "scripts/iteration28.py",
+      "scripts/iteration28_cases.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration28"
+    ]
+  },
+  {
+    "iteration": 29,
+    "reports": [
+      "docs/ITERATION29.md"
+    ],
+    "references": [
+      "docs/ITERATION29.md"
+    ],
+    "code": [
+      "scripts/iteration29_prepare.py",
+      "scripts/iteration29_resume.py",
+      "scripts/iteration29_run.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration29"
+    ]
+  },
+  {
+    "iteration": 30,
+    "reports": [
+      "docs/ITERATION30.md"
+    ],
+    "references": [
+      "docs/ITERATION30.md"
+    ],
+    "code": [
+      "scripts/iteration30.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration30"
+    ]
+  },
+  {
+    "iteration": 31,
+    "reports": [
+      "docs/ITERATION31.md"
+    ],
+    "references": [
+      "docs/ITERATION31.md"
+    ],
+    "code": [
+      "scripts/iteration31_links.py",
+      "scripts/iteration31_trigger.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration31"
+    ]
+  },
+  {
+    "iteration": 32,
+    "reports": [
+      "docs/ITERATION32.md"
+    ],
+    "references": [
+      "docs/ITERATION32.md"
+    ],
+    "code": [],
+    "local_artifact_roots": [
+      "outputs/iteration32"
+    ]
+  },
+  {
+    "iteration": 33,
+    "reports": [
+      "docs/ITERATION33.md"
+    ],
+    "references": [
+      "docs/ITERATION33.md"
+    ],
+    "code": [
+      "scripts/iteration33.py",
+      "scripts/iteration33_links.py",
+      "scripts/iteration33_report.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration33"
+    ]
+  },
+  {
+    "iteration": 34,
+    "reports": [
+      "docs/ITERATION34.md"
+    ],
+    "references": [
+      "docs/ITERATION34.md"
+    ],
+    "code": [],
+    "local_artifact_roots": [
+      "outputs/iteration34"
+    ]
+  },
+  {
+    "iteration": 35,
+    "reports": [
+      "docs/ITERATION35.md"
+    ],
+    "references": [
+      "docs/ITERATION35.md"
+    ],
+    "code": [
+      "scripts/iteration35.py",
+      "scripts/iteration35_reference.py",
+      "scripts/iteration35_report.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration35"
+    ]
+  },
+  {
+    "iteration": 36,
+    "reports": [
+      "docs/ITERATION36.md"
+    ],
+    "references": [
+      "docs/ITERATION36.md"
+    ],
+    "code": [],
+    "local_artifact_roots": [
+      "outputs/iteration36"
+    ]
+  },
+  {
+    "iteration": 37,
+    "reports": [
+      "docs/ITERATION37.md"
+    ],
+    "references": [
+      "docs/ITERATION37.md"
+    ],
+    "code": [
+      "scripts/iteration37.py",
+      "scripts/iteration37_fallback.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration37"
+    ]
+  },
+  {
+    "iteration": 38,
+    "reports": [
+      "docs/ITERATION38.md"
+    ],
+    "references": [
+      "docs/ITERATION38.md"
+    ],
+    "code": [
+      "scripts/iteration38_grade.py",
+      "scripts/iteration38_prepare.py",
+      "scripts/iteration38_run.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration38"
+    ]
+  },
+  {
+    "iteration": 39,
+    "reports": [
+      "docs/ITERATION39.md"
+    ],
+    "references": [
+      "docs/ITERATION39.md"
+    ],
+    "code": [
+      "scripts/iteration39.py",
+      "scripts/iteration39_redundancy.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration39"
+    ]
+  },
+  {
+    "iteration": 40,
+    "reports": [
+      "docs/ITERATION40.md"
+    ],
+    "references": [
+      "docs/ITERATION40.md"
+    ],
+    "code": [],
+    "local_artifact_roots": [
+      "outputs/iteration40"
+    ]
+  },
+  {
+    "iteration": 41,
+    "reports": [
+      "docs/ITERATION41.md",
+      "docs/ITERATION41_DATASET.md"
+    ],
+    "references": [
+      "docs/ITERATION41.md",
+      "docs/ITERATION41_DATASET.md"
+    ],
+    "code": [
+      "scripts/iteration41_blind.py",
+      "scripts/iteration41_choices.py",
+      "scripts/iteration41_dataset.py",
+      "scripts/iteration41_expand.py",
+      "scripts/iteration41_finalize.py",
+      "scripts/iteration41_prepare.py",
+      "scripts/iteration41_release.py",
+      "scripts/iteration41_verify.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration41"
+    ]
+  },
+  {
+    "iteration": 42,
+    "reports": [
+      "docs/ITERATION42.md"
+    ],
+    "references": [
+      "docs/ITERATION42.md"
+    ],
+    "code": [
+      "scripts/iteration42.py",
+      "scripts/iteration42_tree.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration42"
+    ]
+  },
+  {
+    "iteration": 43,
+    "reports": [
+      "docs/ITERATION43.md"
+    ],
+    "references": [
+      "docs/ITERATION43.md"
+    ],
+    "code": [
+      "scripts/iteration43.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration43"
+    ]
+  },
+  {
+    "iteration": 44,
+    "reports": [
+      "docs/ITERATION44.md",
+      "docs/ITERATION44_PROTOCOL.md"
+    ],
+    "references": [
+      "docs/ITERATION44.md",
+      "docs/ITERATION44_PROTOCOL.md"
+    ],
+    "code": [
+      "scripts/iteration44_data.py",
+      "scripts/iteration44_models.py",
+      "scripts/iteration44_train.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration44"
+    ]
+  },
+  {
+    "iteration": 45,
+    "reports": [
+      "docs/ITERATION45.md"
+    ],
+    "references": [
+      "docs/ITERATION45.md"
+    ],
+    "code": [
+      "scripts/iteration45_prepare.py",
+      "scripts/iteration45_report.py",
+      "scripts/iteration45_resume.py",
+      "scripts/iteration45_run.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration45"
+    ]
+  },
+  {
+    "iteration": 46,
+    "reports": [
+      "docs/ITERATION46.md"
+    ],
+    "references": [
+      "docs/ITERATION46.md"
+    ],
+    "code": [
+      "scripts/iteration46_embeddings.py",
+      "scripts/iteration46_run.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration46"
+    ]
+  },
+  {
+    "iteration": 47,
+    "reports": [
+      "docs/ITERATION47.md"
+    ],
+    "references": [
+      "docs/ITERATION47.md"
+    ],
+    "code": [
+      "scripts/iteration47.py",
+      "scripts/iteration47_report.py",
+      "scripts/iteration47_selection.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration47"
+    ]
+  },
+  {
+    "iteration": 48,
+    "reports": [
+      "docs/ITERATION48.md"
+    ],
+    "references": [
+      "docs/ITERATION48.md"
+    ],
+    "code": [
+      "scripts/iteration48.py",
+      "scripts/iteration48_model.py",
+      "scripts/iteration48_report.py",
+      "scripts/iteration48_resources.py",
+      "scripts/iteration48_select.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration48"
+    ]
+  },
+  {
+    "iteration": 49,
+    "reports": [
+      "docs/ITERATION49.md"
+    ],
+    "references": [
+      "docs/ITERATION49.md"
+    ],
+    "code": [
+      "scripts/iteration49.py",
+      "scripts/iteration49_colbert_recovery.py",
+      "scripts/iteration49_graph.py",
+      "scripts/iteration49_report.py",
+      "scripts/iteration49_vectors.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration49"
+    ]
+  },
+  {
+    "iteration": 50,
+    "reports": [
+      "docs/ITERATION50.md"
+    ],
+    "references": [
+      "docs/ITERATION50.md"
+    ],
+    "code": [
+      "scripts/iteration50_audit.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration50"
+    ]
+  },
+  {
+    "iteration": 51,
+    "reports": [
+      "docs/ITERATION51.md"
+    ],
+    "references": [
+      "docs/ITERATION51.md"
+    ],
+    "code": [
+      "scripts/iteration51.py",
+      "scripts/iteration51_parser.py",
+      "scripts/iteration51_report.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration51"
+    ]
+  },
+  {
+    "iteration": 52,
+    "reports": [
+      "docs/ITERATION52.md"
+    ],
+    "references": [
+      "docs/ITERATION52.md"
+    ],
+    "code": [
+      "scripts/iteration52.py",
+      "scripts/iteration52_applicable.py",
+      "scripts/iteration52_cohorts.py",
+      "scripts/iteration52_report.py",
+      "scripts/iteration52_selection.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration52"
+    ]
+  },
+  {
+    "iteration": 53,
+    "reports": [
+      "docs/ITERATION53.md"
+    ],
+    "references": [
+      "docs/ITERATION53.md"
+    ],
+    "code": [
+      "scripts/iteration53.py",
+      "scripts/iteration53_audit.py",
+      "scripts/iteration53_evidence.py",
+      "scripts/iteration53_report.py",
+      "scripts/iteration53_scope.py",
+      "scripts/iteration53_wire.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration53"
+    ]
+  },
+  {
+    "iteration": 54,
+    "reports": [
+      "docs/ITERATION54.md"
+    ],
+    "references": [
+      "docs/ITERATION54.md"
+    ],
+    "code": [
+      "scripts/iteration54_answers.py",
+      "scripts/iteration54_diagnose.py",
+      "scripts/iteration54_ledger.py",
+      "scripts/iteration54_patterns.py",
+      "scripts/iteration54_run.py",
+      "scripts/iteration54_trace.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration54"
+    ]
+  },
+  {
+    "iteration": 55,
+    "reports": [
+      "docs/ITERATION55.md",
+      "docs/ITERATION55_ANSWER_VERIFICATION.md"
+    ],
+    "references": [
+      "docs/ITERATION55.md",
+      "docs/ITERATION55_ANSWER_VERIFICATION.md"
+    ],
+    "code": [
+      "scripts/iteration55.py",
+      "scripts/iteration55_answer_report.py",
+      "scripts/iteration55_answer_run.py",
+      "scripts/iteration55_formatting.py",
+      "scripts/iteration55_optional.py",
+      "scripts/iteration55_packing.py",
+      "scripts/iteration55_report.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration55"
+    ]
+  },
+  {
+    "iteration": 56,
+    "reports": [
+      "docs/ITERATION56.md"
+    ],
+    "references": [
+      "docs/ITERATION56.md"
+    ],
+    "code": [
+      "scripts/iteration56.py",
+      "scripts/iteration56_report.py",
+      "scripts/iteration56_scores.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration56"
+    ]
+  },
+  {
+    "iteration": 57,
+    "reports": [
+      "docs/ITERATION57.md"
+    ],
+    "references": [
+      "docs/ITERATION57.md"
+    ],
+    "code": [
+      "scripts/iteration57.py",
+      "scripts/iteration57_priority.py",
+      "scripts/iteration57_report.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration57"
+    ]
+  },
+  {
+    "iteration": 58,
+    "reports": [
+      "docs/ITERATION58.md",
+      "docs/ITERATION58_ANSWER_VERIFICATION.md"
+    ],
+    "references": [
+      "docs/ITERATION58.md",
+      "docs/ITERATION58_ANSWER_VERIFICATION.md"
+    ],
+    "code": [
+      "scripts/iteration58.py",
+      "scripts/iteration58_answer_report.py",
+      "scripts/iteration58_answer_run.py",
+      "scripts/iteration58_audit.py",
+      "scripts/iteration58_packing.py",
+      "scripts/iteration58_report.py",
+      "scripts/iteration58_serialization.py",
+      "scripts/iteration58_wire.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration58"
+    ]
+  },
+  {
+    "iteration": 59,
+    "reports": [
+      "docs/ITERATION59.md"
+    ],
+    "references": [
+      "docs/ITERATION59.md"
+    ],
+    "code": [
+      "scripts/iteration59_report.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration59"
+    ]
+  },
+  {
+    "iteration": 60,
+    "reports": [
+      "docs/ITERATION60.md"
+    ],
+    "references": [
+      "docs/ITERATION60.md"
+    ],
+    "code": [
+      "scripts/iteration60_answer_run.py",
+      "scripts/iteration60_panel.py",
+      "scripts/iteration60_trace.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration60"
+    ]
+  },
+  {
+    "iteration": 61,
+    "reports": [
+      "docs/ITERATION61.md"
+    ],
+    "references": [
+      "docs/ITERATION61.md"
+    ],
+    "code": [
+      "scripts/iteration61_answer_run.py",
+      "scripts/iteration61_packing.py",
+      "scripts/iteration61_replay.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration61"
+    ]
+  },
+  {
+    "iteration": 62,
+    "reports": [
+      "docs/ITERATION62.md"
+    ],
+    "references": [
+      "docs/ITERATION62.md"
+    ],
+    "code": [
+      "scripts/iteration62_answer_run.py",
+      "scripts/iteration62_replay.py",
+      "scripts/iteration62_report.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration62"
+    ]
+  },
+  {
+    "iteration": 63,
+    "reports": [
+      "docs/ITERATION63.md"
+    ],
+    "references": [
+      "docs/ITERATION63.md"
+    ],
+    "code": [
+      "scripts/iteration63_answer_run.py",
+      "scripts/iteration63_capacity.py",
+      "scripts/iteration63_tokens.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration63"
+    ]
+  },
+  {
+    "iteration": 64,
+    "reports": [
+      "docs/ITERATION64.md"
+    ],
+    "references": [
+      "docs/ITERATION64.md"
+    ],
+    "code": [
+      "scripts/iteration64_analyze.py",
+      "scripts/iteration64_answer_run.py",
+      "scripts/iteration64_packing.py",
+      "scripts/iteration64_replay.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration64"
+    ]
+  },
+  {
+    "iteration": 65,
+    "reports": [
+      "docs/ITERATION65.md"
+    ],
+    "references": [
+      "docs/ITERATION65.md"
+    ],
+    "code": [
+      "scripts/iteration65.py"
+    ],
+    "local_artifact_roots": [
+      "outputs/iteration65"
+    ]
+  }
+]
