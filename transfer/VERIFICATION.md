@@ -1,5 +1,24 @@
 # Verification and limits
 
+The original December 6 inventory below is historical. The December 7 continuation
+uses the later handoff at `692d5c8c032a07e92e551e7afc33d8d1cec12d8f` and has uncommitted
+research changes. The prospective REALTALK test completed and failed the independent
+gate. Current receipts and reproduction commands are in [the transfer](../TRANSFER.md)
+and [the integration guide](SELECTOR_INTEGRATION.md).
+
+The live-qualified continuation freeze passed every registered exposed preservation
+gate. After adding restart coverage, the December 7 test suite passed 231 tests in
+105.49 seconds while the replay was running. Ruff and dependency checks passed. The
+final 25,000-original Boot Camp profile stayed below 250 MB in both
+arms. Native Qwen independently reproduced 30 exact token counts from the final outgoing
+requests. The [exposed results](../research/context_development/DEVELOPMENT.md#frozen-continuation-candidate)
+and [final profile](SELECTOR_INTEGRATION.md#frozen-candidate-profile) identify the receipts.
+
+After the live-input cleanup, the full suite passed 240 tests in 99.51 seconds.
+Ruff, dependency checks, and Git diff whitespace checks also passed. The native
+recheck preserved all 20 source-identified requests that could exercise the two
+removed benchmark-specific features. [Live input audit](EVALUATION_AUDIT.md#live-input-audit-and-component-ablations)
+
 Snapshot of the transfer repair and recovery review on 2026-12-06. This file records what was
 checked, what was regenerated, and what remains unavailable. It does not claim that every
 historical receipt was re-executed.

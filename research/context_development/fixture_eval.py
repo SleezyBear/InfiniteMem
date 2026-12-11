@@ -50,9 +50,13 @@ def arm_meter(frame, capacity, arm):
 
 def oracle(case, frame, bank, stock, count, limit):
     """Add the cheapest sufficient evidence unit set, then remove stock to fit."""
-    groups = [set(frame.ids[m] for m in g if m in frame.ids) for g in witnesses(case)]
+    registered = witnesses(case)
+    groups = [
+        frame.closure(frame.ids[m] for m in witness)
+        for witness in registered if witness <= frame.ids.keys()
+    ]
     stock = set(stock)
-    if not groups or any(group <= stock for group in groups):
+    if any(group <= stock for group in groups):
         return sorted(stock), {"sufficient": True}
     best = None
     for group in groups:
@@ -66,7 +70,7 @@ def oracle(case, frame, bank, stock, count, limit):
                 key=lambda i: (frame.costs[i], i),
             )
             for i in removable:
-                trial.discard(i)
+                trial -= {j for j in trial if i in frame.closure((j,))}
                 if count(frozenset(trial)) <= limit:
                     break
         if count(frozenset(trial)) <= limit:
@@ -135,8 +139,7 @@ def evaluate(
                             "selected_characters": frame.price(selected),
                             "selected_tokens": count(frozenset(selected)),
                             "limit": limit,
-                            "evidence_in_pool": bool(groups)
-                            and all(any(m in frame.ids for m in g) for g in groups),
+                            "evidence_in_pool": any(group <= frame.ids.keys() for group in groups),
                             "evidence_in_stock": bool(groups)
                             and any(g <= set(stock_ids) for g in groups),
                             "all_evidence_in_stock": bool(groups)

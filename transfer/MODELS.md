@@ -5,6 +5,28 @@ artifact inventory. Parameter counts below are the exact trainable dense paramet
 the associated receipt, or the stored numeric array count when a receipt does not report a
 trainable count. Normalization means, scales and scalar metadata are not trainable weights.
 
+The frozen December 7 research candidate preserves all four SEL7 heads and adds two
+context-conditional retention heads totaling 1,178 learned parameters and a 701-parameter
+continuation head. Its matched-token configuration uses 193,639 fitted head parameters
+and 22,565,376 frozen encoder weights. The 201,169 stored head scalars include 7,530
+normalization values. The character path uses 158,886 fitted head parameters and the
+same encoder. The continuation fit used 12,616 exposed labeled rows, including 65
+positive labels, and 374 paired comparisons.
+The model artifacts, exact running configuration, resource measurements and reproduction
+commands are in [the integration guide](SELECTOR_INTEGRATION.md).
+
+The continuation head's training-target audit found that 34 of 65 positive offers
+still formed complete evidence sets after capacity packing and the retention check.
+The replacement fit keeps the same head size and existing inference path. Its offline
+labels score complete evidence after the existing single-offer packer runs. Fitting
+used 1,830 labeled alternatives, including 33 positives, and 382 matched comparisons,
+on the same four exposed cohorts. The receipt and weights are
+`takeover-delivered-continuation-fit.json` and `takeover-delivered-continuation-fit.npz`.
+On all 120 exposed LoCoMo requests with the handcrafted repairs disabled, the
+replacement added zero complete contexts and lost two character contexts and one
+token context relative to the original head. The original weights remain the reference.
+[Evaluation audit](EVALUATION_AUDIT.md#live-input-audit-and-component-ablations)
+
 ## Production baseline
 
 The production default is **not a trained selector**. It is two-seed BM25 with explicit reply and

@@ -8,8 +8,6 @@ from iteration63_tokens import formatted
 from llm_memory_lab.assembly import assemble_provenance
 from llm_memory_lab.memory import assemble
 
-_PART_CACHE = {}
-
 
 class Meter:
     def __init__(self, question, pool, tokenizer, template):
@@ -36,21 +34,22 @@ class Meter:
 class SegmentedMeter(Meter):
     """Cache exact Qwen counts at the stock JSON history-object boundaries."""
 
-    def __init__(self, question, pool, tokenizer, template):
+    def __init__(self, question, pool, tokenizer, template, *, middle_count=None):
         super().__init__(question, pool, tokenizer, template)
         head, self.tail = formatted(self.request(())).split('"history": []', 1)
         self.head = head + '"history": ['
         self.tail = ']' + self.tail
         self.parts = {}
+        self.middle_count = middle_count
 
     def _part(self, kind, key):
         cache_key = kind, key
-        if kind == "middle":
-            global_key = ("middle", key)
-            if global_key in _PART_CACHE:
-                return _PART_CACHE[global_key]
         if cache_key not in self.parts:
-            source = encode(self.case["messages"][key]).decode()
+            encoded = encode(self.case["messages"][key])
+            if kind == "middle" and self.middle_count is not None:
+                self.parts[cache_key] = self.middle_count(encoded)
+                return self.parts[cache_key]
+            source = encoded.decode()
             if kind == "first":
                 part = self.head + source + ","
             elif kind == "last":
@@ -60,8 +59,6 @@ class SegmentedMeter(Meter):
             self.parts[cache_key] = len(
                 self.tokenizer.encode(part, add_special_tokens=False).ids
             )
-            if kind == "middle":
-                _PART_CACHE[global_key] = self.parts[cache_key]
         return self.parts[cache_key]
 
     def count(self, ids):

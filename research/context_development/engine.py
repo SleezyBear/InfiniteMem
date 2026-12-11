@@ -6,6 +6,7 @@ from dataclasses import replace
 from time import perf_counter
 
 import numpy as np
+from iteration64_packing import pack_tokens
 
 from llm_memory_lab.assembly import assemble_provenance, available_sources
 from llm_memory_lab.experimental import (
@@ -14,14 +15,17 @@ from llm_memory_lab.experimental import (
     _graph_choices,
     semantic_source_scores,
 )
+from llm_memory_lab.iteration8_threshold_eval import source_cost
 from llm_memory_lab.iteration8_thresholds import expand
 from llm_memory_lab.iteration11_rules import compression_boundaries, original_admission
 from llm_memory_lab.iteration12 import char_measure
 from llm_memory_lab.memory import Bundle, Expansion, RetrievalConfig, assemble
+from llm_memory_lab.store import SOURCE_COLUMNS, Message
 from research.context_interaction.diagnostics.query_cache import QueryMemory, QueryRuntime
 from research.context_interaction.model import cards
 from research.context_interaction.tokens import key, unpack
 from research.context_repair.runtime import stocks
+from research.context_repair.tools.token_parts import TokenParts
 from research.context_selection.engine import CAP, DIM
 from research.context_selection_phase2.live import fts, retrieve_rows, routes
 from research.context_selection_phase2.model import Frame, facets, qmatrix
@@ -183,31 +187,126 @@ def candidates(db, question, encoder, cal, stats):
 
 
 def character_stock(question, bundles, pool):
-    measure = char_measure(question, pool)
-    baseline = None
-    if measure(pool) > CAP:
-        # Every original has a positive encoded cost. When the union cannot
-        # fit, the stock bundle pass must omit at least one original and the
-        # stock code always runs provenance fallback from an empty context.
-        empty = assemble(question, [], CAP, measure=measure)
-        baseline = replace(empty, omitted_ids=list(pool))
-    return assemble_provenance(question, bundles, CAP, measure=measure, baseline=baseline)
+    shell = char_measure(question, {})({})
+    costs = {identity: source_cost(source.message)[0] + 1 for identity, source in pool.items()}
+
+    def measure(selected):
+        if not selected:
+            return shell
+        return shell + sum(costs[identity] for identity in selected) - 1
+
+    if measure(pool) <= CAP:
+        return assemble_provenance(question, bundles, CAP, measure=measure)
+
+    # A whole-bundle pass must omit an original when the full union exceeds
+    # capacity. The fallback's disjoint groups add exactly their JSON lengths
+    # and their separators to the running total.
+    accepted_cost = 0
+
+    def admit(group):
+        nonlocal accepted_cost
+        addition = sum(costs[identity] for identity in group)
+        size = shell + accepted_cost + addition - 1
+        if size <= CAP:
+            accepted_cost += addition
+        return size
+
+    empty = assemble(question, [], CAP, measure=measure)
+    baseline = replace(empty, omitted_ids=list(pool))
+    return assemble_provenance(
+        question, bundles, CAP, measure=measure, baseline=baseline, measure_additions=admit,
+    )
+
+
+def session_originals(db, history):
+    """Read chronological originals in the sessions represented by routed candidates."""
+    conversations = list(dict.fromkeys(m.conversation_id for m in history))
+    result = defaultdict(list)
+    for i in range(0, len(conversations), SOURCE_BATCH):
+        chunk = conversations[i:i + SOURCE_BATCH]
+        bind = ",".join("?" for _ in chunk)
+        for row in db.execute(
+            f"SELECT {SOURCE_COLUMNS} FROM messages WHERE conversation_id IN ({bind}) "
+            "ORDER BY sequence",
+            chunk,
+        ):
+            original = Message(*row)
+            result[original.conversation_id].append(original)
+    return result
 
 
 class Runtime(QueryRuntime):
-    def __init__(self, path, *, packet_cache_bytes=0):
+    def __init__(self, path, *, packet_cache_bytes=0, token_capacity=None):
         if not packet_cache_bytes:
             super().__init__(path)
-            return
-        self.tokens_path = path.with_suffix(".tokens.sqlite3")
-        self.db = sqlite3.connect(self.tokens_path)
+        else:
+            self.tokens_path = path.with_suffix(".tokens.sqlite3")
+            self.db = sqlite3.connect(self.tokens_path)
+            try:
+                SelectorEngine.__init__(self, path, CachedPackets(self.db, packet_cache_bytes))
+            except BaseException:
+                self.db.close()
+                raise
+        self.token_capacity = token_capacity
         try:
-            SelectorEngine.__init__(self, path, CachedPackets(self.db, packet_cache_bytes))
+            self.token_parts = (
+                TokenParts(token_capacity.tokenizer, db=self.db, metadata=token_capacity.metadata)
+                if token_capacity is not None
+                else None
+            )
+            self.db.commit()
         except BaseException:
             self.db.close()
             raise
 
-    def request(self, question, constructor, calibration, capacity, select, *, matched=True):
+    def index_token_parts(self):
+        """Backfill indexed originals before serving requests on an existing history."""
+        if self.token_parts is None:
+            raise ValueError("Configure the runtime's token capacity before backfilling")
+        with self.store.snapshot() as source:
+            rows = source.execute(f"SELECT {SOURCE_COLUMNS} FROM messages ORDER BY sequence")
+            self.token_parts.index(Message(*row) for row in rows)
+
+    def extend(self, messages):
+        if self.token_parts is None:
+            super().extend(messages)
+        else:
+            originals = tuple(messages)
+            super().extend(originals)
+            with self.store.snapshot():
+                self.token_parts.index(originals)
+
+    def token_meter(self, question, pool, capacity):
+        parts = self.token_parts if capacity is self.token_capacity else None
+        if parts is None:
+            return capacity.meter(question, pool)
+        return capacity.meter(question, pool, token_parts=parts)
+
+    def compression_stocks(self, question, bundles, pool, capacity, matched):
+        if matched == "token":
+            assembled = pack_tokens(
+                question, bundles, self.token_meter(question, pool, capacity), capacity.limit
+            )
+            return [], [m.id for m in assembled.evidence]
+        if matched:
+            parts = self.token_parts if capacity is self.token_capacity else None
+            return stocks(question, bundles, pool, capacity, token_parts=parts)
+        assembled = character_stock(question, bundles, pool)
+        stock = [m.id for m in assembled.evidence]
+        return stock, stock
+
+    def stock_request(self, question, calibration, capacity, *, matched=False):
+        """Return the genuine Compression stocks without building selector features."""
+        with self.store.snapshot() as db, self.encoder.request(question):
+            bundles, pool, _, _ = candidates(db, question, self.encoder, calibration, {})
+            result = self.compression_stocks(question, bundles, pool, capacity, matched)
+        self.db.commit()
+        return result
+
+    def request(
+        self, question, constructor, calibration, capacity, select, *, matched=True,
+        bind_sessions=False, finalize=None, include_token_cards=True,
+    ):
         with self.store.snapshot() as db, self.encoder.request(question):
             self.refresh(db)
             stats = {}
@@ -215,11 +314,10 @@ class Runtime(QueryRuntime):
             bundles, pool, lexical, anchors = candidates(
                 db, question, self.encoder, calibration, stats
             )
-            if matched:
-                stock, full = stocks(question, bundles, pool, capacity)
-            else:
-                assembled = character_stock(question, bundles, pool)
-                stock = full = [m.id for m in assembled.evidence]
+            stock, full = self.compression_stocks(question, bundles, pool, capacity, matched)
+            # The selected IDs suffice for routing. Release the stock candidate
+            # objects before building the live frame and running the selector.
+            del bundles, pool
             stocks_done = perf_counter()
             ph = facets(question.text)
             query = qmatrix(self.encoder, [question.text, *ph])
@@ -250,10 +348,17 @@ class Runtime(QueryRuntime):
             vectors = self.packed.align(query, index) if index else {}
             vec = np.asarray([vectors[i] for i in index], dtype="f").reshape(-1, DIM)
             frame = Frame(question, history, vec, query, ph)
+            if bind_sessions:
+                frame.session_originals = session_originals(db, history)
             hydrated = perf_counter()
-            bank = cards(self.encoder, question, history, ("token",))["token"] if history else None
+            bank = (
+                cards(self.encoder, question, history, ("token",))["token"]
+                if history and include_token_cards else None
+            )
             took = perf_counter()
             result = select(frame, bank, stock, full)
+            if finalize is not None:
+                result = finalize(db, result)
         self.db.commit()
         return result, stats | {
             "stocks_ms": (stocks_done - began) * 1000,

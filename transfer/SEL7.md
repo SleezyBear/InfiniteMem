@@ -125,21 +125,16 @@ indexing is the remaining token-path optimization.
 `pytest` 206 passed, `ruff check .` passed, `pip check` passed. No answering-model calls,
 protected Set B access, production integration, paid resources, or Git operations.
 
-## Remaining blockers
+## Handoff limits and subsequent verification
 
-1. LoCoMo characters have two losses and six gains; the strict collective board remains
-   unresolved despite thread semantics, thread candidates, session candidates and
-   collective verifier work.
-2. LUFY and ConvoMem are exposed: LUFY has prior iteration8 external-run artifacts and
-   ConvoMem has prior iteration8 code and 7,971 indexed artifacts. Neither is independent.
-   No untouched independent population has been consumed. MemUse (CC-BY-NC-4.0, 40 users)
-   is a pending candidate with no prior artifact outputs; REALTALK is Apache-2.0 but its
-   data files are not acquired. Neither has been opened.
-3. The 250 MB preferred memory target is exceeded; 370 MB peak is within the 500 MB
-   ceiling. The selector adds ~190 ms to the 1.0 s character deployment path; this is
-   not yet acceptable latency and remains an optimization blocker.
-4. LUFY and ConvoMem are **exposed**: LUFY has prior iteration8 external-run artifacts and
-   ConvoMem has prior iteration8 code and 7,971 indexed artifacts. Neither is independent.
+At handoff, strict LoCoMo characters had five gains and three losses. Attribution-aware
+repacking subsequently restored all three losses. The later paired profiler revises the
+capacity and timing comparisons. The December 7 transfer records the current measurements.
+
+LUFY and ConvoMem had prior exposure. MemUse also has Iteration 41 development exposure.
+The subsequent prospective REALTALK evaluation failed the required independent gate.
+See the [December 7 continuation](../TRANSFER.md#december-7-continuation) and the
+[evaluation audit](EVALUATION_AUDIT.md).
 
 ## Artifacts
 

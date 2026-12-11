@@ -24,11 +24,6 @@ VALUE_TYPES = [
         r"\b(?:moved|actually|instead|cancel\w*|switch\w*|reschedul\w*|changed|no longer)\b",
     )
 ]
-TASK_SCOPE = re.compile(
-    r"\b(?:flight request|ride request|coffee order|pizza order|restaurant booking|"
-    r"movie tickets|car service appointment)\b",
-    re.I,
-)
 PERSON = re.compile(r"\b(?:first speaker|second speaker|did i|my|do i)\b", re.I)
 CURRENT = re.compile(r"\b(?:current|now|latest|after|remaining|changed|new)\b", re.I)
 HISTORICAL = re.compile(r"\b(?:earlier|before|original|initial|first|used to)\b", re.I)
@@ -102,7 +97,7 @@ class Frame:
         self.shell = len(_serialize(question, {})[1])
         self.costs = np.asarray([exact_message_cost(m) + 1 for m in history], dtype=np.int32)
         self.words = tokens(question.text)
-        self.query_anchors = tokens(TASK_SCOPE.sub("", question.text))
+        self.query_anchors = self.words
         self.source_words = [tokens(m.text) for m in history]
         self.lex = (
             np.asarray(

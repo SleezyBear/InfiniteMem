@@ -1,5 +1,197 @@
 # InfiniteMem project transfer
 
+## December 8 fitted reconciliation
+
+The three disputed character contexts fit their exact serialization limits.
+Fitted reconciliation uses the existing complete and combined-priority heads
+to nominate routed originals. Incoming evidence is ranked against the actual
+selected context. A cut still requires the existing removal head, speaker
+check, and positive fitted margins over the same retained originals.
+
+The per-span encoding option removes the observed dependence on earlier
+requests while retaining the existing weights and tokenizer. The standalone
+LoCoMo token recovery was identical across cold and warm executions, down to
+the 238 shared pooled vectors. A probe using per-span encoding and fitted
+reconciliation restored both archive character cases and the disputed
+LoCoMo character case. The current native request path also reproduces
+those three recoveries. Its standalone and warmed LoCoMo token requests
+agree, and appended originals are available on the next request under
+both allowances.
+
+The full development replay passed Archive and LoCoMo and exposed
+remaining preservation failures. The post-selection follow-up clears
+HaluMem independently. PersonaMem remains a qualification blocker. One
+earlier complete context has an available proposal and fits at 5,472
+characters, but the fitted removal check rejects its cut. Another
+initially complete context loses a required original in the fitted
+exchange. The new mode stays opt-in in the research runtime. Resource
+qualification and independent evaluation depend on simultaneous
+development preservation.
+[Evaluation record](transfer/EVALUATION_AUDIT.md#exact-coexistence-and-local-exchanges)
+
+## December 8 semantic completion
+
+The research candidate now offers highly ranked originals that the separately
+packed semantic context omitted. It uses the same routed pool, actual selected
+neighbors, existing fitted weights, and exact serialization. A blocked exchange
+can try a different cut while keeping the original protected by the fitted
+retention head. Both previously disputed PersonaMem contexts were restored in
+native tests. Cold requests also reproduced both restorations with the connected
+window policy.
+
+The complete native connected-window and repacking LoCoMo replay reached 63/120
+character contexts and 74/120 token contexts. It gained ten with zero losses versus
+Compression at both allowances. PersonaMem reached 85/120 characters and 109/120
+tokens, with gains of 25 and 22, zero losses against Compression, and no missed
+earlier complete contexts. One previously complete LoCoMo character context
+remained incomplete. The native archive reached 44/46 characters and 46/46 tokens
+with original historical metadata. Previous, Fresh, and Crowded retained every
+complete context.
+
+The fitted-retention follow-up compares disputed cuts using the existing complete-set
+head with the same retained originals for both candidates. Its complete native
+HaluMem replay reached 35/36 and 36/36, preserving every earlier completion and
+reproducing the same Compression originals on all 72 comparisons. It also retained
+both PersonaMem restorations in the native recheck. The two archive character misses
+and one earlier LoCoMo character completion remain unresolved. Common policies that
+tried both fitted proposal ranks either retained those misses or displaced verified
+recoveries. No evaluated policy cleared the full preservation gate.
+
+The candidate stays opt-in in the research runtime. The live receipts record the
+effective policy and cache configuration, exact selections, and saved semantic
+vectors by request. The preservation gate still blocks qualification, final
+resource measurements, and the independent population.
+[Semantic exchange and validation results](transfer/EVALUATION_AUDIT.md#semantic-exchange-against-the-live-incumbent)
+
+## December 8 live-input audit
+
+The two PersonaMem preservation failures trace back to original complete live
+outputs. The merge carried both rows forward unchanged. The current native path
+and the archived selector paths reproduce the earlier Compression, routed pool,
+and pre-continuation selection. The semantic alternatives differ and the native
+outputs omit one required original each. The historical run did not pin its pooled
+vectors or its complete execution configuration. LoCoMo also remains below the
+development requirement with nine character gains and six token gains, both with
+zero losses. The model has no qualifying freeze.
+[Preservation reconciliation](transfer/EVALUATION_AUDIT.md#personamem-preservation-reconciliation)
+
+The independent suitability protocol fixes the full roster before the evaluator
+runs Compression. The evaluator verifies source evidence and exact feasibility in
+isolation and releases aggregate headroom at each allowance. Only a fixed roster
+with at least ten feasible baseline omissions in each allowance can proceed to
+candidate scoring. The 120-question denominator and zero-loss requirement are
+fixed. [Prospective suitability protocol](transfer/EVALUATION_AUDIT.md#prospective-suitability-protocol)
+
+The native request audit found and removed two evaluation-specific feature
+conditions. Named-speaker matching now handles `fixture` and `second` like any
+other stored speaker labels. Lexical anchors use the entire question, including
+phrases shared with the synthetic task constructor. The exact recheck preserved
+all previously complete contexts for the 20 requests that could be affected, at
+both allowances. The native path derives protection from live candidates, earlier
+selections in the same request, reply dependencies, and trained risk scores.
+The earlier QAConv freeze omitted transitive source pins for both features. Its
+failed prospective result remains in the evaluation history.
+
+The paired live ablations reused completed pilot cases and covered all 120 questions
+on each exposed board. On LoCoMo the fitted stack with typed repairs disabled gained
+7 and lost 1 character context, and gained 3 token contexts with zero losses versus
+Compression. The full stack gained 9 and 6 with zero losses. The continuation head
+contributed 2 and 1 completions, and the typed repairs contributed 3 at each allowance
+in separate paired comparisons. On PersonaMem the fitted stack gained 19 and 15 with
+zero losses versus Compression. The continuation head contributed zero, the typed
+repairs added one character completion, and the final semantic exchange added 12 and
+5. These components interact, so the paired effects overlap.
+
+Direct PersonaMem checks confirmed one character and one token loss relative to
+the earlier merged receipt. The routed-pool head found no new complete LoCoMo
+contexts and lost two character contexts and one token context against the existing
+fitted stack with typed repairs disabled. The earlier weights remain in use for
+research. No further typed repair was introduced. The qualification gates remain
+unmet and the next independent population is unopened.
+[Audit and ablations](transfer/EVALUATION_AUDIT.md#live-input-audit-and-component-ablations)
+
+## December 7 continuation
+
+The December 7 qualification receipts credited preservation across the registered
+boards. The merged PersonaMem receipt showed gains of 19 and 17 complete contexts with
+zero losses at 6,000 characters and 8,064 matched Qwen tokens. Live LoCoMo gained 9 and 6
+with zero losses. One of the LoCoMo gains required a firsthand original outside the
+initially routed pool. The archive remained at 46/46 in both historical replays.
+Previous, Fresh, and Crowded reached 18/18, 18/18, and 8/8 in both live arms.
+
+The final 25,000-original profile on the Boot Camp iMac measured 1,023 ms warm median
+at characters and 2,509 ms at matched tokens, with peaks of 198.6 MB and 245.4 MB. Native Qwen
+confirmed every selected token count in the final 30-request profile. QAConv was
+opened after the candidate passed the development and resource gates. The source
+review fixed 120 human-authored questions from 120 distinct original conversations
+before scoring. See the [frozen candidate and regression results](research/context_development/DEVELOPMENT.md#frozen-continuation-candidate),
+[source custody](transfer/DATA.md#qaconv-prospective-source-custody), and
+[integration and measurement guide](transfer/SELECTOR_INTEGRATION.md).
+
+QAConv failed the independent gate. The frozen candidate delivered 94 of 120
+complete character contexts against 96 for Compression (6 paired gains, 8 losses).
+At matched tokens it delivered 112 against 111 (1 gain, 0 losses). All 120 reviewed
+witnesses fit both allowances. With 111 complete Compression contexts, the token
+population offered at most nine gains. The complete
+[prospective receipt](outputs/context-selection-development/takeover-qaconv-independent.json)
+preserves the result. QAConv is now exposed for diagnosis.
+
+The corrective prototype retains shared originals and keeps explicit replies with
+their preceding source questions. A live four-question check restored two earlier
+sets and found two new complete contexts in both arms. The unrestricted change also
+displaced verified personal and ordinal-speaker evidence. Scoping the change to
+direct factual requests retained every earlier complete context in the fixed replay
+across all seven boards. The full exposed QAConv replay delivered 103/120 character
+contexts (8 gains, 1 loss) and 114/120 token contexts (3 gains, 0 losses). It also
+lost two earlier REALTALK contexts. Development now focuses on the audited live
+features and ablations of the fitted heads, handwritten rules, and semantic exchange.
+[Exposed follow-up](research/context_development/DEVELOPMENT.md#qaconv-result-and-exposed-follow-up) ·
+[Live input audit](transfer/EVALUATION_AUDIT.md#live-input-audit-and-component-ablations)
+
+### Earlier December 7 results
+
+The initial attribution-aware repacking candidate led the verified exposed boards.
+It preserves SEL7's 46/46 archive results at both capacities and restores all three
+strict LoCoMo character losses while retaining the five gains. It preserves all
+previously complete cases across the replayed boards and removes the remaining
+reviewed wrong-speaker addition from the fresh matched-token panel. The four original
+SEL7 heads match the final receipt and occupy 405,342 bytes. Three code hashes were
+already stale at takeover. See [SEL7](transfer/SEL7.md) and the
+[evaluation audit](transfer/EVALUATION_AUDIT.md).
+
+The research runtime can now index and persist exact question-independent Qwen token
+counts for original messages. Its first matched-token request uses indexed counts,
+retaining exact serialization for the question, instructions, boundaries, and output
+reservation. The corrected paired profiler starts the token selector from the token
+Compression stock and checks each serialized output with the full tokenizer.
+
+The experimental expansion raised routed LoCoMo evidence coverage from 87 to 100 of
+120, and PersonaMem from 116 to 120. Complete deliveries remained at the routed
+candidate's level. The full-history LoCoMo witness ceiling is 120/120 under both
+allowances. The development, model and profile receipts use the `takeover-` prefix
+under `outputs/context-selection-development/`. See [December 7 results](research/context_development/DEVELOPMENT.md#december-7-continuation)
+and the [research integration and reproduction guide](transfer/SELECTOR_INTEGRATION.md).
+
+The frozen, prospective 120-question REALTALK test failed the independent gate.
+Compression scored 34/120 at characters and 40/120 at matched tokens. The candidate
+scored 37/120 with 4 gains and 1 loss, and 43/120 with 3 gains and 0 losses,
+respectively. That population is exposed for future research. The complete receipt is
+[`takeover-realtalk-independent.json`](outputs/context-selection-development/takeover-realtalk-independent.json).
+
+The subsequent episode repair recovered all four remaining Previous and Fresh omissions.
+The fixed-pool exposed replay reached 18/18 on both boards at both allowances. The
+replay retained archive completion and the prior crowded and strict LoCoMo results.
+This repair uses explicit ordinal speakers and source adjacency. The integration guide
+identifies its opt-in research entry point.
+
+The continuation head improved the strict LoCoMo fixture replay to 59/120 at characters
+and 71/120 at matched tokens with zero losses. The first complete live audit measured
+58/120 and 67/120, with one character loss and several fixture-only recoveries.
+Compression returned identical originals on all 240 capacity comparisons. The pilot
+25,000-original profiles stayed below 250 MB at both allowances. This was the run
+before the claim and activity checks that qualified the later freeze.
+See [candidate results and live parity](research/context_development/DEVELOPMENT.md#continuation-selection-and-live-parity).
+
 Snapshot captured on December 6, 2026, Pacific time. This repository contains the production research scaffold, 65 numbered experimental stages, Checkpoints 1–4, and the subsequent dedicated context-selection project. Production still uses two-seed BM25 with original whole-bundle assembly. **There is no accepted dedicated selector.** The latest compact model had recovered none of the 12 known archive omissions; the 2026-12-06 completeness-guided candidate now recovers **12/12** and preserves **34/34** at 6,000 characters on that exposed board, and it recovers the four previous natural repairs and all three fresh-omission cases with no exposed-board losses. That is regression performance, not independent validation. The frozen candidate was evaluated once on the 76 reserved cases: 1 gain / 1 loss at 6,000 characters and 3 gains / 0 losses at 8,064 matched tokens. The character independent-quality gate is **not met**, so the project is not complete. The two prepared development jobs were interrupted and subsequently resumed; the transfer package was repaired on 2026-12-06.
 
 A later 2026-12-06 continuation added a content-trained witness guard and a narrow active-conversation speaker-preference repair. On the exposed regression panels the new selector is complete on archive **46/46** (12 gains, 0 losses), previous natural repairs **18/18** (4/0), fresh omissions **18/18** (3/0) and crowded failures **8/8**; the exposed full-candidate development replay is **85/113** (15/0) and the exposed 76 held-out replay is **76/76** (58/0). These are exposed regression results, not new independent validation. A separate natural-conversation selector trained on three LoCoMo development conversations was frozen before the seven reserved conversations were opened. Its independent result is **1 gain / 0 losses** at 6,000 characters and **0 gains / 0 losses** at 8,064 matched tokens on 120 questions; the required substantial-improvement gate of 10 gains per arm is **not met**, with zero losses and a 360.7 MB peak in the full-history harness. The seven conversations are now exposed. The provenance router still remains for the synthetic complete/stock heads: a content-only ensemble lost two archive repairs. The archive matched-token omissions are recovered by the semantic top-12 arm; the archive character arm still uses the SEL4 provenance replacement. See [`SEL4.md`](transfer/SEL4.md).
@@ -116,4 +308,9 @@ The inventory covers tracked and ignored files using filesystem enumeration plus
 
 Use [verification and limits](transfer/VERIFICATION.md) for the final counts, gaps in surviving reports, inaccessible directories, current dataset manifest discrepancies and the exact validation performed. Neither a historical report's assertion that a file existed nor the mere presence of a partial checkpoint establishes that the file is currently present, complete or accepted.
 
-SEL7 replaced the invalid first-k stock baseline with cached genuine Compression stocks and corrected the LoCoMo collective-evidence and HaluMem duplicate-id defects. Against genuine Compression the preservation-first unified selector reaches 10/0 characters and 13/0 matched tokens on the exposed 120-question PersonaMem independent board; strict evidence with thread/session candidate units restores archive to 46/46 both arms and preserve previous, fresh and HaluMem early with zero losses. LoCoMo collective is 5/3 characters and 3/0 tokens and remains unresolved. The complete 25,000-message pipeline measured the single-arm deployment profile at **1,004.1 ms median / 1,112.5 ms P95** versus **800.7 ms / 1,000.8 ms** for Compression stock, a **187.7 ms median overhead (ratio 1.233)** and **370.2 MB peak**. The token-arm deployment path measured 1,828.1 ms median / 2,168.6 ms P95 after caching question-independent token parts; the selector adds 118-181 ms. A separate both-arm harness measured ~6 s by assembling both capacity arms per query. PersonaMem, HaluMem and LoCoMo are exposed; no untouched independent population has been consumed and the project is not complete. [SEL7 record](transfer/SEL7.md)
+SEL7 replaced the invalid first-k baseline with genuine Compression stocks and corrected
+the strict LoCoMo and HaluMem evaluations. At handoff it achieved 10 gains and 0 losses at
+characters and 13 and 0 at matched tokens on exposed PersonaMem, completed archive 46/46
+in both arms, and recorded LoCoMo 5/3 and 3/0. The later continuation restored the LoCoMo
+losses and corrected both the token input stock and the paired profiler. See the
+[historical SEL7 record](transfer/SEL7.md) and the [current continuation](#december-7-continuation).

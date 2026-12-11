@@ -16,6 +16,7 @@ class Edits:
         self.measure = measure or frame.price
         self.limit = limit
         self.budget_usage = {}
+        self.retained_state = None
         self.cues = bank[:, :, [0, 1, 3]]
         self.inputs = np.column_stack(
             (
@@ -57,7 +58,15 @@ class Edits:
         state = np.column_stack((np.full(n, occupied), np.full(n, cost)))
         if not members:
             return np.column_stack((orig, aux, state)).astype("f")
-        ids = np.asarray(sorted(members))
+        if self.retained_state is None or self.retained_state[0] != members:
+            ids = np.asarray(sorted(members))
+            retained_cues = self.cues[ids]
+            coverage = retained_cues.max(axis=0)
+            retained_parents = {self.parents[i] for i in ids}
+            self.retained_state = (
+                frozenset(members), ids, retained_cues, coverage, retained_parents,
+            )
+        _, ids, retained_cues, coverage, retained_parents = self.retained_state
         sim = self.meaning[candidates] @ self.meaning[ids].T
         sim[candidates[:, None] == ids] = -2
         nearest = ids[np.argmax(sim, axis=1)]
@@ -68,7 +77,7 @@ class Edits:
         in_members = np.isin(candidates, ids)
         native = np.asarray(
             [
-                self.parents[i] in members or any(self.parents[j] == i for j in members)
+                self.parents[i] in members or i in retained_parents
                 for i in candidates
             ]
         )
@@ -84,12 +93,12 @@ class Edits:
             )
             for i, j, words in zip(candidates, nearest, overlap, strict=True)
         ]
-        covered = np.broadcast_to(self.cues[ids].max(axis=0), (n, *self.cues.shape[1:])).copy()
+        covered = np.broadcast_to(coverage, (n, *self.cues.shape[1:])).copy()
         if in_members.any():
             # For each removal, compare against the context that remains.
-            rank = np.argsort(self.cues[ids], axis=0, kind="stable")
+            rank = np.argsort(retained_cues, axis=0, kind="stable")
             if len(ids) > 1:
-                second = np.take_along_axis(self.cues[ids], rank[-2:-1], axis=0)[0]
+                second = np.take_along_axis(retained_cues, rank[-2:-1], axis=0)[0]
             else:
                 second = np.zeros(self.cues.shape[1:])
             covers = ids[rank[-1]]

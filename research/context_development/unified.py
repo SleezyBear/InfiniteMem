@@ -24,10 +24,22 @@ def question_like(text):
     return bool(QUESTION.search(text))
 
 
-def option_units(frame):
+def option_units(frame, *, source_sessions=None):
     """Conversation-thread candidates: replies, Q/A pairs, and bounded sessions."""
     history = frame.history
     units = {frame.closure((i,)) for i in range(len(history))}
+    if source_sessions is not None:
+        for identifiers in source_sessions.values():
+            positions = [frame.ids.get(identity) for identity in identifiers]
+            for i, j in zip(positions, positions[1:]):
+                if i is None or j is None or history[i].role == history[j].role:
+                    continue
+                if question_like(history[i].text) or question_like(history[j].text):
+                    units.add(frame.closure((i, j)))
+            if 2 <= len(positions) <= 24 and None not in positions:
+                units.add(frame.closure(positions))
+        return sorted(units, key=lambda unit: (len(unit), sorted(unit)))
+
     for i in range(len(history) - 1):
         left, right = history[i], history[i + 1]
         if left.conversation_id != right.conversation_id or left.role == right.role:
@@ -42,6 +54,21 @@ def option_units(frame):
             unit = frozenset().union(*(frame.closure((i,)) for i in indices))
             units.add(unit)
     return sorted(units, key=lambda unit: (len(unit), sorted(unit)))
+
+
+def diverse_options(options, scores, limit):
+    """Share the candidate budget between joint units and distinct originals."""
+    ranked = sorted(
+        dict.fromkeys(options),
+        key=lambda option: (-max(float(scores[i]) for i in option), min(option)),
+    )
+    shortest = {}
+    for option in sorted(ranked, key=lambda ids: (len(ids), sorted(ids))):
+        for i in option:
+            shortest.setdefault(i, option)
+    ordered = sorted(shortest, key=lambda i: (-float(scores[i]), i))
+    primaries = list(dict.fromkeys(shortest[i] for i in ordered))[: (limit + 1) // 2]
+    return list(dict.fromkeys([*primaries, *ranked]))[:limit]
 
 
 WITNESS_MODEL = OUT / "unified-witness.npz"
@@ -249,6 +276,35 @@ class Prepared:
     stock_witness: np.ndarray
 
 
+def proposal_priority(witness, complete, semantic):
+    return 0.4 * witness + 0.2 * complete + 0.4 * semantic
+
+
+def normalized_relevance(features):
+    relevance = features[:, features.shape[1] - 10]
+    if len(relevance) <= 1:
+        return np.ones_like(relevance)
+    return (relevance - relevance.min()) / max(1e-8, float(relevance.max() - relevance.min()))
+
+
+def preservation_policy(prepared, *, matched_tokens):
+    """Apply the verified SEL7 edit and preservation settings."""
+    return {
+        "mode": "witness",
+        "max_edits": 8,
+        "max_removals": 6,
+        "gate_threshold": 1.10 if matched_tokens else 0.75,
+        "add_threshold": 0.50,
+        "complete_threshold": 0.50,
+        "protect_threshold": 0.50,
+        "verify": True,
+        "safe_gate": 0.0,
+        "priority_scores": proposal_priority(prepared.witness, prepared.complete, prepared.sem),
+        "accept_scores": np.maximum(prepared.witness, prepared.sem),
+        "old_protect": matched_tokens,
+    }
+
+
 def prepare(
     frame,
     bank,
@@ -260,13 +316,15 @@ def prepare(
     *,
     candidate_limit=32,
     gate_outside=True,
+    source_sessions=None,
+    diversify=False,
 ):
     edits = Edits(frame, bank, measure=count, limit=limit)
     scope = Scope(edits, focused=True)
     stock = frozenset(frame.ids[m] for m in stock_ids if m in frame.ids)
     stats = stock_stats(scope, stock, semantic) if stock else np.zeros(0, "f")
     options = []
-    for unit in option_units(frame):
+    for unit in option_units(frame, source_sessions=source_sessions):
         option = frozenset(unit - stock)
         if option:
             options.append(option)
@@ -318,18 +376,17 @@ def prepare(
         )
     if candidate_limit and len(options) > candidate_limit:
         cos = semantic.cosines(frame.question.text, frame.history)
-        options = sorted(
-            options,
-            key=lambda option: (-max(float(cos[i]) for i in option), min(option)),
-        )[:candidate_limit]
+        if diversify:
+            options = diverse_options(options, cos, candidate_limit)
+        else:
+            options = sorted(
+                options,
+                key=lambda option: (-max(float(cos[i]) for i in option), min(option)),
+            )[:candidate_limit]
     features = candidate_matrix(scope, stock, options, semantic)
     witness = sigmoid(heads.witness.network.forward(features)[0])[:, 0]
     complete = sigmoid(heads.complete.network.forward(features)[0])[:, 0]
-    sem = features[:, features.shape[1] - 10]
-    if len(sem) > 1:
-        sem = (sem - sem.min()) / max(1e-8, float(sem.max() - sem.min()))
-    else:
-        sem = np.ones_like(sem)
+    sem = normalized_relevance(features)
     if stock:
         stock_features = candidate_matrix(
             scope, stock, [frozenset([i]) for i in sorted(stock)], semantic, roles=False
@@ -573,5 +630,7 @@ def select_case(
         semantic,
         heads,
         candidate_limit=options.pop("candidate_limit", 32),
+        source_sessions=options.pop("source_sessions", None),
+        diversify=options.pop("diversify", False),
     )
     return apply_case(prepared, heads, semantic, count, limit, **options)

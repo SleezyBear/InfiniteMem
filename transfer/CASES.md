@@ -6,6 +6,29 @@ unavailable legacy files are in [`case-index-manifest.json`](case-index-manifest
 contains stable case/question IDs and locators only. It does not contain protected evaluation
 payloads.
 
+## Frozen continuation receipts
+
+The current exposed board ledger is
+[`takeover-qualification-fixtures.json`](../outputs/context-selection-development/takeover-qualification-fixtures.json).
+For case-level live comparisons, use
+[LoCoMo](../outputs/context-selection-development/takeover-final-context-live-locomo-exposed.json),
+[PersonaMem](../outputs/context-selection-development/takeover-refined-qualification-live-personamem.json),
+[Previous](../outputs/context-selection-development/takeover-final-context-live-previous.json),
+[Fresh](../outputs/context-selection-development/takeover-final-context-live-fresh.json),
+[Crowded](../outputs/context-selection-development/takeover-final-context-live-crowded.json),
+or [early HaluMem](../outputs/context-selection-development/takeover-final-context-live-halumem-early.json).
+Each comparison records complete context, selected original IDs, missing support, and the
+paired Compression originals for the case and allowance.
+
+The 120-question prospective QAConv source decisions are in
+[`takeover-qaconv-source-reviews.json`](../outputs/context-selection-development/takeover-qaconv-source-reviews.json).
+Each record supplies whole-original witness alternatives or a rejection reason.
+The [population receipt](../outputs/context-selection-development/takeover-qaconv-independent.population.json)
+binds those decisions to the frozen candidate and the exact author release. The local
+case materialization carries the underlying transcripts and follows their source terms.
+The [completed prospective receipt](../outputs/context-selection-development/takeover-qaconv-independent.json)
+records all matched policy decisions and the failed gate. Future QAConv replays are exposed.
+
 ## The 46-question archive board
 
 The dedicated-selector acceptance board is 46 questions:

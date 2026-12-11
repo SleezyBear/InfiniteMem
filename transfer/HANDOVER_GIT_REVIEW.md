@@ -1,0 +1,190 @@
+# Handover Git review
+
+Read-only review of `692d5c8c032a07e92e551e7afc33d8d1cec12d8f` on `main`. Before this handover there were 21 changed tracked paths and 151 untracked paths. This inventory was captured after archiving the prior report, before creating this review and the history index. The final count is 21 modified tracked paths and 154 untracked paths, with no deletions or staged changes.
+
+## Tracked changes
+
+- ` M` [TRANSFER.md](../TRANSFER.md) ? `Use [verification and limits](transfer/VERIFICATION.md) for the final counts, ga`
+- ` M` [research/context_development/DEVELOPMENT.md](../research/context_development/DEVELOPMENT.md)
+- ` M` [research/context_development/compact.py](../research/context_development/compact.py) ? `import sqlite3`; `class Scope:`
+- ` M` [research/context_development/engine.py](../research/context_development/engine.py) ? `import numpy as np`; `from llm_memory_lab.experimental import (`; `from llm_memory_lab.memory import Bundle, Expansion, RetrievalConfig, assemble`; `from research.context_repair.runtime import stocks`; `def character_stock(question, bundles, pool):`; `class Runtime(QueryRuntime):`
+- ` M` [research/context_development/fixture_eval.py](../research/context_development/fixture_eval.py) ? `def oracle(case, frame, bank, stock, count, limit):`; `def evaluate(`
+- ` M` [research/context_development/fixtures.py](../research/context_development/fixtures.py) ? `import json`; `def load_fixture(name):`; `def build(cases_path, output=None, limit=None, force=False):`; `def main():`
+- ` M` [research/context_development/profile_paired_25k.py](../research/context_development/profile_paired_25k.py) ? `from time import perf_counter`; `from research.context_development.evaluate import CALIBRATION, load_constructor`; `from research.context_repair.tools.compact_tokenizer import CompactCapacity`; `def main():`
+- ` M` [research/context_development/selector.py](../research/context_development/selector.py) ? `class Edits:`
+- ` M` [research/context_development/semantic_features.py](../research/context_development/semantic_features.py) ? `encodes the question and performs dot products against the cached originals.`; `class SemanticFeatures:`
+- ` M` [research/context_development/unified.py](../research/context_development/unified.py) ? `def question_like(text):`; `def option_units(frame):`; `class Prepared:`; `def prepare(`; `def select_case(`
+- ` M` [research/context_interaction/model.py](../research/context_interaction/model.py) ? `def role_signals(full, cue, msg):`
+- ` M` [research/context_repair/runtime.py](../research/context_repair/runtime.py) ? `from collections import defaultdict`; `from research.context_selection_phase2.model import CAP, DIM, Frame, facets, qma`; `class Capacity:`; `def stocks(question, bundles, pool, capacity):`
+- ` M` [research/context_selection_phase2/model.py](../research/context_selection_phase2/model.py) ? `VALUE_TYPES = [`; `class Frame:`
+- ` M` [scripts/iteration64_packing.py](../scripts/iteration64_packing.py) ? `from llm_memory_lab.memory import assemble`; `class SegmentedMeter(Meter):`
+- ` M` [src/llm_memory_lab/assembly.py](../src/llm_memory_lab/assembly.py) ? `def assemble_provenance(`
+- ` M` [transfer/CASES.md](../transfer/CASES.md) ? `payloads.`
+- ` M` [transfer/DATA.md](../transfer/DATA.md) ? `The manifest records 13 dataset families:`; `establish that every file in a downloaded release is cleared for model training.`
+- ` M` [transfer/EVALUATION_AUDIT.md](../transfer/EVALUATION_AUDIT.md) ? `claim is still invalid for the separate reason that it used a first-five stock b`; `No dataset-specific routing was added to the deployed selector.`
+- ` M` [transfer/MODELS.md](../transfer/MODELS.md) ? `trainable count. Normalization means, scales and scalar metadata are not trainab`
+- ` M` [transfer/SEL7.md](../transfer/SEL7.md) ? `protected Set B access, production integration, paid resources, or Git operation`
+- ` M` [transfer/VERIFICATION.md](../transfer/VERIFICATION.md)
+
+## Untracked files reviewed
+
+Source, tests and handover notes are review candidates. Context-development training and evaluator modules are research-only. Custody and external-evaluation entry points need owner review before inclusion.
+
+- [CURRENT_PROGRESS_REPORT.md](../CURRENT_PROGRESS_REPORT.md)
+- [research/context_development/ablate_live_policy.py](../research/context_development/ablate_live_policy.py) ? Measure selection components on exposed originals through the live request engine.
+- [research/context_development/attribution.py](../research/context_development/attribution.py) ? Conservative speaker cues from explicitly addressed or named originals.
+- [research/context_development/audit_activity_scope.py](../research/context_development/audit_activity_scope.py) ? Verify a scoped activity replay against a complete benchmark receipt.
+- [research/context_development/audit_claim_preservation.py](../research/context_development/audit_claim_preservation.py) ? Verify the final claim veto against previously captured exact live contexts.
+- [research/context_development/audit_delivery.py](../research/context_development/audit_delivery.py) ? Locate where source-verified evidence stops progressing toward delivery.
+- [research/context_development/audit_live_continuation.py](../research/context_development/audit_live_continuation.py) ? Score exposed continuation boards through the live research entry point.
+- [research/context_development/audit_live_inputs.py](../research/context_development/audit_live_inputs.py) ? Exercise the native selector with opaque IDs and forbidden evaluation helpers.
+- [research/context_development/bge.py](../research/context_development/bge.py) ? Pinned CPU BGE encoder for evidence-conditioned discovery experiments.
+- [research/context_development/bound_episode_repair.py](../research/context_development/bound_episode_repair.py) ? Propose attributed question and reply evidence on exposed conversational histories.
+- [research/context_development/bounded_runtime.py](../research/context_development/bounded_runtime.py) ? Bound token-fragment RAM in the CPU-only research request path.
+- [research/context_development/claim_preservation.py](../research/context_development/claim_preservation.py) ? Veto an exchange that drops an incumbent original carrying an explicit claim.
+- [research/context_development/continuation_evidence.py](../research/context_development/continuation_evidence.py) ? Learn which immediate conversation continuations supply omitted evidence.
+- [research/context_development/counterfactual_alternative_requests.py](../research/context_development/counterfactual_alternative_requests.py) ? Verify actual alternative requests with their active constraints and prior offers.
+- [research/context_development/counterfactual_attention_fit.py](../research/context_development/counterfactual_attention_fit.py) ? Run a matched direct-selection trial with and without native attention updates.
+- [research/context_development/counterfactual_canonical_index.py](../research/context_development/counterfactual_canonical_index.py) ? Precompute the unchanged per-span semantic values for every registered original.
+- [research/context_development/counterfactual_compact_encoder.py](../research/context_development/counterfactual_compact_encoder.py) ? Reduce merged encoder storage by casting only the looked-up token rows.
+- [research/context_development/counterfactual_confirmation.py](../research/context_development/counterfactual_confirmation.py) ? Freeze unused public dialogue families with independently phrased requests.
+- [research/context_development/counterfactual_conversation_meaning.py](../research/context_development/counterfactual_conversation_meaning.py) ? Register reviewed meaning changes in intact conversational histories.
+- [research/context_development/counterfactual_conversation_scope_data.py](../research/context_development/counterfactual_conversation_scope_data.py) ? Pair real conversational facts while changing which chat a request refers to.
+- [research/context_development/counterfactual_data.py](../research/context_development/counterfactual_data.py) ? Verify source-grounded counterfactuals for the offline necessity experiment.
+- [research/context_development/counterfactual_deep_encoder.py](../research/context_development/counterfactual_deep_encoder.py) ? Train existing encoder tensors and emit the unchanged CPU graph structure.
+- [research/context_development/counterfactual_deep_training.py](../research/context_development/counterfactual_deep_training.py) ? Matched CPU adaptation of the existing encoder on verified counterfactuals.
+- [research/context_development/counterfactual_diverse_training.py](../research/context_development/counterfactual_diverse_training.py) ? Continue matched counterfactual training on a broader pinned fitting roster.
+- [research/context_development/counterfactual_exchange_supervision.py](../research/context_development/counterfactual_exchange_supervision.py) ? Verify missing reply dependencies in the training-only human-dialogue source.
+- [research/context_development/counterfactual_export.py](../research/context_development/counterfactual_export.py) ? Pin a trained direct selector and merge its native update for CPU inference.
+- [research/context_development/counterfactual_fit_precision.py](../research/context_development/counterfactual_fit_precision.py) ? Check whether the current scorer can fit exact selections on verified natural tasks.
+- [research/context_development/counterfactual_fit_transitions.py](../research/context_development/counterfactual_fit_transitions.py) ? Check whether the new training loss improved decisions on its own fitting cases.
+- [research/context_development/counterfactual_independent_natural.py](../research/context_development/counterfactual_independent_natural.py) ? Pin natural requests derived from verified, unused development conversations.
+- [research/context_development/counterfactual_live.py](../research/context_development/counterfactual_live.py) ? Paired, research-only live comparison against the preserved selectors.
+- [research/context_development/counterfactual_meeting_review.py](../research/context_development/counterfactual_meeting_review.py) ? Build original-message supervision from individually reviewed meeting topics.
+- [research/context_development/counterfactual_native_attention.py](../research/context_development/counterfactual_native_attention.py) ? Study float query/key adaptation inside the existing direct-selection backbone.
+- [research/context_development/counterfactual_native_continuation.py](../research/context_development/counterfactual_native_continuation.py) ? Add verbatim first requests and manually checked natural follow-ups from fitting sources.
+- [research/context_development/counterfactual_natural_wording.py](../research/context_development/counterfactual_natural_wording.py) ? Pair naturally phrased requests with the same independently verified originals.
+- [research/context_development/counterfactual_objective_trial.py](../research/context_development/counterfactual_objective_trial.py) ? Compare one matched continuation pass with more weight on set-level errors.
+- [research/context_development/counterfactual_profile.py](../research/context_development/counterfactual_profile.py) ? Bounded resource preflight for the merged direct selector.
+- [research/context_development/counterfactual_recency_probe.py](../research/context_development/counterfactual_recency_probe.py) ? Measure learned selection when unseen unrelated originals change position.
+- [research/context_development/counterfactual_recency_training.py](../research/context_development/counterfactual_recency_training.py) ? Train on verified earlier evidence and paired positions of unrelated originals.
+- [research/context_development/counterfactual_reply_dependencies.py](../research/context_development/counterfactual_reply_dependencies.py) ? Verify what a short conversational reply depends on in original fit dialogues.
+- [research/context_development/counterfactual_reply_live.py](../research/context_development/counterfactual_reply_live.py) ? Compare verified reply dependencies through actual live retrieval and packing.
+- [research/context_development/counterfactual_request_curve.py](../research/context_development/counterfactual_request_curve.py) ? Compare published user requests with equal amounts of tightly phrased supervision.
+- [research/context_development/counterfactual_request_first.py](../research/context_development/counterfactual_request_first.py) ? Derive historical evidence for original user requests in the registered SGD training split.
+- [research/context_development/counterfactual_request_results.py](../research/context_development/counterfactual_request_results.py) ? Summarize saved development selections by missing evidence and excess text.
+- [research/context_development/counterfactual_request_scope_data.py](../research/context_development/counterfactual_request_scope_data.py) ? Register source-grounded request metadata interventions and ordinary rehearsal.
+- [research/context_development/counterfactual_request_scope_training.py](../research/context_development/counterfactual_request_scope_training.py) ? Train existing selector weights on independently verified request metadata pairs.
+- [research/context_development/counterfactual_request_sufficiency.py](../research/context_development/counterfactual_request_sufficiency.py) ? Teach the difference between asking which fact was said and supplying it now.
+- [research/context_development/counterfactual_scope_entities.py](../research/context_development/counterfactual_scope_entities.py) ? Teach explicit subject choice under both possible active conversations.
+- [research/context_development/counterfactual_scope_live.py](../research/context_development/counterfactual_scope_live.py) ? Exercise current conversation and reply metadata through the live research runtime.
+- [research/context_development/counterfactual_scope_preservation.py](../research/context_development/counterfactual_scope_preservation.py) ? Verify that an active conversation marker can coexist with cross-conversation recall.
+- [research/context_development/counterfactual_scoped_supervision.py](../research/context_development/counterfactual_scoped_supervision.py) ? Build scoped, independently checkable evidence tasks from original human dialogue.
+- [research/context_development/counterfactual_student.py](../research/context_development/counterfactual_student.py) ? Experimental direct necessity selector with a trainable native FFN update.
+- [research/context_development/counterfactual_support_pairs.py](../research/context_development/counterfactual_support_pairs.py) ? Verify when a requested value needs the preceding assistant's question.
+- [research/context_development/counterfactual_topical.py](../research/context_development/counterfactual_topical.py) ? Conservatively ground necessity examples in registered Topical-Chat originals.
+- [research/context_development/counterfactual_topical_live.py](../research/context_development/counterfactual_topical_live.py) ? Capture genuine stock outputs for the article-separated natural development panel.
+- [research/context_development/counterfactual_topical_wording.py](../research/context_development/counterfactual_topical_wording.py) ? Hold source evidence fixed when checking transfer to independently worded requests.
+- [research/context_development/counterfactual_training.py](../research/context_development/counterfactual_training.py) ? Run the matched direct-selection learning curve without production integration.
+- [research/context_development/counterfactual_transfer_audit.py](../research/context_development/counterfactual_transfer_audit.py) ? Separate learned ranking, stopping and route coverage on registered development.
+- [research/context_development/counterfactual_verbatim_followup.py](../research/context_development/counterfactual_verbatim_followup.py) ? Register fitting-only human follow-ups with individually checked evidence.
+- [research/context_development/counterfactual_verified_scale.py](../research/context_development/counterfactual_verified_scale.py) ? Run matched capability training on the corrected source-supervision cohort.
+- [research/context_development/counterfactual_wording_probe.py](../research/context_development/counterfactual_wording_probe.py) ? Evaluate equivalent requests against the same recorded original-message inputs.
+- [research/context_development/counterfactual_wording_trial.py](../research/context_development/counterfactual_wording_trial.py) ? Isolate verified question wording while holding the supervision and routes fixed.
+- [research/context_development/discovery.py](../research/context_development/discovery.py) ? One-step evidence-conditioned discovery over indexed original messages.
+- [research/context_development/elitr_sources.py](../research/context_development/elitr_sources.py) ? Source-only adapter for the author-released ELITR-Bench QA and original meetings.
+- [research/context_development/episode_evidence.py](../research/context_development/episode_evidence.py) ? Build original evidence units for a question about an identified speaker.
+- [research/context_development/evaluate_delivered_head.py](../research/context_development/evaluate_delivered_head.py) ? Replay a replacement learned head against completed ordinary-feature ablations.
+- [research/context_development/evaluate_discovery.py](../research/context_development/evaluate_discovery.py) ? Measure discovery recall and exact feasibility on an exposed fixture.
+- [research/context_development/evaluate_evidence_state.py](../research/context_development/evaluate_evidence_state.py) ? Fit or replay a structured evidence selector on exposed genuine-Compression fixtures.
+- [research/context_development/event_occurrences.py](../research/context_development/event_occurrences.py) ? Preserve separate firsthand reports when a question asks how often an event occurred.
+- [research/context_development/evidence_state.py](../research/context_development/evidence_state.py) ? Score complete original-message contexts with matched evidence perturbations.
+- [research/context_development/experienced_activity.py](../research/context_development/experienced_activity.py) ? Offer concrete past participation when the user asks for activity suggestions.
+- [research/context_development/explicit_fact_evidence.py](../research/context_development/explicit_fact_evidence.py) ? Offer firsthand constraints and family visits from an identified participant.
+- [research/context_development/factual_recall.py](../research/context_development/factual_recall.py) ? Conserve direct evidence and link explicit replies in factual memory requests.
+- [research/context_development/fit_delivered_continuation.py](../research/context_development/fit_delivered_continuation.py) ? Fit the existing continuation head on complete, capacity-feasible context changes.
+- [research/context_development/fit_routed_completion.py](../research/context_development/fit_routed_completion.py) ? Fit context completion on source-verified proposals from the existing routed pool.
+- [research/context_development/live_continuation.py](../research/context_development/live_continuation.py) ? Apply the continuation head to original turns from the same request's sessions.
+- [research/context_development/live_episode_selector.py](../research/context_development/live_episode_selector.py) ? Opt-in research selector with speaker and occurrence evidence repairs.
+- [research/context_development/live_selector.py](../research/context_development/live_selector.py) ? Research request adapter for intact-original context selection.
+- [research/context_development/location_evidence.py](../research/context_development/location_evidence.py) ? Find spatial details linked by a clarification in the original dialogue.
+- [research/context_development/marginal.py](../research/context_development/marginal.py) ? Predict the contribution of an original relative to the context already selected.
+- [research/context_development/necessity_attention.py](../research/context_development/necessity_attention.py) ? Adapt existing parameters in the final quantized attention layer.
+- [research/context_development/necessity_dependencies.py](../research/context_development/necessity_dependencies.py) ? Learn directed dependencies between tokens in different original messages.
+- [research/context_development/necessity_final_block.py](../research/context_development/necessity_final_block.py) ? Training view of the frozen ModernBERT block with one native gain vector exposed.
+- [research/context_development/necessity_projection.py](../research/context_development/necessity_projection.py) ? Read and adapt the terminal float projection of the pinned ONNX encoder.
+- [research/context_development/necessity_student.py](../research/context_development/necessity_student.py) ? Non-generative scoring of whole original-message selections.
+- [research/context_development/necessity_tokens.py](../research/context_development/necessity_tokens.py) ? A controlled token-level variant of the existing necessity set scorer.
+- [research/context_development/novel_exchange.py](../research/context_development/novel_exchange.py) ? Test capacity-neutral exchanges that keep the Compression originals still delivered.
+- [research/context_development/packet_proposals.py](../research/context_development/packet_proposals.py) ? Assemble intact evidence packets from the existing routed originals.
+- [research/context_development/packet_time.py](../research/context_development/packet_time.py) ? Expose recorded time to the existing exact-packet student in two inactive inputs.
+- [research/context_development/profile_episode_repairs.py](../research/context_development/profile_episode_repairs.py) ? Run the paired CPU profile with additional prompts that exercise episode repair.
+- [research/context_development/profile_live_continuation.py](../research/context_development/profile_live_continuation.py) ? Paired end-to-end CPU profile of the guarded continuation candidate.
+- [research/context_development/qualify_independent.py](../research/context_development/qualify_independent.py) ? Run the committed independent roster inside evaluator custody.
+- [research/context_development/replacement_alignment.py](../research/context_development/replacement_alignment.py) ? Measure local source coverage with existing indexed wordpiece representations.
+- [research/context_development/replay_discovery_delivery.py](../research/context_development/replay_discovery_delivery.py) ? Measure delivered evidence from an expanded pool with frozen selector policies.
+- [research/context_development/replay_episode_repairs.py](../research/context_development/replay_episode_repairs.py) ? Replay original-turn episode and occurrence repairs against a saved reference.
+- [research/context_development/requirement_binding.py](../research/context_development/requirement_binding.py) ? Parallel requirement slots and categorical links to intact originals.
+- [research/context_development/requirement_binding_diagnostics.py](../research/context_development/requirement_binding_diagnostics.py) ? Export an immutable diagnostic copy of a resumed training checkpoint.
+- [research/context_development/requirement_binding_evaluation.py](../research/context_development/requirement_binding_evaluation.py) ? Check binding selection against saved live routes and genuine Compression.
+- [research/context_development/requirement_binding_index.py](../research/context_development/requirement_binding_index.py) ? Research-only cache of query-independent projected original tokens.
+- [research/context_development/requirement_binding_live.py](../research/context_development/requirement_binding_live.py) ? Opt-in binding delivery through the unchanged research routing and assembly.
+- [research/context_development/requirement_binding_matched.py](../research/context_development/requirement_binding_matched.py) ? Train the existing direct scorer on exactly the binding checkpoint's fitting prefix.
+- [research/context_development/requirement_binding_package.py](../research/context_development/requirement_binding_package.py) ? Package a requirement-binding checkpoint for CPU-only mapped token lookup.
+- [research/context_development/requirement_binding_rehearsal.py](../research/context_development/requirement_binding_rehearsal.py) ? Continue trained binding weights on verified natural requests and dependencies.
+- [research/context_development/requirement_binding_resources.py](../research/context_development/requirement_binding_resources.py) ? Profile the unchanged CPU route with indexed requirement representations.
+- [research/context_development/requirement_binding_training.py](../research/context_development/requirement_binding_training.py) ? Train scoped requirement activation and evidence links with matched examples.
+- [research/context_development/requirement_conditional_surplus.py](../research/context_development/requirement_conditional_surplus.py) ? Teach exclusion only when a verified complete context is already supplied.
+- [research/context_development/requirement_existing_expansion.py](../research/context_development/requirement_existing_expansion.py) ? Audit unused distinct requests in the previously verified fitting pool.
+- [research/context_development/requirement_meeting_fitting.py](../research/context_development/requirement_meeting_fitting.py) ? Review original meeting requests and pin their exact requirement bindings.
+- [research/context_development/requirement_natural_contrasts.py](../research/context_development/requirement_natural_contrasts.py) ? Reviewed original questions and same-history contrasts for binding supervision.
+- [research/context_development/requirement_natural_development.py](../research/context_development/requirement_natural_development.py) ? Register a new conversation-separated source-reviewed development diagnostic.
+- [research/context_development/requirement_reply_fitting.py](../research/context_development/requirement_reply_fitting.py) ? Carry verified earlier reply and referent contrasts into binding supervision.
+- [research/context_development/requirement_reviewed_fitting.py](../research/context_development/requirement_reviewed_fitting.py) ? Source-grounded binding labels for verified fitting conversations.
+- [research/context_development/requirement_scope_exclusion_training.py](../research/context_development/requirement_scope_exclusion_training.py) ? Continue the same fitting schedule with additional certified scope exclusions.
+- [research/context_development/requirement_scope_exclusions.py](../research/context_development/requirement_scope_exclusions.py) ? Verify exclusions from distinct original histories in single-scope fitting tasks.
+- [research/context_development/requirement_supervision.py](../research/context_development/requirement_supervision.py) ? Convert checked source evidence into scoped requirement supervision.
+- [research/context_development/requirement_surplus_rehearsal.py](../research/context_development/requirement_surplus_rehearsal.py) ? Matched training from the full binding pass with verified conditional redundancy.
+- [research/context_development/requirement_verified_slots.py](../research/context_development/requirement_verified_slots.py) ? Restore typed source witnesses from the archived counterfactual fitting compiler.
+- [research/context_development/requirement_within_scope_exclusions.py](../research/context_development/requirement_within_scope_exclusions.py) ? Certify other-field literal replies within verified source conversations.
+- [research/context_development/retention.py](../research/context_development/retention.py) ? Context-conditional protection of individual load-bearing originals.
+- [research/context_development/run_cpu_training.py](../research/context_development/run_cpu_training.py) ? Launch the offline encoder experiment from its project-local PyTorch environment.
+- [research/context_development/score_frozen_qaconv.py](../research/context_development/score_frozen_qaconv.py) ? Checkpoint a frozen QAConv replay one complete history at a time.
+- [research/context_development/semantic_completion.py](../research/context_development/semantic_completion.py) ? Spend unused semantic exchange slots against the actual selected context.
+- [research/context_development/semantic_evidence.py](../research/context_development/semantic_evidence.py) ? Keep a semantic alternative only when it supports a safe evidence exchange.
+- [research/context_development/semantic_reconciliation.py](../research/context_development/semantic_reconciliation.py) ? Reconcile fitted proposals against the exact context that will be delivered.
+- [research/context_development/source_binding_discovery.py](../research/context_development/source_binding_discovery.py) ? Offer additional originals using explicit participant metadata and local continuity.
+- [research/context_development/sparse_discovery.py](../research/context_development/sparse_discovery.py) ? Measure learned sparse expansion of original text at a fixed discovery allowance.
+- [research/context_development/temporal.py](../research/context_development/temporal.py) ? Derive source-grounded calendar signals for retrieval.
+- [research/context_development/validate_qaconv.py](../research/context_development/validate_qaconv.py) ? Prospective original-evidence evaluation on the author-released QAConv test split.
+- [research/context_development/validate_realtalk.py](../research/context_development/validate_realtalk.py) ? Freeze an exposed-board candidate and score original evidence on REALTALK.
+- [research/context_development/verify_semantic_completion.py](../research/context_development/verify_semantic_completion.py) ? Verify the routed semantic candidate through the ordinary live request entry point.
+- [research/context_development/verify_token_stock.py](../research/context_development/verify_token_stock.py) ? Verify the shortened stock packing path against native Qwen and unchanged Compression.
+- [research/context_development/window_discovery.py](../research/context_development/window_discovery.py) ? Search intact contiguous evidence windows near semantically grounded originals.
+- [research/context_repair/tools/count_only_qwen.py](../research/context_repair/tools/count_only_qwen.py) ? Exact memory-bounded BPE counting for the registered Qwen request format.
+- [research/context_repair/tools/token_parts.py](../research/context_repair/tools/token_parts.py) ? Reusable exact counts for question-independent message fragments.
+- [tests/test_context_delivered_continuation.py](../tests/test_context_delivered_continuation.py) ? test_targets_use_full_packed_evidence_and_keep_unreviewed_changes_unlabeled, test_routed_training_covers_nonadjacent_evidence_and_sufficient_contexts, test_routed_selection_ranks_only_current_routed_candidates_before_exact_packing
+- [tests/test_context_elitr_sources.py](../tests/test_context_elitr_sources.py) ? test_elitr_transcript_inherits_author_and_keeps_original_line_ids, test_elitr_source_review_prioritizes_multisection_and_checks_full_history, test_elitr_review_uses_only_original_ids_from_the_registered_history
+- [tests/test_context_episode_evidence.py](../tests/test_context_episode_evidence.py) ? turns, test_episode_binding_uses_real_speaker_order_and_does_not_bridge_a_routing_gap, test_episode_packing_keeps_explanatory_original_and_its_native_antecedent
+- [tests/test_context_factual_recall.py](../tests/test_context_factual_recall.py) ? test_factual_scope_preserves_personal_and_ordinal_paths, test_selected_question_and_attributed_numeric_echo_form_one_unit, test_confirmation_cannot_cross_an_intervening_question
+- [tests/test_context_location_evidence.py](../tests/test_context_location_evidence.py) ? originals, test_location_reply_needs_an_original_clarification_from_the_same_session, test_itinerary_reply_needs_the_requested_booking_date, test_firsthand_food_constraint_needs_the_requested_demonstrated_speaker, test_collective_constraints_require_a_named_participant_shared_with_the_incumbent
+- [tests/test_context_native_units.py](../tests/test_context_native_units.py) ? test_native_units_require_real_adjacency_and_complete_bounded_sessions, test_an_original_can_refer_to_an_event_before_the_message_timestamp, test_live_semantic_cache_keeps_the_index_fixed_and_bounds_new_originals, test_mapped_semantic_cache_preserves_exact_vectors, test_per_span_cache_is_independent_of_previous_requests
+- [tests/test_context_novel_exchange.py](../tests/test_context_novel_exchange.py) ? View, test_exchange_preserves_delivered_stock_while_replacing_a_selector_addition
+- [tests/test_context_ordinary_features.py](../tests/test_context_ordinary_features.py) ? test_named_model_uses_the_same_match_for_all_native_names, test_query_anchors_keep_the_user_supplied_task_words
+- [tests/test_context_qaconv.py](../tests/test_context_qaconv.py) ? test_population_requires_question_specific_originals, test_frozen_replay_resumes_only_completed_histories
+- [tests/test_context_qwen_count.py](../tests/test_context_qwen_count.py) ? test_count_only_matches_native_bpe_with_byte_level_splits, test_fast_stock_matches_original_provenance_fallback_and_full_union
+- [tests/test_context_realtalk.py](../tests/test_context_realtalk.py) ? test_parallel_experience_requires_adjacent_named_role_and_keeps_stock, test_held_out_sampler_rejects_missing_original_evidence, test_occurrence_scope_keeps_activity_and_speaker_together
+- [tests/test_context_semantic_completion.py](../tests/test_context_semantic_completion.py) ? test_routed_completion_tries_omitted_original_and_keeps_existing_additions, test_routed_completion_requires_existing_retention_odds, test_connected_windows_use_original_turn_order, test_repack_keeps_the_cut_the_fitted_head_protects, test_fitted_retention_compares_disputed_cut_against_actual_shared_context
+- [tests/test_context_token_parts.py](../tests/test_context_token_parts.py) ? CountingTokenizer, original, counts, test_token_fragments_are_keyed_by_serialized_content, test_unfinished_index_can_be_retried_in_the_same_process
+- [tests/test_counterfactual_scoped_supervision.py](../tests/test_counterfactual_scoped_supervision.py) ? message, test_recollects_all_scoped_statements_and_accepts_equivalent_originals, test_distinguishes_a_reported_cause_from_a_direct_statement, test_counterfactual_does_not_treat_interchangeable_witness_as_necessary, test_exchange_preserves_antecedent_and_declines_a_competing_answer
+- [tests/test_packet_proposals.py](../tests/test_packet_proposals.py) ? test_packet_generator_offers_empty_and_joint_originals_with_exact_closure, test_direct_visibility_keeps_existing_contexts_and_outside_reply_ancestors
+- [tests/test_requirement_binding.py](../tests/test_requirement_binding.py) ? test_unreviewed_originals_have_no_direct_negative_gradient, test_conditional_surplus_requires_complete_admitted_originals, test_conditional_surplus_preserves_one_complete_tied_alternative, test_relative_surplus_pushes_required_evidence_above_admitted_extra, test_compact_resident_source_and_append_parity
+- [transfer/PRIOR_CURRENT_PROGRESS_REPORT_2026-12-07.md](../transfer/PRIOR_CURRENT_PROGRESS_REPORT_2026-12-07.md)
+- [transfer/PRIOR_CURRENT_PROGRESS_REPORT_2026-12-08.md](../transfer/PRIOR_CURRENT_PROGRESS_REPORT_2026-12-08.md)
+- [transfer/SELECTOR_INTEGRATION.md](../transfer/SELECTOR_INTEGRATION.md)
+
+## Commit boundary
+
+Include maintained research source, CPU/runtime parity work, tests, and user-facing handover and transfer documentation in the reviewed change set. Historically modified generic assembly and token handling touch shared behavior. Review these diffs independently and require their existing parity coverage before merging to production.
+
+Keep `outputs/`, `datasets/`, `.model-cache/`, virtual environments, raw histories, generated weights, ONNX models, optimizer states, receipts, scratch scripts, caches, external dataset downloads, local secrets, and protected evaluation artifacts local. The ignore rules already cover the principal directories. Avoid force-adding content from them. Historical handover archives contain prose and exposed-development descriptions. Review for redaction before any public distribution.

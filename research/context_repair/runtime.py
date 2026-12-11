@@ -1,6 +1,7 @@
 """Run both stock budgets with identical scores and hydrate repair proposals."""
 
 from collections import defaultdict
+from functools import cached_property
 from pathlib import Path
 from time import perf_counter
 
@@ -19,6 +20,8 @@ from research.context_interaction.model import cards
 from research.context_selection.data import read
 from research.context_selection_phase2.live import fts, retrieve_rows, routes
 from research.context_selection_phase2.model import CAP, DIM, Frame, facets, qmatrix
+
+from .tools.token_parts import TokenParts
 
 CAPACITY_RECEIPT = Path("outputs/iteration63/capacity-ledger.json")
 
@@ -40,16 +43,26 @@ class Capacity:
         if self.limit + self.reserve != accounting["configured_context"]:
             raise ValueError("Configured token allowance differs")
 
-    def meter(self, question, messages):
-        return SegmentedMeter(question, messages, self.tokenizer, self.template)
+    @cached_property
+    def token_parts(self):
+        return TokenParts(self.tokenizer)
+
+    def meter(self, question, messages, *, token_parts=None):
+        parts = self.token_parts if token_parts is None else token_parts
+        return SegmentedMeter(
+            question, messages, self.tokenizer, self.template, middle_count=parts.count
+        )
 
     def exact(self, question, pool, ids):
         return Meter(question, pool, self.tokenizer, self.template).count(ids)
 
 
-def stocks(question, bundles, pool, capacity):
+def stocks(question, bundles, pool, capacity, *, token_parts=None):
     partial = assemble_provenance(question, bundles, CAP, measure=char_measure(question, pool))
-    meter = capacity.meter(question, pool)
+    meter = (
+        capacity.meter(question, pool) if token_parts is None
+        else capacity.meter(question, pool, token_parts=token_parts)
+    )
     full = pack_tokens(question, bundles, meter, capacity.limit)
     return [m.id for m in partial.evidence], [m.id for m in full.evidence]
 

@@ -121,7 +121,6 @@ def role_signals(full, cue, msg):
     ask_second = "second speaker" in phrase
     named = bool(
         voice
-        and voice not in {"fixture", "second"}
         and len(voice) > 1
         and re.search(r"(?<!\w)" + re.escape(voice) + r"(?!\w)", phrase)
     )

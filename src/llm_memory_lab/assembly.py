@@ -26,10 +26,13 @@ def assemble_provenance(
     decisions: list[dict] | None = None,
     profile: dict | None = None,
     measure=None,
+    measure_additions=None,
     retained: set[str] | None = None,
     fallback_priority: list[tuple[str, str]] | None = None,
 ) -> Assembly:
     """On actual bundle omissions, pack seed exchanges before optional context."""
+    if measure_additions is not None and measure is None:
+        raise ValueError("An incremental cost needs its complete-context measure")
     start = perf_counter_ns() if profile is not None else 0
     original = (
         baseline
@@ -80,12 +83,15 @@ def assemble_provenance(
                 group[member] = sources[member]
                 pending.extend(replies[member])
         start = perf_counter_ns() if profile is not None else 0
-        proposed = accepted | group
-        if measure is None:
-            new_evidence, new_payload = _serialize(question, proposed)
-            proposed_chars = len(new_payload)
+        if measure_additions is not None:
+            proposed_chars = measure_additions(group)
         else:
-            proposed_chars = measure(proposed)
+            proposed = accepted | group
+            if measure is None:
+                new_evidence, new_payload = _serialize(question, proposed)
+                proposed_chars = len(new_payload)
+            else:
+                proposed_chars = measure(proposed)
         if profile is not None:
             profile["fallback_serialization_ms"] += (perf_counter_ns() - start) / 1e6
         fits = proposed_chars <= max_chars
@@ -102,7 +108,10 @@ def assemble_provenance(
                 }
             )
         if fits:
-            accepted = proposed
+            if measure_additions is None:
+                accepted = proposed
+            else:
+                accepted.update(group)
             previous_chars = proposed_chars
             if measure is None:
                 evidence, payload = new_evidence, new_payload

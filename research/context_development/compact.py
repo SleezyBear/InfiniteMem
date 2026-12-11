@@ -3,7 +3,7 @@
 import argparse
 import re
 import sqlite3
-from collections import Counter
+from collections import Counter, defaultdict
 from contextlib import closing
 from pathlib import Path
 
@@ -163,6 +163,7 @@ class Scope:
         self.occurrence = Counter(w for local in self.words for w in local)
         self.breadth = {w: 1 / np.log2(2 + self.occurrence[w]) for w in self.query}
         self.focused = focused
+        self.present_state = None
         question = frame.question.text
         self.named = {
             name.casefold()
@@ -177,7 +178,7 @@ class Scope:
         self.preference_question = bool(PREFERENCE.search(question))
         self.preference = [stated_preference(message.text) for message in frame.history]
 
-    def focused_view(self, current, offered, available, proposal):
+    def focused_view(self, current, offered, available, proposal, peers_by_session):
         local, direct, discussed, sessions = [], [], [], set()
         f = self.edits.frame
         for i in sorted(offered):
@@ -186,9 +187,7 @@ class Scope:
             sessions.add(session)
             related = self.edges[i] & (current | offered)
             supplied = set().union(*(self.words[j] for j in related))
-            prior_scope = set().union(
-                *(self.words[j] for j in current if self.edits.conversation[j] == session)
-            )
+            prior_scope = set().union(*(self.words[j] for j in peers_by_session.get(session, ())))
             content = text & self.focus
             local.append(
                 [
@@ -233,7 +232,13 @@ class Scope:
         # A recorded original can be the subject of a removal check. The
         # model must see its alternatives without a duplicate of the original.
         present = current - offered
-        available = set().union(*(self.words[i] for i in present))
+        if self.present_state is None or self.present_state[0] != present:
+            available = set().union(*(self.words[i] for i in present))
+            peers_by_session = defaultdict(list)
+            for i in sorted(present):
+                peers_by_session[edits.conversation[i]].append(i)
+            self.present_state = (frozenset(present), available, peers_by_session)
+        _, available, peers_by_session = self.present_state
         proposal = set().union(*(self.words[i] for i in offered))
         grounded = self.weight(available)
         proposed = self.weight(proposal)
@@ -245,8 +250,7 @@ class Scope:
         for i in ids:
             supported = self.edges[i] & (present | offered)
             local = set().union(*(self.words[j] for j in supported))
-            peers = [j for j in present if edits.conversation[j] == edits.conversation[i]]
-            peers.sort()
+            peers = peers_by_session.get(edits.conversation[i], ())
             adjacent = min((abs(j - i) for j in peers), default=0)
             present_values = set().union(*(edits.values[j] for j in peers))
             found.append(
@@ -285,7 +289,9 @@ class Scope:
             dtype="f",
         )
         if self.focused:
-            return np.concatenate((stats, self.focused_view(present, offered, available, proposal)))
+            return np.concatenate(
+                (stats, self.focused_view(present, offered, available, proposal, peers_by_session)),
+            )
         return stats
 
     def role_view(self, current, offered):
