@@ -14,7 +14,8 @@ class BindingCapacityFailure(ValueError):
         super().__init__(f"Required original union costs {cost} against allowance {allowance}")
 
 
-def live_binding(runtime, question, settings, capacity, semantic, model, *, matched_tokens):
+def live_binding(runtime, question, settings, capacity, semantic, model, *, matched_tokens,
+                 route_additions=None):
     """Select after the established live route, preserving its staged fallback."""
     from .live_continuation import request_with_continuation
     from .packet_proposals import direct_visible_originals
@@ -53,10 +54,11 @@ def live_binding(runtime, question, settings, capacity, semantic, model, *, matc
         runtime, question, constructor, calibration, capacity, semantic, heads, *weights,
         matched_tokens=matched_tokens, complete_routed_semantic=True,
         routed_semantic_mode="fitted-reconciliation", packet_selector=expanded,
-        direct_routed_selector=direct,
+        direct_routed_selector=direct, route_additions=route_additions,
     )
     return result | {
         "delivered": tuple(output["selected"]), "compression": tuple(output["stock"]),
         "wall_ms": (perf_counter() - started) * 1000, "stages": stages,
+        "route_additions": output.get("meta", {}).get("route_additions", 0),
         "answering_calls": 0,
     }

@@ -12,6 +12,7 @@ from .experienced_activity import activity_units
 from .explicit_fact_evidence import fact_units
 from .live_episode_selector import select_with_repairs
 from .location_evidence import location_units
+from .packet_proposals import direct_visible_originals
 from .retention import RetentionView
 from .semantic_selector import select_case as semantic_select
 
@@ -45,12 +46,22 @@ def deliver_direct_route(engine, output, capacity, matched_tokens, selector, sta
 def apply_continuation(engine, output, capacity, semantic, model, removal, *, matched_tokens=False,
                        snapshot=None, alternative=None, attributed=None,
                        complete_routed_semantic=False, routed_semantic_mode="residual", heads=None,
-                       packet_selector=None, direct_routed_selector=None):
+                       packet_selector=None, direct_routed_selector=None, route_additions=None):
     frame = output["frame"]
     fitted_protection = output.pop("fitted_protection", None)
     if not frame.history or (not output["selected"] and packet_selector is None):
         return output
     started = perf_counter()
+    # Authorized routing additions (route_additions.py). Every legacy stage below runs on
+    # exactly the unchanged route; the additions only widen the trained selector's input.
+    extension = set()
+    if route_additions:
+        if snapshot is None:
+            with engine.store.snapshot() as db:
+                extension = route_additions.extension(db, frame.question, frame.history)
+        else:
+            extension = route_additions.extension(snapshot, frame.question, frame.history)
+        output["meta"]["route_additions"] = len(extension)
     originals = tuple(m for session in frame.session_originals.values() for m in session)
     delivered = set(output["selected"])
     arcs = adjacent_turns(originals, delivered)
@@ -66,6 +77,12 @@ def apply_continuation(engine, output, capacity, semantic, model, removal, *, ma
     ):
         # The snapshot read would reproduce this ordered frame. Every legacy
         # offer uses that same routed history, so its union is already known.
+        if extension:
+            prepared = fitted_protection[0] if fitted_protection else None
+            return select_with_additions(
+                engine, output, frame, {m.id for m in frame.history}, set(output["selected"]),
+                set(output["selected"]), set(output["stock"]), extension, snapshot, semantic,
+                capacity, matched_tokens, packet_selector, prepared, removal, started)
         return deliver_direct_route(engine, output, capacity, matched_tokens,
                                     direct_routed_selector, started)
     activity = activity_units(frame.question.text, frame.history, delivered)
@@ -81,6 +98,7 @@ def apply_continuation(engine, output, capacity, semantic, model, removal, *, ma
     else:
         located = retrieve_rows(snapshot, (), region)
     history = [located[sequence] for sequence in sorted(located)]
+    route_frame = frame
     frame = Frame(frame.question, history, semantic.matrix([m.text for m in history]),
                   semantic.matrix([frame.question.text, *frame.ph]), frame.ph)
     count, limit = budget(engine, frame, capacity, matched_tokens)
@@ -103,6 +121,21 @@ def apply_continuation(engine, output, capacity, semantic, model, removal, *, ma
         routed_semantic=routed, routed_semantic_mode=routed_semantic_mode, fitted=fitted,
         heads=heads, direct_inputs_only=direct_routed_selector is not None,
     )
+    if extension and packet_selector is not None:
+        # The unchanged route's selector input, computed exactly as before, is kept whole;
+        # the additions join it on an extended frame.
+        if revised is None:
+            legacy = {m.id for m in route_frame.history}
+            reference = incumbent
+        else:
+            legacy = {m.id for m in direct_visible_originals(
+                view, incumbent, revised, stock, routed, count, limit, fitted[0])}
+            reference = revised
+        return select_with_additions(
+            engine, output, frame, legacy, {frame.history[i].id for i in incumbent},
+            {frame.history[i].id for i in reference}, set(output["stock"]), extension,
+            snapshot, semantic, capacity, matched_tokens, packet_selector, fitted[0], removal,
+            started)
     if revised is None:
         return deliver_direct_route(engine, output, capacity, matched_tokens,
                                     direct_routed_selector, started)
@@ -127,10 +160,49 @@ def apply_continuation(engine, output, capacity, semantic, model, removal, *, ma
     return output
 
 
+def select_with_additions(engine, output, frame, legacy, incumbent, reference, stock, extension,
+                          snapshot, semantic, capacity, matched_tokens, packet_selector, prepared,
+                          removal, started):
+    """Run the trained selector on the unchanged selector input plus the routing additions.
+
+    ``legacy`` holds the ids the unchanged route would have shown the selector; they and the
+    additions become the routed set of an extended frame (reply ancestors are fetched with
+    them), so nothing the unchanged route made available is lost. The legacy reference,
+    incumbent and stock keep their roles.
+    """
+    region = {m.id for m in frame.history} | legacy | extension
+    if snapshot is None:
+        with engine.store.snapshot() as db:
+            located = retrieve_rows(db, (), region)
+    else:
+        located = retrieve_rows(snapshot, (), region)
+    history = [located[sequence] for sequence in sorted(located)]
+    wide = Frame(frame.question, history, semantic.matrix([m.text for m in history]),
+                 semantic.matrix([frame.question.text, *frame.ph]), frame.ph)
+    count, limit = budget(engine, wide, capacity, matched_tokens)
+
+    def index(ids):
+        return frozenset(wide.ids[i] for i in ids if i in wide.ids)
+
+    revised = packet_selector(
+        RetentionView(wide, semantic), index(incumbent), index(reference), index(stock),
+        index(legacy | extension), count, limit, prepared, removal,
+    )
+    if wide.closure(revised) != revised or count(revised) > limit:
+        raise ValueError("The packet selector returned an invalid original context")
+    output["meta"]["route_extension_selector"] = True
+    output["selected"] = [wide.history[i].id for i in sorted(revised)]
+    output["selected_chars"] = wide.price(revised)
+    output["frame"] = wide
+    output["model_ms"] += (perf_counter() - started) * 1000
+    return output
+
+
 def request_with_continuation(engine, question, constructor, calibration, capacity, semantic,
                               heads, attributed, unbound, continuation, *, matched_tokens=False,
                               complete_routed_semantic=False, routed_semantic_mode="residual",
-                              packet_selector=None, direct_routed_selector=None):
+                              packet_selector=None, direct_routed_selector=None,
+                              route_additions=None):
     if packet_selector is not None and (
         not complete_routed_semantic or routed_semantic_mode not in FITTED_SEMANTIC_MODES
     ):
@@ -154,7 +226,7 @@ def request_with_continuation(engine, question, constructor, calibration, capaci
             matched_tokens=matched_tokens, snapshot=snapshot, attributed=attributed,
             complete_routed_semantic=complete_routed_semantic,
             routed_semantic_mode=routed_semantic_mode, heads=heads, packet_selector=packet_selector,
-            direct_routed_selector=direct_routed_selector,
+            direct_routed_selector=direct_routed_selector, route_additions=route_additions,
         )
 
     return engine.request(
