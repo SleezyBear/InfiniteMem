@@ -119,6 +119,8 @@ evaluation, with `scripts/protected_bundle.ps1 decrypt`.
   - `outputs\setup\torch-cpu\Scripts\pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu`
   - Run training through `outputs\setup\torch-cpu\Scripts\python.exe outputs\requirement-binding\natural-v1\run_module.py <module> ...`.
     It adds the repo, `src` and `.venv\Lib\site-packages` to the path, so create `.venv` first.
+- The Set B key arrives as `outputs\SETB-KEY-env-protected.txt` (renamed so cloud upload shows
+  it). Move it to `.env.protected` in the repo root; never commit it.
 - The copied `outputs\setup\python312` and `torch-cpu` folders are tied to the old path.
   Delete them and rebuild as above.
 - **Verify before training**:
