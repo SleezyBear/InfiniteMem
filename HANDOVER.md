@@ -109,6 +109,13 @@ evaluation, with `scripts/protected_bundle.ps1 decrypt`.
 
 ## New-machine setup (any folder)
 
+- `datasets\` and `.model-cache\` arrive as folders. `outputs\` arrives as parts
+  `infinitemem-outputs.tar.gz.part.000`, `.001`, and so on (made by `scripts/pack_outputs.py`).
+  In the repo root, join them with
+  `cmd /c "copy /b infinitemem-outputs.tar.gz.part.* infinitemem-outputs.tar.gz"`
+  and extract with `tar -xzf infinitemem-outputs.tar.gz`. The archive leaves out
+  `outputs\setup\python312` and `outputs\setup\torch-cpu`, which are rebuilt below.
+
 - Use Python 3.12.10, x64.
 - **Evaluation environment `.venv`**:
   - `py -3.12 -m venv .venv`
