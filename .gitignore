@@ -18,7 +18,20 @@ __pycache__/
 /data/
 /transcripts/
 /experiments/outputs/
-/outputs/
+/outputs/*
+!/outputs/requirement-binding/
+/outputs/requirement-binding/*
+!/outputs/requirement-binding/natural-v1/
+/outputs/requirement-binding/natural-v1/*
+!/outputs/requirement-binding/natural-v1/*.py
+!/outputs/requirement-binding/natural-v1/curve_point.sh
+!/outputs/requirement-binding/natural-v1/execution.md
+!/outputs/requirement-binding/natural-v1/HANDBACK.md
+!/outputs/setup/
+/outputs/setup/*
+!/outputs/setup/acquire.py
+/InfiniteMem-Move-*/
+/infinitemem-outputs.tar.gz*
 /.model-cache/
 /.experiment-tmp/
 

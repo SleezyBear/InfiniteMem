@@ -206,6 +206,95 @@ def plan():
     print(json.dumps(summary, indent=1))
 
 
+def plan_identifying(per_family=5):
+    """Extension plan: more identifying-value slot episodes inside the same scale stores.
+
+    The scale plan takes one row per family, which leaves 36 identifying-value slot episodes
+    ("the X request with SLOT V, what ..."), although the roster verifies 1,429 such rows in
+    89 families. This adds up to ``per_family`` further rows per such family (hash order,
+    rows not already sampled), routed in the existing base store with its distractors.
+    Same exclusions as ``plan``: development originals and conversations, unsupported roles,
+    rows without a selection; and an episode is skipped when any of its conversations is
+    already a distractor conversation of the base store or any original collides with it.
+    """
+    import re
+
+    from .requirement_binding_joint_training import category, roster
+
+    identifying = re.compile(r"request with ")
+    caps = {"template_phrase": 1500, "sgd_slot": 3500, "authored_self_contained": 900}
+    rows, _, annotations, _, _ = roster(caps, [NATURAL / n for n in NATURAL_FILES], None,
+                                        NATURAL / "certified-exclusions.json")
+    base_plan = read(ROOT / "plan.json")
+    sampled = {e["id"] for e in base_plan["episodes"]}
+    store_ids = {m["id"] for d in base_plan["distractors"] for m in d["messages"]}
+    store_conversations = {d["conversation"] for d in base_plan["distractors"]}
+    blocked_ids, blocked_conversations = board_ids()
+    families = defaultdict(list)
+    for row in rows:
+        if kind(row, category) == "sgd_slot" and identifying.search(row["question"]["text"]):
+            families[row.get("family") or row["case_id"]].append(row)
+    episodes, skipped = [], Counter()
+    for family, members in sorted(families.items(), key=lambda kv: key("scalefit-idv", kv[0])):
+        taken = 0
+        for row in sorted(members, key=lambda r: key("scalefit-idv-row", r["case_id"])):
+            if taken >= per_family:
+                break
+            if row["case_id"] in sampled:
+                skipped["already_sampled"] += 1
+                continue
+            annotation = annotations[row["case_id"]]
+            history = [message(m) for m in row["history"]]
+            conversations = {m["conversation_id"] for m in history}
+            if (row["question"]["id"] in blocked_ids
+                    or any(m["id"] in blocked_ids for m in history)
+                    or conversations & blocked_conversations):
+                skipped["touches_development"] += 1
+                continue
+            if any(m["role"] not in ("user", "assistant") for m in history):
+                skipped["unsupported_role"] += 1
+                continue
+            if not annotation.selections:
+                skipped["no_selection"] += 1
+                continue
+            if conversations & store_conversations or any(m["id"] in store_ids for m in history):
+                skipped["collides_with_store"] += 1
+                continue
+            episodes.append({
+                "id": row["case_id"], "kind": "sgd_slot", "family": family,
+                "question": message(row["question"]), "history": history,
+                "options": [sorted(o) for o in annotation.selections],
+                "excluded": sorted(annotation.excluded), "complete": bool(annotation.complete),
+                "status": row["status"],
+                "source": {f: row.get(f) for f in (
+                    "source_service", "distinction", "synthetic", "original_request_verified",
+                    "supporting_originals", "masked_possible_restatements")},
+            })
+            taken += 1
+    waves = []
+    for e in episodes:
+        parts = defaultdict(list)
+        for m in e["history"]:
+            parts[m["conversation_id"]].append(m)
+        parts = {c: fingerprint(ms) for c, ms in parts.items()}
+        for wave in waves:
+            if len(wave["episodes"]) < WAVE_EPISODES and all(
+                    wave["parts"].get(c, v) == v for c, v in parts.items()):
+                wave["parts"].update(parts)
+                wave["episodes"].append(e["id"])
+                break
+        else:
+            waves.append({"parts": dict(parts), "episodes": [e["id"]]})
+    summary = {"episodes": len(episodes), "families": len({e["family"] for e in episodes}),
+               "identifying_families": len(families), "skipped": dict(skipped),
+               "waves": len(waves), "per_family": per_family,
+               "base_plan_sha256": digest(ROOT / "plan.json"), "answering_calls": 0}
+    write_new(ROOT / "plan-idv.json", {"episodes": episodes, "distractors": [],
+                                       "waves": [w["episodes"] for w in waves],
+                                       "summary": summary})
+    print(json.dumps(summary, indent=1))
+
+
 def build_base(distractors):
     sys.path.insert(0, str(Path("scripts").resolve()))
     from llm_memory_lab.store import Message
@@ -226,14 +315,16 @@ def build_base(distractors):
                        "seconds": perf_counter() - begin})
 
 
-def route_files(routing):
+def route_files(routing, plan="plan"):
     """Route records of one routing configuration (unchanged keeps its original names)."""
+    if plan != "plan":
+        return sorted(ROOT.glob(f"routes-{plan}-{routing}-[0-9]*.jsonl"))
     if routing == "unchanged":
         return sorted(ROOT.glob("routes-[0-9]*.jsonl"))
     return sorted(ROOT.glob(f"routes-{routing}-[0-9]*.jsonl"))
 
 
-def capture(worker=0, workers=1, routing="unchanged"):
+def capture(worker=0, workers=1, routing="unchanged", plan="plan"):
     sys.path.insert(0, str(Path("scripts").resolve()))
     from llm_memory_lab.store import Message
 
@@ -246,9 +337,11 @@ def capture(worker=0, workers=1, routing="unchanged"):
 
     additions = RouteAdditions.named(routing)
     stem = "routes" if routing == "unchanged" else f"routes-{routing}"
-    planned = read(ROOT / "plan.json")
+    if plan != "plan":
+        stem = f"routes-{plan}-{routing}"
+    planned = read(ROOT / f"{plan}.json")
     episodes = {e["id"]: e for e in planned["episodes"]}
-    if worker == 0:
+    if worker == 0 and plan == "plan":
         build_base(planned["distractors"])
     while not (ROOT / "base.json").exists():
         import time
@@ -259,7 +352,7 @@ def capture(worker=0, workers=1, routing="unchanged"):
     if output.exists():
         done = {json.loads(line)["episode"] for line in output.read_text(
             encoding="utf8").splitlines() if line.strip()}
-    work = ROOT / f"wave-{routing}-{worker}"
+    work = ROOT / f"wave-{plan}-{routing}-{worker}"
     with output.open("a", encoding="utf8") as handle:
         for number, wave in enumerate(planned["waves"]):
             if number % workers != worker:
@@ -300,11 +393,11 @@ def capture(worker=0, workers=1, routing="unchanged"):
     shutil.rmtree(work, ignore_errors=True)
 
 
-def build(name, routing="unchanged"):
-    planned = read(ROOT / "plan.json")
+def build(name, routing="unchanged", plan="plan"):
+    planned = read(ROOT / f"{plan}.json")
     episodes = {e["id"]: e for e in planned["episodes"]}
     records = {}
-    for path in route_files(routing):
+    for path in route_files(routing, plan):
         for line in path.read_text(encoding="utf8").splitlines():
             if line.strip():
                 r = json.loads(line)
@@ -349,7 +442,8 @@ def build(name, routing="unchanged"):
             # Rows routed under another configuration are distinct views of the same episode.
             "case_id": hashlib.sha256((f"scalefit-row-v1|{episode_id}" if routing == "unchanged"
                                        else f"scalefit-row-v1|{routing}|{episode_id}")
-                                      .encode()).hexdigest(),
+                                      .encode()).hexdigest() if plan == "plan" else
+            hashlib.sha256(f"scalefit-row-v1|{plan}|{routing}|{episode_id}".encode()).hexdigest(),
             "family": e["family"], "source_row": episode_id,
             "source_service": (source.get("source_service") or "fitting row")
             + " (routed in a 25,000-original mixed store)",
@@ -375,8 +469,9 @@ def build(name, routing="unchanged"):
     write_new(NATURAL / f"{name}-receipt.json", {
         "sha256": digest(path), "rows": len(rows), "counts": dict(sorted(counts.items())),
         "negative_reasons": dict(reasons), "plan_sha256": digest(ROOT / "plan.json"),
-        "answering_calls": 0, "routing": routing,
-        "route_sha256": {p.name: digest(p) for p in route_files(routing)},
+        "answering_calls": 0, "routing": routing, "plan": plan,
+        "plan_file_sha256": digest(ROOT / f"{plan}.json"),
+        "route_sha256": {p.name: digest(p) for p in route_files(routing, plan)},
         "by_kind": dict(Counter(r["distinction"] for r in rows)),
     })
     print(json.dumps(read(NATURAL / f"{name}-receipt.json"), indent=1))
@@ -384,7 +479,9 @@ def build(name, routing="unchanged"):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("plan", "capture", "build"))
+    parser.add_argument("command", choices=("plan", "plan-idv", "capture", "build"))
+    parser.add_argument("--plan", default="plan", help="plan file stem (plan or plan-idv)")
+    parser.add_argument("--per-family", type=int, default=5)
     parser.add_argument("--worker", type=int, default=0)
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--name", default="scale-fit")
@@ -393,7 +490,9 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.command == "plan":
         plan()
+    elif args.command == "plan-idv":
+        plan_identifying(args.per_family)
     elif args.command == "capture":
-        capture(args.worker, args.workers, args.routing)
+        capture(args.worker, args.workers, args.routing, args.plan)
     else:
-        build(args.name, args.routing)
+        build(args.name, args.routing, args.plan)

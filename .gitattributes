@@ -1,0 +1,11 @@
+# Preserve the seven byte-pinned training sources on every checkout.
+research/context_development/requirement_binding.py text eol=lf
+research/context_development/requirement_binding_joint.py text eol=crlf
+research/context_development/requirement_supervision.py text eol=lf
+research/context_development/requirement_binding_training.py text eol=lf
+research/context_development/convomem_supervision.py text eol=lf
+research/context_development/requirement_certified_exclusions.py text eol=lf
+research/context_development/requirement_binding_joint_training.py text eol=crlf
+outputs/requirement-binding/natural-v1/*.py text eol=lf
+outputs/requirement-binding/natural-v1/*.sh text eol=lf
+outputs/requirement-binding/natural-v1/*.md text eol=lf

@@ -18,6 +18,7 @@ only by ``score``. Zero answering-model calls.
 
 import argparse
 import json
+import re
 import shutil
 import sys
 from collections import Counter, defaultdict
@@ -138,8 +139,56 @@ def digest_text(text):
     return sha256(text.encode()).hexdigest()
 
 
-def waves(cases):
-    """Assign cases so that each wave holds one fixed set of originals per conversation."""
+IDENTIFYING = re.compile(
+    r"(?:For|In) the [a-z ]+? request with (?:departure date|destination city|origin city|"
+    r"return date|restaurant name|location|date|time) (.+?), what")
+
+
+def rival_conflicts(cases):
+    """Evaluator-side store validity (board v2): pairs of cases that must not share a store.
+
+    A slot-dialogue request identifies one dialogue by a quoted value ("the flight request
+    with departure date X"). Its labels were verified for uniqueness inside its own history
+    only. If another case's slot dialogue in the same store states that value anywhere (any
+    turn, literal match as in the case builder), the request is ambiguous there and its
+    labels are not valid. Such cases are kept in different waves. This reads request texts
+    and case histories only to compose evaluation stores; nothing reaches routing or
+    selection.
+    """
+    from .state_supervision import identity
+
+    def literal(text, value):
+        return f" {identity(value)} " in f" {identity(text)} "
+
+    values = {}
+    for _, case in cases:
+        found = IDENTIFYING.search(case["question"]["text"])
+        if found:
+            values[case["case_id"]] = found.group(1)
+    slot_turns = {case["case_id"]: [m for m in case["history"]
+                                    if m["conversation_id"].startswith("sgd:")]
+                  for _, case in cases}
+    conflict = defaultdict(set)
+    for _, case in cases:
+        a = case["case_id"]
+        if a not in values:
+            continue
+        gold = {i.rsplit(":", 1)[0] for option in case["accepted_selections"] for i in option}
+        for _, other in cases:
+            b = other["case_id"]
+            if b != a and any(m["conversation_id"] not in gold and literal(m["text"], values[a])
+                              for m in slot_turns[b]):
+                conflict[a].add(b)
+                conflict[b].add(a)
+    return conflict
+
+
+def waves(cases, policy="v1"):
+    """Assign cases so that each wave holds one fixed set of originals per conversation.
+
+    Policy ``rival`` (board v2) additionally keeps cases in ``rival_conflicts`` apart.
+    """
+    separate = rival_conflicts(cases) if policy == "rival" else {}
     result = []
     for board, case in cases:
         parts = defaultdict(set)
@@ -148,13 +197,20 @@ def waves(cases):
         own = case["question"]["conversation_id"]
         parts.setdefault(own, set())
         frozen = {c: frozenset(ids) for c, ids in parts.items()}
+        avoid = separate.get(case["case_id"], set())
         for wave in result:
-            if all(wave["parts"].get(c, v) == v for c, v in frozen.items()):
+            if all(wave["parts"].get(c, v) == v for c, v in frozen.items()) and not (
+                    avoid & wave["ids"]):
                 wave["parts"].update(frozen)
                 wave["cases"].append((board, case))
+                wave["ids"].add(case["case_id"])
                 break
         else:
-            result.append({"parts": dict(frozen), "cases": [(board, case)]})
+            result.append({"parts": dict(frozen), "cases": [(board, case)],
+                           "ids": {case["case_id"]}})
+    if policy == "rival" and any(b in w["ids"] for w in result for a in w["ids"]
+                                 for b in separate.get(a, ())):
+        raise AssertionError("A wave holds two rival cases")
     return result
 
 
@@ -178,7 +234,7 @@ def wave_store(work, wave):
     return store
 
 
-def routes(boards, routing, label):
+def routes(boards, routing, label, policy="v1"):
     """Record the live route (both allowances) under one routing configuration, model-free.
 
     The route is computed before selection and does not depend on the binder, so a recorder
@@ -199,7 +255,7 @@ def routes(boards, routing, label):
         done = {(r["case_id"], r["arm"]) for r in map(json.loads, output.read_text(
             encoding="utf8").splitlines()) if r}
     settings = load_settings(read(DESTINATION.parent / "takeover-qaconv-freeze.json"))
-    plan = waves(board_cases(boards))
+    plan = waves(board_cases(boards), policy)
     work = ROOT / f"routes-wave-{routing}-{label}"
     with output.open("a", encoding="utf8") as handle:
         for number, wave in enumerate(plan):
@@ -240,7 +296,7 @@ def routes(boards, routing, label):
     shutil.rmtree(work, ignore_errors=True)
 
 
-def run(checkpoint, boards, threads, tag, routing="unchanged"):
+def run(checkpoint, boards, threads, tag, routing="unchanged", policy="v1"):
     sys.path.insert(0, str(Path("scripts").resolve()))
     from .audit_live_inputs import load_settings
     from .bounded_runtime import BatchStockRuntime
@@ -261,7 +317,7 @@ def run(checkpoint, boards, threads, tag, routing="unchanged"):
     model = EncodedJointBinding(checkpoint / "model.onnx", checkpoint / "head.npz",
                                 threads=threads)
     cases = board_cases(boards)
-    plan = waves(cases)
+    plan = waves(cases, policy)
     print(json.dumps({"requests": len(cases), "waves": len(plan)}), flush=True)
     # One working store per checkpoint and tag, so concurrent evaluations never collide.
     work = checkpoint / f"fullscale-wave-{tag}"
@@ -384,14 +440,16 @@ def main():
     parser.add_argument("--boards", nargs="+", default=list(SAMPLE))
     parser.add_argument("--threads", type=int, default=1)
     parser.add_argument("--tag", default="v1")
+    parser.add_argument("--waves", default="v1", choices=("v1", "rival"),
+                        help="wave policy; rival = board v2 (no co-located rival requests)")
     args = parser.parse_args()
     if args.command == "base":
         manifest = build_base()
         print(json.dumps({k: v for k, v in manifest.items() if k != "conversation_of"}))
     elif args.command == "run":
-        run(args.checkpoint, args.boards, args.threads, args.tag, args.routing)
+        run(args.checkpoint, args.boards, args.threads, args.tag, args.routing, args.waves)
     elif args.command == "routes":
-        routes(args.boards, args.routing, args.label)
+        routes(args.boards, args.routing, args.label, args.waves)
     else:
         print(json.dumps(score(args.checkpoint, args.tag, args.boards), indent=1))
 
