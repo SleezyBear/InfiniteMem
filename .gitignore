@@ -31,6 +31,13 @@ __pycache__/
 /outputs/setup/*
 !/outputs/setup/acquire.py
 /InfiniteMem-Move-*/
+/InfiniteMem-OneDrive-*/
+/InfiniteMem-Private-*/
+InfiniteMem-[0-9][0-9].tar.gz
+InfiniteMem-key.tar.gz
+InfiniteMem-key.txt
+/InfiniteMem-OneDrive-*.zip
+/InfiniteMem-Private-*.zip
 /infinitemem-outputs.tar.gz*
 /.model-cache/
 /.experiment-tmp/

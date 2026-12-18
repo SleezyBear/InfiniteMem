@@ -1881,3 +1881,18 @@ TOTAL                         364          359          146          146        
 
 ### 2026-12-18T16:00:48+04:00 - Transfer complete for owner
 - All 54 modified or untracked Git-visible paths covered by MOVE.md path list (git ls-files -mo --exclude-standard), no staged changes. No matching key material in changed text. git diff --check passed. Repeated .\outputs\setup\torch-cpu\Scripts\python.exe -X utf8 -B D/run_module.py pytest -p no:cacheprovider -q tests/test_fullscale_rival_waves.py tests/test_scale_slot_scope.py tests/test_value_swap.py after cleanup: six passed. .\.venv\Scripts\python.exe -X utf8 -B D/compare_e8_dev.py passed after cleanup, including both means. No Git or cloud actions by agent. Owner suggested commit: Preserve e8 research, add value-swap supervision and verify portable restores. The transfer is ready, research paused for migration.
+
+### 2026-12-18T16:46:19+04:00 - Downloads copies verified
+- Owner requested a Downloads copy and plaintext key. PowerShell [IO.File]::Copy(source,destination,$false) for the 11 upload volumes, private key archive and .env.protected as InfiniteMem-key.txt. Get-FileHash -Algorithm SHA256 matched all archives to transfer/move-20261218.sha256 and the text key to its original. Get-ChildItem -Force confirmed the upload folder contains exactly 11 archives, 4,281,197,017 bytes, maximum 810,185,078. No key contents printed, no decryption, no upload or Git action. Original files retained.
+
+### 2026-12-18T17:06:32+04:00 - New-machine instructions now start at the repository root
+- Rewrote MOVE.md for the agent on the already cloned machine, with root-first archive discovery, optional standalone text key or archived key, rebuild, validation and autonomous continuation. Updated .gitignore for loose archives, private files and transfer folders. Prior Downloads copies and archive contents are unchanged.
+
+### 2026-12-18T17:07:44+04:00 - New-machine GPU assessment requested
+- Added MOVE.md section 4 and linked it from HANDOVER.md. Check GPU, drivers, memory, supported runtimes, optional synthetic backward pass, and trainer constraints. Inspected current joint trainer CUDA/HIP guard, CPU ONNX provider and CPU tensor conversions. No new-machine hardware result yet. No installations or training changes. The MOVE.md restore block passed synthetic root, missing key, text key, archive key and conflict tests with the extractor stubbed.
+
+### 2026-12-18T17:08:09+04:00 - Standalone guide ready
+- Verified all three MOVE.md PowerShell blocks parse. [IO.File]::Copy to Downloads\MOVE.md, then Get-FileHash checked against the working tree. SHA256 7654d30415a065db4066a0183b4dd7f70a08b4655adadab40c92c0934818a469. No new archive or Git push required to deliver this standalone guide.
+
+### 2026-12-18T17:09:52+04:00 - GPU trial clarified
+- MOVE.md section 4 now requires a GPU backward pass when available and a timed fitting-only training step subject to existing permissions. Use GPU training if parity, checkpoint compatibility and speed are verified. Report concrete blockers. This local version supersedes the earlier Downloads copy.

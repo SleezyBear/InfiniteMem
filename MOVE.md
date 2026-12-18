@@ -1,55 +1,92 @@
-# Move InfiniteMem to Windows
+# InfiniteMem - start work on the new machine
 
-This is the December 18, 2026 transfer. The old joined archive and the old split-file
-instructions are obsolete. The new archives are independent. Extract all eleven
-into the same fresh checkout. Do not concatenate them.
+You are the agent taking over InfiniteMem. **The repository is already cloned and
+the files downloaded from OneDrive are in this repository's root, beside this
+file.** Start here. Locate the files, restore them, rebuild the environments,
+verify the research state, assess GPU training and continue work autonomously. Do not ask the owner
+to move files, edit paths or run these commands. Do not upload, commit or push.
 
-## On this machine
+## 1. Read the research context
 
-The owner handles Git. Review the changes, including the untracked files, from the
-repository root. The archive folder, downloaded data, checkpoints and credentials
-are ignored. The research utilities and handover ledgers must be included.
+Read [HANDOVER.md](HANDOVER.md) for the binding rules, then
+[HANDBACK.md](outputs/requirement-binding/natural-v1/HANDBACK.md) for the current
+state and [execution.md](outputs/requirement-binding/natural-v1/execution.md)
+from "Finding 1: board v2" through the end. Earlier instructions about Downloads,
+external drives, split archives and resuming e7 are historical. Use this file
+for the December 18 move.
+
+## 2. Restore from the repository root
+
+Use Windows PowerShell at the root of this checkout and Windows x64 Python
+3.12.10. Check for a suitable local interpreter. If the `py` launcher is missing,
+invoke the installed Python 3.12 executable directly throughout. Never copy the
+old machine's virtual environments.
+
+The eleven independent archives are `InfiniteMem-01.tar.gz` through
+`InfiniteMem-11.tar.gz`. Keep their names intact. Do not concatenate them.
+If OneDrive supplied a ZIP wrapper instead, inspect it first and extract just
+the expected archives into a clean folder under `.experiment-tmp` in the repo.
+Keep every original. Use the directory containing the eleven files for
+`$Data` if OneDrive added a different folder name or an extra nesting level.
+Find that directory yourself. Never run a file from a download as a script.
+
+The private key is optional for development. Keep `InfiniteMem-key.txt`,
+`InfiniteMem-key.tar.gz` and `.env.protected` out of Git and logs. Never print
+their contents, send them to a model or decrypt Set B. If this checkout predates
+the new ignore rules, add local ignore entries for the downloaded files before
+any Git staging. The owner handles all commits.
+
+Run the following block. It checks the root first, then the named transfer
+folders. An archived key goes through the checksum verifier. A standalone text
+key is copied byte-for-byte without overwriting a different existing key.
 
 ```powershell
-git status --short --untracked-files=all
-git add -- .gitattributes .gitignore HANDOVER.md MOVE.md research/context_development tests scripts/restore_move.py scripts/verify_move.py outputs/requirement-binding/natural-v1 outputs/setup/acquire.py transfer/move-20261218.sha256 transfer/move-20261218-removed.tsv.gz
-git diff --cached --stat
-git commit -m "Preserve e8 research, add value-swap supervision and verify portable restores"
-git push origin main
+$ErrorActionPreference = 'Stop'
+$Volumes = 1..11 | ForEach-Object { 'InfiniteMem-{0:D2}.tar.gz' -f $_ }
+$Folders = @('.', '.\InfiniteMem-OneDrive-20261218', '.\OneDrive',
+             '.\InfiniteMem-Move-20261218\OneDrive', '.\.experiment-tmp\move-data')
+$Data = $null
+foreach ($Folder in $Folders) {
+    $Missing = @($Volumes | Where-Object {
+        -not (Test-Path -LiteralPath (Join-Path $Folder $_) -PathType Leaf)
+    })
+    if ($Missing.Count -eq 0) { $Data = $Folder; break }
+}
+if (-not $Data) { throw 'Inspect the repository for a nested archive folder or OneDrive ZIP before continuing.' }
+
+$KeyFolders = @('.', '.\InfiniteMem-Private-20261218', '.\Private',
+                '.\InfiniteMem-Move-20261218\Private', $Data)
+function Find-InfiniteMemKeyFile([string]$Name) {
+    foreach ($Folder in $KeyFolders) {
+        $Candidate = Join-Path $Folder $Name
+        if (Test-Path -LiteralPath $Candidate -PathType Leaf) { return $Candidate }
+    }
+}
+$ArchiveKey = Find-InfiniteMemKeyFile 'InfiniteMem-key.tar.gz'
+$TextKey = Find-InfiniteMemKeyFile 'InfiniteMem-key.txt'
+$RestoreArgs = @('-3.12', '-B', 'scripts\restore_move.py', $Data)
+if ($ArchiveKey) { $RestoreArgs += @('--key', $ArchiveKey) }
+py @RestoreArgs
+if ($LASTEXITCODE -ne 0) { throw 'Restore failed. Diagnose the indicated file before continuing.' }
+
+if ($TextKey) {
+    $Target = Join-Path (Get-Location).Path '.env.protected'
+    if (-not (Test-Path -LiteralPath $Target)) {
+        [System.IO.File]::Copy((Resolve-Path -LiteralPath $TextKey).Path, $Target, $false)
+    }
+    if ((Get-FileHash -LiteralPath $TextKey).Hash -ne (Get-FileHash -LiteralPath $Target).Hash) {
+        throw 'Private key copies differ. Preserve both and do not overwrite either.'
+    }
+}
 ```
 
-Review the staged paths before committing. Do not force-add ignored files.
+The restore script verifies SHA256 against `transfer/move-20261218.sha256`
+before extracting into `outputs`, `datasets` and `.model-cache`. Expect 19,785
+data files, or 19,786 including the archived key. It skips identical files on a
+retry and refuses conflicting contents. Never delete a checkpoint to silence an
+error. If no key is present, continue development without it.
 
-- Upload only the **OneDrive** subfolder of `InfiniteMem-Move-20261218` to a private
-  location. It contains `InfiniteMem-01.tar.gz` through `InfiniteMem-11.tar.gz`.
-  Each file is smaller than 1,000,000,000 bytes. Keep the filenames intact.
-- Carry `Private\InfiniteMem-key.tar.gz` separately using secure offline storage.
-  It contains the original `.env.protected` key. **gzip does not encrypt it.**
-  Do not put it in Git or the shared data folder. Leave the protected bundle sealed.
-  Research and verification can run without this key.
-- Keep the originals on this machine until the new machine passes verification.
-  Do not copy either virtual environment or the local Python runtime.
-
-## On the new machine
-
-Clone the pushed branch into a short path such as `C:\src\InfiniteMem`. Use
-Windows x64 Python 3.12.10. In PowerShell, change to the repository root and
-adjust the two external paths below. Use the downloaded folder containing the
-eleven archives, not a OneDrive preview or a ZIP wrapper.
-
-```powershell
-$Data = 'C:\Downloads\OneDrive'
-$Key = 'E:\Private\InfiniteMem-key.tar.gz'
-py -3.12 -B scripts\restore_move.py $Data --key $Key
-```
-
-Omit `--key $Key` if the private key is still offline. The restore script verifies
-each archive against `transfer/move-20261218.sha256` before extraction. It skips
-identical files on a retry and stops if a destination file differs. A later repeat
-with the key is safe. If a checksum fails, download the indicated archive again.
-Do not rerun an old pruning script.
-
-## Rebuild and verify
+## 3. Rebuild and verify
 
 Use the existing lock files and the pinned CPU-only PyTorch version in its own
 environment. Run each command only after the previous one succeeds.
@@ -76,7 +113,65 @@ frozen routes, both SQLite stores, live settings, encoder inputs and seven pinne
 source hashes. If any check fails, keep the checkpoints unchanged and diagnose
 the mismatch before restarting work.
 
-Read [HANDOVER.md](HANDOVER.md) and the
-[research handback](outputs/requirement-binding/natural-v1/HANDBACK.md).
-Next is checkpoint selection. No training or evaluation job needs to be resumed
-from an interrupted write.
+## 4. Try GPU training on this machine before starting joint-f1
+
+Actively try to use the new GPU for training. Go beyond detection. If a
+compatible runtime is already available, run a synthetic forward and backward
+pass on the GPU and verify device placement. Then attempt a timed fitting-only
+training step on the GPU against the CPU baseline wherever the existing
+permissions allow. If the pinned trainer or missing dependencies prevent
+that trial, identify the exact blocker and request the specific approval
+needed to proceed. Once approved, perform the trial and use GPU training
+if correctness, checkpoint compatibility and a real speed benefit are verified.
+Keep evaluation on CPU. Record what ran and what remains blocked.
+
+Perform this check on the new machine. Report the result to the owner and log it
+in HANDBACK.md and execution.md. Keep the verified CPU environments intact.
+
+```powershell
+Get-CimInstance -ClassName Win32_VideoController |
+    Select-Object Name, DriverVersion, AdapterRAM, Status
+if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) {
+    nvidia-smi --query-gpu=name,driver_version,memory.total,memory.free --format=csv
+}
+.\outputs\setup\torch-cpu\Scripts\python.exe -B -c "import torch as t; print(t.__version__, t.version.cuda, t.version.hip, t.cuda.is_available())"
+.\.venv\Scripts\python.exe -B -c "import onnxruntime as o; print(o.get_available_providers())"
+```
+
+1. Identify each GPU, driver and available dedicated memory. If CIM is blocked,
+   try `Get-PnpDevice -Class Display` and installed vendor utilities. Mark unknown
+   memory as unknown. Windows AdapterRAM can be inaccurate. A CPU-only PyTorch
+   build returning false does not establish hardware incompatibility.
+2. Check the GPU model, driver, OS and Python version against current official
+   vendor and PyTorch compatibility documentation. If an existing compatible
+   environment is available, use it for a small synthetic tensor operation with
+   a backward pass. Verify the tensor device and synchronize before timing.
+   Do not install software or change drivers or system settings for this check.
+3. Inspect the actual training path. The pinned joint trainer rejects CUDA and
+   HIP builds. The frozen ONNX prefix explicitly uses CPUExecutionProvider.
+   Review CPU tensor construction, NumPy conversions, gradients, optimizer state,
+   checkpoint loading and export in requirement_binding_joint_training.py,
+   requirement_binding_training.py and counterfactual_deep_encoder.py. Explain
+   which stages could use the GPU and which costs would remain on CPU.
+4. Give a clear verdict on hardware support and whether this checkout can train
+   on the GPU unchanged. List any required changes, unknowns and approvals.
+   Do not claim a speedup from a device listing or a synthetic operation.
+   If a separate GPU experiment is warranted, request approval before changing
+   dependencies or training code. Preserve all pinned files and checkpoints.
+   After approval, use a separate environment and run directory. Compare the
+   same fitting-only batch on CPU and GPU for loss, gradients, selection parity,
+   end-to-end views per second, peak memory and CPU export/reload correctness.
+   Keep the backbone, architecture, routing and CPU evaluation fixed.
+
+Continue authorized CPU work while GPU feasibility is unresolved. Do not delay
+checkpoint selection or the live evaluation for a GPU change.
+
+## 5. Continue research immediately
+
+After verification, run the checkpoint comparison and record the selection
+rationale in both research ledgers. All e8 replays, both averages and the
+candidate probes are complete. Do not repeat training or completed replays.
+Follow HANDOVER.md and HANDBACK.md for the live comparison against genuine
+Compression, then the joint-f1 value-swap experiment. Keep the protected sets
+closed. Continue until Stage 1 succeeds, a genuine blocker requires the owner,
+or an external limit is reached. Keep updates brief.

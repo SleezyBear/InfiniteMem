@@ -9,11 +9,14 @@ uncommitted changes only (7 modified research files, untracked value-swap/scale-
 modules and tests, outputs tarball parts). Nothing committed or pushed.
 
 ## Current state (overwrite this block on every update)
-- Updated: 2026-12-18T16:00:48+04:00 by Codex. All times Dubai UTC+04. D = outputs/requirement-binding/natural-v1.
+- Additional copies outside Git in Downloads\InfiniteMem-OneDrive-20261218 (11 data archives only) and Downloads\InfiniteMem-Private-20261218 (InfiniteMem-key.txt and InfiniteMem-key.tar.gz). Keep the private folder separate. Use the .tar.gz for restore_move.py --key.
+- MOVE.md section 4 requires a new-machine GPU training feasibility assessment before joint-f1. Keep the CPU baseline intact. Report findings to the owner.
+- Latest standalone guide copied to Downloads\MOVE.md, separate from the 11 archives. Includes repo-root restore and GPU assessment.
+- Updated: 2026-12-18T17:09:52+04:00 by Codex. All times Dubai UTC+04. D = outputs/requirement-binding/natural-v1.
 - Running jobs: none
-- Step in progress: Transfer ready. Owner commits and pushes, uploads OneDrive data, transfers key separately, then restores from MOVE.md. Next research step is selection on the new machine.
+- Step in progress: Push the updated guide through owner-managed Git. New machine follows MOVE.md.
 - Selected checkpoint: pending. e8 all 19 original receipts including early mean plus late mean finished. All five missing replays and the late mean replay and binding probes are complete. Stage 1 unmet. No live-v2 or joint-f1 yet.
-- Use repo root, D=outputs/requirement-binding/natural-v1. New machine: clone owner's pushed commit into a short path. Download all 11 independent archives from InfiniteMem-Move-20261218/OneDrive (4,281,197,017 bytes total, largest 810,185,078). Carry Private/InfiniteMem-key.tar.gz separately offline. It is unencrypted. Run py -3.12 -B scripts/restore_move.py PATH_TO_DOWNLOADED_FOLDER --key PATH_TO_PRIVATE_KEY_ARCHIVE. The key can stay offline for development. Follow MOVE.md to rebuild both pinned Python 3.12.10 x64 venvs. Never concatenate these archives or use the old prune scripts. No fixed drive or old username required.
+- New machine: the repo is already cloned, with the OneDrive files in the repo root. Read MOVE.md and execute its repository-root restore, verification and continuation steps. D=outputs/requirement-binding/natural-v1. The 11 archives are independent. A text key or key archive may be present. Never expose the key or decrypt Set B. Downloads paths refer only to the original laptop.
 - Verify from root with .\.venv\Scripts\python.exe -X utf8 -B scripts/verify_move.py evaluation and .\outputs\setup\torch-cpu\Scripts\python.exe -X utf8 -B scripts/verify_move.py training. Expect 12,695 inherited views and 8,181 comparisons. Then .\.venv\Scripts\python.exe -X utf8 -B D/compare_e8_dev.py, replacing D with the path above. Exact test commands are also in MOVE.md. A staged restore passed all checks with the existing interpreters. New machine installation still needs its own checks.
 - Next research decision: e8@34862 151 exact/260 complete/2947 extras, xdev 85/100. e8@32812 150/268/3355, xdev 85/98. Late mean avg-028711-034862 146/269/3583, xdev 89/106. Final 152/222/1355, xdev 84/91. All 364 open dev, 359 routable, xdev 227. These are raw, not delivered. No candidate exceeds 2/60 pair exact. Evaluate recall, surplus, earlier and joint xdev and binding together. Surplus includes unverified contents. Record choice and rationale in both ledgers before proceeding.
 - After selection, run .\.venv\Scripts\python.exe -X utf8 -B -m research.context_development.requirement_binding_fullscale run --routing both --waves rival --checkpoint CKPT --tag live-v2 --threads 1. Test D/usefulness_live.py CKPT live-v2 --partial on first records. Use module score --checkpoint CKPT --tag live-v2 and D/usefulness_live.py CKPT live-v2 after 728 records. Compare raw parity. Separately run --boards xconv-dev with a distinct tag and --xdev in usefulness. Report genuine Compression and binder separately at 6,000 characters and 8,064 tokens. Only delivered contexts qualify.
@@ -638,3 +641,18 @@ TOTAL                         364          359          146          146        
 
 ### 2026-12-18T16:00:48+04:00 - Transfer complete for owner
 - All 54 modified or untracked Git-visible paths covered by MOVE.md path list (git ls-files -mo --exclude-standard), no staged changes. No matching key material in changed text. git diff --check passed. Repeated .\outputs\setup\torch-cpu\Scripts\python.exe -X utf8 -B D/run_module.py pytest -p no:cacheprovider -q tests/test_fullscale_rival_waves.py tests/test_scale_slot_scope.py tests/test_value_swap.py after cleanup: six passed. .\.venv\Scripts\python.exe -X utf8 -B D/compare_e8_dev.py passed after cleanup, including both means. No Git or cloud actions by agent. Owner suggested commit: Preserve e8 research, add value-swap supervision and verify portable restores. The transfer is ready, research paused for migration.
+
+### 2026-12-18T16:46:19+04:00 - Downloads copies verified
+- Owner requested a Downloads copy and plaintext key. PowerShell [IO.File]::Copy(source,destination,$false) for the 11 upload volumes, private key archive and .env.protected as InfiniteMem-key.txt. Get-FileHash -Algorithm SHA256 matched all archives to transfer/move-20261218.sha256 and the text key to its original. Get-ChildItem -Force confirmed the upload folder contains exactly 11 archives, 4,281,197,017 bytes, maximum 810,185,078. No key contents printed, no decryption, no upload or Git action. Original files retained.
+
+### 2026-12-18T17:06:32+04:00 - New-machine instructions now start at the repository root
+- Rewrote MOVE.md for the agent on the already cloned machine, with root-first archive discovery, optional standalone text key or archived key, rebuild, validation and autonomous continuation. Updated .gitignore for loose archives, private files and transfer folders. Prior Downloads copies and archive contents are unchanged.
+
+### 2026-12-18T17:07:44+04:00 - New-machine GPU assessment requested
+- Added MOVE.md section 4 and linked it from HANDOVER.md. Check GPU, drivers, memory, supported runtimes, optional synthetic backward pass, and trainer constraints. Inspected current joint trainer CUDA/HIP guard, CPU ONNX provider and CPU tensor conversions. No new-machine hardware result yet. No installations or training changes. The MOVE.md restore block passed synthetic root, missing key, text key, archive key and conflict tests with the extractor stubbed.
+
+### 2026-12-18T17:08:09+04:00 - Standalone guide ready
+- Verified all three MOVE.md PowerShell blocks parse. [IO.File]::Copy to Downloads\MOVE.md, then Get-FileHash checked against the working tree. SHA256 7654d30415a065db4066a0183b4dd7f70a08b4655adadab40c92c0934818a469. No new archive or Git push required to deliver this standalone guide.
+
+### 2026-12-18T17:09:52+04:00 - GPU trial clarified
+- MOVE.md section 4 now requires a GPU backward pass when available and a timed fitting-only training step subject to existing permissions. Use GPU training if parity, checkpoint compatibility and speed are verified. Report concrete blockers. This local version supersedes the earlier Downloads copy.

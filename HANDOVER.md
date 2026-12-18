@@ -73,7 +73,9 @@ unmet. No live-v2 evaluation, model selection decision or joint-f1 training has 
 Preserve all checkpoints. Do not launch the old e7 watcher, e8 queue, either old prune
 script or the previous split-archive packer.
 
-1. Run the verification commands in MOVE.md. Use one CPU-heavy job at a time. Keep
+1. Follow MOVE.md from the repository root, including the new machine GPU training
+   assessment in section 4. Report hardware support separately from trainer readiness.
+   Keep the verified CPU workflow intact. Use one CPU-heavy job at a time. Keep
    frozen replays at FROZEN_THREADS=1, live evaluation at one thread and training at
    three threads. Never silently replace mismatched files or normalize the training
    source bytes. The seven line-ending rules in .gitattributes are intentional.
