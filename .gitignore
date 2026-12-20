@@ -34,6 +34,8 @@ __pycache__/
 /InfiniteMem-OneDrive-*/
 /InfiniteMem-Private-*/
 InfiniteMem-[0-9][0-9].tar.gz
+InfiniteMem-[0-9][0-9].tar.xz
+InfiniteMem-[0-9][0-9].tar.*.part
 InfiniteMem-key.tar.gz
 InfiniteMem-key.txt
 /InfiniteMem-OneDrive-*.zip

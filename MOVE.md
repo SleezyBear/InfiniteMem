@@ -1,4 +1,53 @@
-# InfiniteMem - start work on the new machine
+# InfiniteMem transfer · 20 December 2026
+
+**Training is stopped.** The December 18 instructions below are historical.
+Restore files only. Do not restart a coordinator, worker, watcher, training
+trial, teacher, evaluation or benchmark as part of setup. Read [HISTORY.md](HISTORY.md)
+for the current state, failure analysis and limits of the evidence.
+
+## Restore the December 20 snapshot
+
+Use a clean checkout containing scripts/restore_move.py and
+transfer/move-20261220.sha256. Keep the folder InfiniteMem-OneDrive-20261220
+under Downloads. It has 28 independent tar volumes. Numbers 01 through 11
+are the original gzip archives. Numbers 12 through 16 use XZ to store repeated
+encoder weights efficiently. Numbers 17 through 28 use gzip. Keep the individual
+names and extensions. No concatenation or outer ZIP is needed.
+
+Run these PowerShell commands at the checkout root with Python 3.12.
+
+~~~powershell
+$data = Join-Path $HOME 'Downloads\InfiniteMem-OneDrive-20261220'
+py -3.12 -B scripts\restore_move.py $data --snapshot 20261220
+if ($LASTEXITCODE -ne 0) { throw 'Restore did not finish' }
+py -3.12 -B scripts\restore_move.py $data --snapshot 20261220 --verify-only
+if ($LASTEXITCODE -ne 0) { throw 'Verification failed' }
+~~~
+
+Expect 29,685 files without the private key. The script verifies the pinned
+volume digests, refuses conflicting contents and skips identical files on retry.
+The second command compares all restored files byte for byte by SHA256.
+Only run Git-tracked utilities from the trusted checkout. The archive contains
+historical research scripts and evidence, including a partially completed audit
+under outputs/history-evidence-20261220. Use the root history as the current record.
+The data folder includes research data and should stay private.
+
+The optional InfiniteMem-Private-20261220 folder holds the original private
+key tar. Keep it offline, separate from Git and the data volumes. It is
+compressed, not encrypted. Routine development and verification do not need it.
+Do not open the protected populations.
+
+Recreate virtual environments on the destination if needed using the pinned
+dependencies in the historical setup section. The old trial environment,
+temporary benchmark weights and runtime caches are unnecessary for restoring
+the research. The active one-byte cohort.lock belongs to the old session and
+is omitted. The two idle lock files carry no Windows locking state.
+All research lock manifests and checkpoints are included. No training or
+evaluation is part of this handoff.
+
+---
+
+# Historical December 18 instructions
 
 You are the agent taking over InfiniteMem. **The repository is already cloned and
 the files downloaded from OneDrive are in this repository's root, beside this
